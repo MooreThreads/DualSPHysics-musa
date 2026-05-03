@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -20,7 +20,7 @@
 //:# Cambios:
 //:# =========
 //:# - El calculo de constantes en ConfigConstants() se hace usando double aunque
-//:#   despues se convierte a float (22-04-2013)
+//:#   despues se comtierte a float (22-04-2013)
 //:# - Mejora la gestion de excepciones. (06-05-2020)
 //:# - Comprobacion de la densidad inicial de las particulas fluido en la funcion
 //:#   CheckRhoLimits(). (24-06-2020)

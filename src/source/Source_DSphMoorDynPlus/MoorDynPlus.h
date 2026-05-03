@@ -38,7 +38,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 #include "JXml.h"
 #include "JObject.h"
 #include "Misc.h"
-#include "IEnvironment.h"
+#include "IEmtironment.h"
 #include "IBody.h"
 #include "IOutput.h"
 #include "JLog2.h"
@@ -56,7 +56,7 @@ private:
   bool Coupled; ///<Used to know if MoorDynPlus is coupled with external software
   
   std::string RootNodeXml; ///<Root element of Xml for read MoorDynPlus configuration
-  IEnvironment* Env;       ///<IEnvironment Object
+  IEmtironment* Emt;       ///<IEmtironment Object
   ILineBase* LineDef;      ///<Pointer to default parameters of the lines
  
   std::vector<IBody*> Bodies;            ///<Array of pointers to Bodies
@@ -116,7 +116,7 @@ private:
   void AllocateArrays();
   void LoadXml();
   void ReadXml(JXml* xml); 
-  void CheckDepth(IEnvironment* env,IBody* body); 
+  void CheckDepth(IEmtironment* emt,IBody* body); 
   void CreateOutDirectory(); 
   void PrepareState();
   //void StoreConnPositions(); 

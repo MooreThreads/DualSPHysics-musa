@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -125,25 +125,25 @@ void JCfgRunBase::LoadFile(std::string fname,int lv){
 /// Generates error of unknown parameter.
 //==============================================================================
 void JCfgRunBase::ErrorParm(const std::string &opt,int optc,int lv,const std::string &file)const{
-  std::string tx=fun::PrintStr("Parameter \"%s\" unrecognised or invalid. ",opt.c_str());
+  std::string tx=fun::PrintStr("Parameter \"%s\" unrecognised or imtalid. ",opt.c_str());
   tx=tx+fun::PrintStr("(Level cfg:%d, Parameter:%d)",lv,optc);
   Run_ExceptioonFile(tx,file);
 }
 
 
 //==============================================================================
-/// Loads nv values float using command options. Returns number of loaded 
+/// Loads mt values float using command options. Returns number of loaded 
 /// values.
 //==============================================================================
-unsigned JCfgRunBase::LoadFloats(std::string txopt,float def,unsigned nv
+unsigned JCfgRunBase::LoadFloats(std::string txopt,float def,unsigned mt
   ,std::vector<float> &vv)
 {
   //printf("txopt=[%s]\n",txopt.c_str());
   vv.clear();
-  for(unsigned c=0;c<nv;c++)vv.push_back(def);
+  for(unsigned c=0;c<mt;c++)vv.push_back(def);
   unsigned num=0;
   std::string aux=txopt;
-  for(;!aux.empty() && num<nv;num++){
+  for(;!aux.empty() && num<mt;num++){
     std::string txv=fun::StrSplit(":",aux);
     if(!txv.empty())vv[num]=float(atof(txv.c_str()));
   }
@@ -151,18 +151,18 @@ unsigned JCfgRunBase::LoadFloats(std::string txopt,float def,unsigned nv
 }
 
 //==============================================================================
-/// Loads nv values double using command options. Returns number of loaded 
+/// Loads mt values double using command options. Returns number of loaded 
 /// values.
 //==============================================================================
-unsigned JCfgRunBase::LoadDoubles(std::string txopt,double def,unsigned nv
+unsigned JCfgRunBase::LoadDoubles(std::string txopt,double def,unsigned mt
   ,std::vector<double> &vv)
 {
   //printf("txopt=[%s]\n",txopt.c_str());
   vv.clear();
-  for(unsigned c=0;c<nv;c++)vv.push_back(def);
+  for(unsigned c=0;c<mt;c++)vv.push_back(def);
   unsigned num=0;
   std::string aux=txopt;
-  for(;!aux.empty() && num<nv;num++){
+  for(;!aux.empty() && num<mt;num++){
     std::string txv=fun::StrSplit(":",aux);
     if(!txv.empty())vv[num]=atof(txv.c_str());
   }
@@ -170,16 +170,16 @@ unsigned JCfgRunBase::LoadDoubles(std::string txopt,double def,unsigned nv
 }
 
 //==============================================================================
-/// Loads nv values tfloat3 using command options. Returns number of loaded 
+/// Loads mt values tfloat3 using command options. Returns number of loaded 
 /// values.
 //==============================================================================
-unsigned JCfgRunBase::LoadFloat3(std::string txopt,float def,unsigned nv,tfloat3 *v){
+unsigned JCfgRunBase::LoadFloat3(std::string txopt,float def,unsigned mt,tfloat3 *v){
   //printf("txopt=[%s]\n",txopt.c_str());
   unsigned num=0;
   float *values=(float*)v;
-  for(unsigned c=0;c<nv*3;c++)values[c]=def;
+  for(unsigned c=0;c<mt*3;c++)values[c]=def;
   string ttx=txopt;
-  for(unsigned tc=0;ttx!="" && tc<nv*3;tc++){
+  for(unsigned tc=0;ttx!="" && tc<mt*3;tc++){
     int tpos=int(ttx.find(":"));
     string ttxopt=(tpos>0? ttx.substr(0,tpos): ttx);
     string ttxopt2;
@@ -192,16 +192,16 @@ unsigned JCfgRunBase::LoadFloat3(std::string txopt,float def,unsigned nv,tfloat3
 }
 
 //==============================================================================
-/// Loads nv values tdouble3 using command options. Returns number of loaded 
+/// Loads mt values tdouble3 using command options. Returns number of loaded 
 /// values.
 //==============================================================================
-unsigned JCfgRunBase::LoadDouble3(std::string txopt,double def,unsigned nv,tdouble3 *v){
+unsigned JCfgRunBase::LoadDouble3(std::string txopt,double def,unsigned mt,tdouble3 *v){
   //printf("txopt=[%s]\n",txopt.c_str());
   unsigned num=0;
   double *values=(double*)v;
-  for(unsigned c=0;c<nv*3;c++)values[c]=def;
+  for(unsigned c=0;c<mt*3;c++)values[c]=def;
   string ttx=txopt;
-  for(unsigned tc=0;ttx!="" && tc<nv*3;tc++){
+  for(unsigned tc=0;ttx!="" && tc<mt*3;tc++){
     int tpos=int(ttx.find(":"));
     string ttxopt=(tpos>0? ttx.substr(0,tpos): ttx);
     string ttxopt2;

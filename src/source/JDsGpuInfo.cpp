@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -61,8 +61,8 @@ void JDsGpuInfo::Reset(){
 int JDsGpuInfo::ShowGpusInfo(JLog2* log){
   //log->Print("[Available CUDA devices]");
   vector<string> gpuinfo;
-  vector<fcuda::StGpuInfo> gpuprops;
-  const int ngpus=fcuda::GetCudaDevicesInfo(&gpuinfo,&gpuprops);
+  vector<fmusa::StGpuInfo> gpuprops;
+  const int ngpus=fmusa::GetCudaDevicesInfo(&gpuinfo,&gpuprops);
   log->Print(gpuinfo);
   log->Print(" ");
   return(ngpus);
@@ -74,7 +74,7 @@ int JDsGpuInfo::ShowGpusInfo(JLog2* log){
 int JDsGpuInfo::GetNgpus(){
   if(Ngpus<0){
     int deviceCount=0;
-    cudaGetDeviceCount(&deviceCount);
+    musaGetDeviceCount(&deviceCount);
     Ngpus=deviceCount;
   }
   return(Ngpus);
@@ -89,15 +89,15 @@ int JDsGpuInfo::SelectGpu(int gpuid){
     AutoSelect=(gpuid<0);
     if(AutoSelect){
       unsigned* ptr=NULL;
-      cudaMalloc((void**)&ptr,sizeof(unsigned)*100);
-      cudaFree(ptr);
+      musaMalloc((void**)&ptr,sizeof(unsigned)*100);
+      musaFree(ptr);
     }
-    else cudaSetDevice(gpuid);
+    else musaSetDevice(gpuid);
     //-Get information on GPU selection.
-    cudaDeviceProp devp;
+    musaDeviceProp devp;
     int dev;
-    cudaGetDevice(&dev);
-    cudaGetDeviceProperties(&devp,dev);
+    musaGetDevice(&dev);
+    musaGetDeviceProperties(&devp,dev);
     GpuId=dev;
     if(!AutoSelect && gpuid!=GpuId)Run_Exceptioon("Requested GPU is not available.");
     Name=devp.name;

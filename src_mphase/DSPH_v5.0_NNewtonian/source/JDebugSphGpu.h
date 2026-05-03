@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -37,7 +37,7 @@
 
 #include <string>
 #include <cstring>
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 
 class JDataArrays;
@@ -58,7 +58,7 @@ protected:
     ,const std::string &msg,const std::string &file="");
   static void RunExceptioonCudaStatic(const std::string &srcfile,int srcline
     ,const std::string &method
-    ,cudaError_t cuerr,std::string msg);
+    ,musaError_t cuerr,std::string msg);
   static void CheckCudaErroorStatic(const std::string &srcfile,int srcline
     ,const std::string &method
     ,std::string msg);

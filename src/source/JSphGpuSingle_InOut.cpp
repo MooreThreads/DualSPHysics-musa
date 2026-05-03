@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -67,7 +67,7 @@ void JSphGpuSingle::InOutCheckProximity(unsigned newnp){
     //-Obtain particle data from GPU memory.
     unsigned nfilter=0;
     if(Np!=ParticlesDataDown(Np,0,true,false,NULL,nfilter))
-      Run_Exceptioon("The number of particles is invalid.");
+      Run_Exceptioon("The number of particles is imtalid.");
     //-Check proximity on CPU.
     InOut->InitCheckProximity(Np,newnp,Scell,AuxPos_c->cptr(),Idp_c->cptr()
       ,Code_c->ptr());

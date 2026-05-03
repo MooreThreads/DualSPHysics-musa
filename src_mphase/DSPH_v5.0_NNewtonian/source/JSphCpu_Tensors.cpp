@@ -2,7 +2,7 @@
 /*
 <DUALSPHYSICS>  Copyright (c) 2019 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/).
 
-EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
 School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
 This file is part of DualSPHysics.
@@ -72,7 +72,7 @@ void JSphCpu::ComputePress_NN(unsigned np,unsigned npb) {
 //==============================================================================
 //Full tensors
 //==============================================================================
-/// These functions return values for the tensors and invariants.
+/// These functions return values for the tensors and imtariants.
 //==============================================================================
 //==============================================================================
 /// Calculates the velocity gradient (full matrix)
@@ -92,22 +92,22 @@ void JSphCpu::GetVelocityGradients_FDA(float rr2,float drx,float dry,float drz
 void JSphCpu::GetStrainRateTensor(const tmatrix3f &dvelp1,float div_vel,float &I_D,float &II_D,float &J1_D
   ,float &J2_D,float &div_D_tensor,float &D_tensor_magn,tmatrix3f &D_tensor)const
 {
-  //Strain tensor and invariant
+  //Strain tensor and imtariant
   D_tensor.a11=dvelp1.a11-div_vel;          D_tensor.a12=0.5f*(dvelp1.a12+dvelp1.a21);      D_tensor.a13=0.5f*(dvelp1.a13+dvelp1.a31);
   D_tensor.a21=0.5f*(dvelp1.a21+dvelp1.a12);      D_tensor.a22=dvelp1.a22-div_vel;          D_tensor.a23=0.5f*(dvelp1.a23+dvelp1.a32);
   D_tensor.a31=0.5f*(dvelp1.a31+dvelp1.a13);      D_tensor.a32=0.5f*(dvelp1.a32+dvelp1.a23);      D_tensor.a33=dvelp1.a33-div_vel;
   div_D_tensor=(D_tensor.a11+D_tensor.a22+D_tensor.a33)/3.f;
 
-  //I_D - the first invariant -
+  //I_D - the first imtariant -
   I_D=D_tensor.a11+D_tensor.a22+D_tensor.a33;
-  //II_D - the second invariant - expnaded form witout symetry 
+  //II_D - the second imtariant - expnaded form witout symetry 
   float II_D_1=D_tensor.a11*D_tensor.a22+D_tensor.a22*D_tensor.a33+D_tensor.a11*D_tensor.a33;
   float II_D_2=D_tensor.a12*D_tensor.a21+D_tensor.a23*D_tensor.a32+D_tensor.a13*D_tensor.a31;
   II_D=II_D_1-II_D_2;
   //deformation tensor magnitude
   D_tensor_magn=sqrt((II_D*II_D));
 
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_D=I_D; J2_D=I_D*I_D-2.f*II_D;
 }
 //==============================================================================
@@ -145,14 +145,14 @@ void JSphCpu::GetEta_Effective(const typecode ppx,float tau_yield,float D_tensor
 //==============================================================================
 void JSphCpu::GetStressTensor(const tmatrix3f &D_tensor,float visco_etap1,float &I_t,float &II_t,float &J1_t,float &J2_t,float &tau_tensor_magn,tmatrix3f &tau_tensor)const
 {
-  //Stress tensor and invariant   
+  //Stress tensor and imtariant   
   tau_tensor.a11=2.f*visco_etap1*(D_tensor.a11);    tau_tensor.a12=2.f*visco_etap1*D_tensor.a12;      tau_tensor.a13=2.f*visco_etap1*D_tensor.a13;
   tau_tensor.a21=2.f*visco_etap1*D_tensor.a21;      tau_tensor.a22=2.f*visco_etap1*(D_tensor.a22);    tau_tensor.a23=2.f*visco_etap1*D_tensor.a23;
   tau_tensor.a31=2.f*visco_etap1*D_tensor.a31;      tau_tensor.a32=2.f*visco_etap1*D_tensor.a32;      tau_tensor.a33=2.f*visco_etap1*(D_tensor.a33);
 
-  //I_t - the first invariant -
+  //I_t - the first imtariant -
   I_t=tau_tensor.a11+tau_tensor.a22+tau_tensor.a33;
-  //II_t - the second invariant - expnaded form witout symetry 
+  //II_t - the second imtariant - expnaded form witout symetry 
   float II_t_1=tau_tensor.a11*tau_tensor.a22+tau_tensor.a22*tau_tensor.a33+tau_tensor.a11*tau_tensor.a33;
   float II_t_2=tau_tensor.a12*tau_tensor.a21+tau_tensor.a23*tau_tensor.a32+tau_tensor.a13*tau_tensor.a31;
   II_t=-II_t_1+II_t_2;
@@ -161,7 +161,7 @@ void JSphCpu::GetStressTensor(const tmatrix3f &D_tensor,float visco_etap1,float 
   if(II_t<0.f) {
     printf("****tau_tensor_magn is negative**** \n");
   }
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_t=I_t; J2_t=I_t*I_t-2.f*II_t;
 }
 
@@ -184,7 +184,7 @@ void JSphCpu::GetVelocityGradients_SPH_tsym(float massp2,const tfloat4 &velrhop2
 //==============================================================================
 void JSphCpu::GetStrainRateTensor_tsym(const tsymatrix3f &dvelp1,float &I_D,float &II_D,float &J1_D,float &J2_D,float &div_D_tensor,float &D_tensor_magn,tsymatrix3f &D_tensor)const
 {
-  //Strain tensor and invariant
+  //Strain tensor and imtariant
   float div_vel=(dvelp1.xx+dvelp1.yy+dvelp1.zz)/3.f;
   D_tensor.xx=dvelp1.xx-div_vel;      D_tensor.xy=0.5f*(dvelp1.xy);     D_tensor.xz=0.5f*(dvelp1.xz);
   D_tensor.yy=dvelp1.yy-div_vel;  D_tensor.yz=0.5f*(dvelp1.yz);
@@ -192,9 +192,9 @@ void JSphCpu::GetStrainRateTensor_tsym(const tsymatrix3f &dvelp1,float &I_D,floa
   //the off-diagonal entries of velocity gradients are i.e. 0.5f*(du/dy+dvdx) with dvelp1.xy=du/dy+dvdx
   div_D_tensor=(D_tensor.xx+D_tensor.yy+D_tensor.zz)/3.f;
 
-  //I_D - the first invariant -
+  //I_D - the first imtariant -
   I_D=D_tensor.xx+D_tensor.yy+D_tensor.zz;
-  //II_D - the second invariant - expnaded form witout symetry 
+  //II_D - the second imtariant - expnaded form witout symetry 
   float II_D_1=D_tensor.xx*D_tensor.yy+D_tensor.yy*D_tensor.zz+D_tensor.xx*D_tensor.zz;
   float II_D_2=D_tensor.xy*D_tensor.xy+D_tensor.yz*D_tensor.yz+D_tensor.xz*D_tensor.xz;
   II_D=-II_D_1+II_D_2;
@@ -203,7 +203,7 @@ void JSphCpu::GetStrainRateTensor_tsym(const tsymatrix3f &dvelp1,float &I_D,floa
   if(II_D<0.f) {
     printf("****D_tensor_magn is negative**** \n");
   }
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_D=I_D; J2_D=I_D*I_D-2.f*II_D;
 }
 //==============================================================================
@@ -211,13 +211,13 @@ void JSphCpu::GetStrainRateTensor_tsym(const tsymatrix3f &dvelp1,float &I_D,floa
 //==============================================================================
 void JSphCpu::GetStressTensor_sym(const tsymatrix3f &D_tensorp1,float visco_etap1,float &I_t,float &II_t,float &J1_t,float &J2_t,float &tau_tensor_magn,tsymatrix3f &tau_tensorp1)const
 {
-  //Stress tensor and invariant
+  //Stress tensor and imtariant
   tau_tensorp1.xx=2.f*visco_etap1*(D_tensorp1.xx);  tau_tensorp1.xy=2.f*visco_etap1*D_tensorp1.xy;    tau_tensorp1.xz=2.f*visco_etap1*D_tensorp1.xz;
   tau_tensorp1.yy=2.f*visco_etap1*(D_tensorp1.yy);  tau_tensorp1.yz=2.f*visco_etap1*D_tensorp1.yz;
   tau_tensorp1.zz=2.f*visco_etap1*(D_tensorp1.zz);
-  //I_t - the first invariant -
+  //I_t - the first imtariant -
   I_t=tau_tensorp1.xx+tau_tensorp1.yy+tau_tensorp1.zz;
-  //II_t - the second invariant - expnaded form witout symetry 
+  //II_t - the second imtariant - expnaded form witout symetry 
   float II_t_1=tau_tensorp1.xx*tau_tensorp1.yy+tau_tensorp1.yy*tau_tensorp1.zz+tau_tensorp1.xx*tau_tensorp1.zz;
   float II_t_2=tau_tensorp1.xy*tau_tensorp1.xy+tau_tensorp1.yz*tau_tensorp1.yz+tau_tensorp1.xz*tau_tensorp1.xz;
   II_t=-II_t_1+II_t_2;
@@ -226,7 +226,7 @@ void JSphCpu::GetStressTensor_sym(const tsymatrix3f &D_tensorp1,float visco_etap
   if(II_t<0.f) {
     printf("****tau_tensor_magn is negative**** \n");
   }
-  //Main Stress rate invariants
+  //Main Stress rate imtariants
   J1_t=I_t; J2_t=I_t*I_t-2.f*II_t;
 }
 

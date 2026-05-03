@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -307,7 +307,7 @@ void JSphGpuSingle::RunPeriodic(){
               else                cusphNN::PeriodicDuplicateVerlet(count,Np,DomCells,perinc,listpg,Idpg,Codeg,Dcellg,Posxyg,Poszg,Velrhopg,AuxNNg,VelrhopM1g);  //<vs_non-Newtonian>-pdte
             }
             if(TStep==STEP_Symplectic){
-              if((PosxyPreg || PoszPreg || VelrhopPreg) && (!PosxyPreg || !PoszPreg || !VelrhopPreg))Run_Exceptioon("Symplectic data is invalid.");
+              if((PosxyPreg || PoszPreg || VelrhopPreg) && (!PosxyPreg || !PoszPreg || !VelrhopPreg))Run_Exceptioon("Symplectic data is imtalid.");
               if(!MultiPhase)  cusph::PeriodicDuplicateSymplectic(count,Np,DomCells,perinc,listpg,Idpg,Codeg,Dcellg,Posxyg,Poszg,Velrhopg,SpsTaug,PosxyPreg,PoszPreg,VelrhopPreg);
               else              cusphNN::PeriodicDuplicateSymplectic(count,Np,DomCells,perinc,listpg,Idpg,Codeg,Dcellg,Posxyg,Poszg,Velrhopg,AuxNNg,PosxyPreg,PoszPreg,VelrhopPreg);  //<vs_non-Newtonian>
             }
@@ -367,7 +367,7 @@ void JSphGpuSingle::RunCellDivide(bool updateperiodic){
     swap(VelrhopM1g,velrhopg);   ArraysGpu->Free(velrhopg);
   }
   else if(TStep==STEP_Symplectic && (PosxyPreg || PoszPreg || VelrhopPreg)){ //-In reality, only necessary in the corrector not the predictor step??? | En realidad solo es necesario en el divide del corrector, no en el predictor??? 
-    if(!PosxyPreg || !PoszPreg || !VelrhopPreg)Run_Exceptioon("Symplectic data is invalid.") ;
+    if(!PosxyPreg || !PoszPreg || !VelrhopPreg)Run_Exceptioon("Symplectic data is imtalid.") ;
     double2* posxyg=ArraysGpu->ReserveDouble2();
     double* poszg=ArraysGpu->ReserveDouble();
     float4* velrhopg=ArraysGpu->ReserveFloat4();
@@ -399,9 +399,9 @@ void JSphGpuSingle::RunCellDivide(bool updateperiodic){
     CellDivSingle->SortDataArrays(BoundNormalg,boundnormalg);
     swap(BoundNormalg,boundnormalg); ArraysGpu->Free(boundnormalg);
     if(MotionVelg){
-      float3* motionvelg=ArraysGpu->ReserveFloat3();
-      CellDivSingle->SortDataArrays(MotionVelg,motionvelg);
-      swap(MotionVelg,motionvelg); ArraysGpu->Free(motionvelg);
+      float3* motiomtelg=ArraysGpu->ReserveFloat3();
+      CellDivSingle->SortDataArrays(MotionVelg,motiomtelg);
+      swap(MotionVelg,motiomtelg); ArraysGpu->Free(motiomtelg);
     }
   }
 
@@ -543,7 +543,7 @@ double JSphGpuSingle::ComputeStep_Ver(){
   if(CaseNmoving)CalcMotion(dt);           //-Calculate motion for moving bodies.
   DemDtForce=dt;                           //(DEM)
   if(Shifting)RunShifting(dt);             //-Shifting.
-  ComputeVerlet(dt);                       //-Update particles using Verlet (periodic particles become invalid).
+  ComputeVerlet(dt);                       //-Update particles using Verlet (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);     //-Control of floating bodies.
   PosInteraction_Forces();                 //-Free memory used for interaction.
   if(Damping)RunDamping(dt,Np,Npb,Posxyg,Poszg,Codeg,Velrhopg); //-Aplies Damping.
@@ -568,7 +568,7 @@ double JSphGpuSingle::ComputeStep_Sym(){
   Interaction_Forces(INTERSTEP_SymPredictor);  //-Interaction.
   const double ddt_p=DtVariable(false);        //-Calculate dt of predictor step.
   if(Shifting)RunShifting(dt*.5);              //-Shifting.
-  ComputeSymplecticPre(dt);                    //-Apply Symplectic-Predictor to particles (periodic particles become invalid).
+  ComputeSymplecticPre(dt);                    //-Apply Symplectic-Predictor to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt*.5,true);       //-Control of floating bodies.
   PosInteraction_Forces();                     //-Free memory used for interaction.
   //-Corrector
@@ -578,7 +578,7 @@ double JSphGpuSingle::ComputeStep_Sym(){
   Interaction_Forces(INTERSTEP_SymCorrector);  //-Interaction.
   const double ddt_c=DtVariable(true);         //-Calculate dt of corrector step.
   if(Shifting)RunShifting(dt);                 //-Shifting.
-  ComputeSymplecticCorr(dt);                   //-Apply Symplectic-Corrector to particles (periodic particles become invalid).
+  ComputeSymplecticCorr(dt);                   //-Apply Symplectic-Corrector to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);         //-Control of floating bodies.
   PosInteraction_Forces();                     //-Free memory used for interaction.
   if(Damping)RunDamping(dt,Np,Npb,Posxyg,Poszg,Codeg,Velrhopg); //-Aplies Damping.
@@ -600,9 +600,9 @@ void JSphGpuSingle::UpdateFtObjs(){
     tfloat3  *fvelang=fvellin+FtCount;
     tfloat3  *facelin=fvelang+FtCount;
     tfloat3  *faceang=facelin+FtCount;
-    cudaMemcpy(fcen,FtoCenterg,sizeof(double3)*FtCount,cudaMemcpyDeviceToHost);
-    cudaMemcpy(fang,FtoAnglesg,sizeof(float3) *FtCount,cudaMemcpyDeviceToHost);
-    cudaMemcpy(fvellin,FtoVelAceg,sizeof(float3)*FtCount*4,cudaMemcpyDeviceToHost);
+    musaMemcpy(fcen,FtoCenterg,sizeof(double3)*FtCount,musaMemcpyDeviceToHost);
+    musaMemcpy(fang,FtoAnglesg,sizeof(float3) *FtCount,musaMemcpyDeviceToHost);
+    musaMemcpy(fvellin,FtoVelAceg,sizeof(float3)*FtCount*4,musaMemcpyDeviceToHost);
     for(unsigned cf=0;cf<FtCount;cf++){
       FtObjs[cf].center=fcen[cf];
       FtObjs[cf].angles=fang[cf];
@@ -627,7 +627,7 @@ void JSphGpuSingle::FtApplyImposedVel(float3 *ftoforcesresg)const{
     if(!ftoforcesresc && (v1!=TFloat3(FLT_MAX) || v2!=TFloat3(FLT_MAX))){
       //-Copies data on GPU memory to CPU memory.
       ftoforcesresc=FtoAuxFloat15;
-      cudaMemcpy(ftoforcesresc,ftoforcesresg,sizeof(tfloat3)*FtCount*2,cudaMemcpyDeviceToHost);
+      musaMemcpy(ftoforcesresc,ftoforcesresg,sizeof(tfloat3)*FtCount*2,musaMemcpyDeviceToHost);
     }
     unsigned cfpos=cf*2+1;
     if(v1.x!=FLT_MAX)ftoforcesresc[cfpos].x=v1.x;
@@ -640,7 +640,7 @@ void JSphGpuSingle::FtApplyImposedVel(float3 *ftoforcesresg)const{
   }
   //-Updates data on GPU memory.
   if(ftoforcesresc!=NULL){
-    cudaMemcpy(ftoforcesresg,ftoforcesresc,sizeof(tfloat3)*FtCount*2,cudaMemcpyHostToDevice);
+    musaMemcpy(ftoforcesresg,ftoforcesresc,sizeof(tfloat3)*FtCount*2,musaMemcpyHostToDevice);
   }
 }
 
@@ -667,7 +667,7 @@ void JSphGpuSingle::FtCopyExternalForces(){
       if(fang.z!=FLT_MAX)ftoextforces[cf*2+1].z=fang.z;
     }
   }
-  cudaMemcpy(FtoExtForcesg,ftoextforces,sizeof(tfloat3)*FtCount*2,cudaMemcpyHostToDevice);
+  musaMemcpy(FtoExtForcesg,ftoextforces,sizeof(tfloat3)*FtCount*2,musaMemcpyHostToDevice);
 }
 
 //==============================================================================
@@ -678,7 +678,7 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
   if(TimeStep>=FtPause){//-Operator >= is used because when FtPause=0 in symplectic-predictor, code would not enter here. | Se usa >= pq si FtPause es cero en symplectic-predictor no entraria.
     TmgStart(Timers,TMG_SuFloating);
     //-Initialises forces of floatings.
-    cudaMemset(FtoForcesg,0,sizeof(StFtoForces)*FtCount);
+    musaMemset(FtoForcesg,0,sizeof(StFtoForces)*FtCount);
 
     //-Adds accelerations from ForcePoints and Moorings.
     if(ForcePoints){
@@ -687,7 +687,7 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
       memset(ftoforces,0,sizeof(StFtoForces)*FtCount);
       ForcePoints->GetFtMotionData(ftoforces);
       //-Copies data to GPU memory.
-      cudaMemcpy(FtoForcesg,ftoforces,sizeof(StFtoForces)*FtCount,cudaMemcpyHostToDevice);
+      musaMemcpy(FtoForcesg,ftoforces,sizeof(StFtoForces)*FtCount,musaMemcpyHostToDevice);
     }
 
     //-Adds acceleration from particles and from external forces to FtoForces[].
@@ -708,7 +708,7 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
     //-Saves face and fomegace for debug.
     if(SaveFtAce){
       StFtoForces *ftoforces=(StFtoForces *)FtoAuxFloat15;
-      cudaMemcpy(ftoforces,FtoForcesg,sizeof(tfloat3)*FtCount*2,cudaMemcpyDeviceToHost);
+      musaMemcpy(ftoforces,FtoForcesg,sizeof(tfloat3)*FtCount*2,musaMemcpyDeviceToHost);
       SaveFtAceFun(dt,predictor,ftoforces);
     }
 
@@ -718,7 +718,7 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
       TmgStart(Timers,TMG_SuChrono);
       //-Export data / Exporta datos.
       tfloat3* ftoforces=FtoAuxFloat15;
-      cudaMemcpy(ftoforces,FtoForcesg,sizeof(tfloat3)*FtCount*2,cudaMemcpyDeviceToHost);
+      musaMemcpy(ftoforces,FtoForcesg,sizeof(tfloat3)*FtCount*2,musaMemcpyDeviceToHost);
       for(unsigned cf=0;cf<FtCount;cf++)if(FtObjs[cf].usechrono)
         ChronoObjects->SetFtData(FtObjs[cf].mkbound,ftoforces[cf*2],ftoforces[cf*2+1]);
       //-Applies the external velocities to each floating body of Chrono.
@@ -727,11 +727,11 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
       ChronoObjects->RunChrono(Nstep,TimeStep,dt,predictor);
       //-Load calculated data by Chrono / Carga datos calculados por Chrono.
       tdouble3* ftocenter=FtoAuxDouble6;
-      cudaMemcpy(ftocenter,FtoCenterResg,sizeof(tdouble3)*FtCount  ,cudaMemcpyDeviceToHost);//-Necesario para cargar datos de floatings sin chrono.
-      cudaMemcpy(ftoforces,FtoForcesResg,sizeof(tfloat3) *FtCount*2,cudaMemcpyDeviceToHost);//-Necesario para cargar datos de floatings sin chrono.
+      musaMemcpy(ftocenter,FtoCenterResg,sizeof(tdouble3)*FtCount  ,musaMemcpyDeviceToHost);//-Necesario para cargar datos de floatings sin chrono.
+      musaMemcpy(ftoforces,FtoForcesResg,sizeof(tfloat3) *FtCount*2,musaMemcpyDeviceToHost);//-Necesario para cargar datos de floatings sin chrono.
       for(unsigned cf=0;cf<FtCount;cf++)if(FtObjs[cf].usechrono)ChronoObjects->GetFtData(FtObjs[cf].mkbound,ftocenter[cf],ftoforces[cf*2+1],ftoforces[cf*2]);
-      cudaMemcpy(FtoCenterResg,ftocenter,sizeof(tdouble3)*FtCount  ,cudaMemcpyHostToDevice);
-      cudaMemcpy(FtoForcesResg,ftoforces,sizeof(float3)  *FtCount*2,cudaMemcpyHostToDevice);
+      musaMemcpy(FtoCenterResg,ftocenter,sizeof(tdouble3)*FtCount  ,musaMemcpyHostToDevice);
+      musaMemcpy(FtoForcesResg,ftoforces,sizeof(float3)  *FtCount*2,musaMemcpyHostToDevice);
       TmgStop(Timers,TMG_SuChrono);
       TmgStart(Timers,TMG_SuFloating);
     }
@@ -885,7 +885,7 @@ void JSphGpuSingle::SaveData(){
   if(save){
     TmgStart(Timers,TMG_SuDownData);
     unsigned npnormal=ParticlesDataDown(Np,0,false,PeriActive!=0);
-    if(npnormal!=npsave)Run_Exceptioon("The number of particles is invalid.");
+    if(npnormal!=npsave)Run_Exceptioon("The number of particles is imtalid.");
     TmgStop(Timers,TMG_SuDownData);
   }
   //-Retrieve floating object data from the GPU. | Recupera datos de floatings en GPU.

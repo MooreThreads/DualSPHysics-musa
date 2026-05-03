@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -28,8 +28,8 @@
 //:#include "JDgKerPrint.h"
 //:#include "JDgKerPrint_ker.h"
 
-#pragma warning(disable : 4267) //Cancels "warning C4267: conversion from 'size_t' to 'int', possible loss of data"
-#pragma warning(disable : 4244) //Cancels "warning C4244: conversion from 'unsigned __int64' to 'unsigned int', possible loss of data"
+#pragma warning(disable : 4267) //Cancels "warning C4267: comtersion from 'size_t' to 'int', possible loss of data"
+#pragma warning(disable : 4244) //Cancels "warning C4244: comtersion from 'unsigned __int64' to 'unsigned int', possible loss of data"
 #include <thrust/device_vector.h>
 #include <thrust/sort.h>
 
@@ -262,15 +262,15 @@ void ReduPosLimits(unsigned nblocks,float* aux,tfloat3& pmin,tfloat3& pmax){
     //:printf("##>ReduMaxF n:%d  n_blocks:%d]\n",n,n_blocks);
     //:printf("##>ReduMaxF>sgrid=(%d,%d,%d)\n",sgrid.x,sgrid.y,sgrid.z);
     KerReduPosLimits<DIVBSIZE><<<sgrid,DIVBSIZE,smemSize>>>(n,dat,res);
-    //fcuda::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
+    //fmusa::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
     n=n_blocks;
     sgrid=GetSimpleGridSize(n,DIVBSIZE);  
     n_blocks=sgrid.x*sgrid.y;
     float* x=dat; dat=res; res=x;
   }
   float resf[6];
-  cudaMemcpy(resf,dat,sizeof(float)*6,cudaMemcpyDeviceToHost);
-  //fcuda::Check_CudaError("#>ReduMaxF Fallo en cudaMemcpy.");
+  musaMemcpy(resf,dat,sizeof(float)*6,musaMemcpyDeviceToHost);
+  //fmusa::Check_CudaError("#>ReduMaxF Fallo en musaMemcpy.");
   pmin=TFloat3(resf[0],resf[1],resf[2]);
   pmax=TFloat3(resf[3],resf[4],resf[5]);
 }
@@ -410,15 +410,15 @@ void LimitsCellRedu(unsigned cellcode,unsigned nblocks,unsigned* aux
     //:printf("##>ReduMaxF n:%d  n_blocks:%d]\n",n,n_blocks);
     //:printf("##>ReduMaxF>sgrid=(%d,%d,%d)\n",sgrid.x,sgrid.y,sgrid.z);
     KerLimitsCellReduBase<DIVBSIZE><<<sgrid,DIVBSIZE,smemSize>>>(cellcode,n,dat,res);
-    //fcuda::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
+    //fmusa::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
     n=n_blocks;
     sgrid=GetSimpleGridSize(n,DIVBSIZE);  
     n_blocks=sgrid.x*sgrid.y;
     unsigned* x=dat; dat=res; res=x;
   }
   unsigned resf[6];
-  cudaMemcpy(resf,dat,sizeof(unsigned)*2,cudaMemcpyDeviceToHost);
-  //fcuda::Check_CudaError("#>ReduMaxF Fallo en cudaMemcpy.");
+  musaMemcpy(resf,dat,sizeof(unsigned)*2,musaMemcpyDeviceToHost);
+  //fmusa::Check_CudaError("#>ReduMaxF Fallo en musaMemcpy.");
   celmin=TUint3(DCEL_Cellx(cellcode,resf[0]),DCEL_Celly(cellcode,resf[0]),DCEL_Cellz(cellcode,resf[0]));
   celmax=TUint3(DCEL_Cellx(cellcode,resf[1]),DCEL_Celly(cellcode,resf[1]),DCEL_Cellz(cellcode,resf[1]));
 }
@@ -505,8 +505,8 @@ void LimitsCell(unsigned np,unsigned pini,unsigned cellcode,const unsigned* dcel
   sprintf(cad,"LimitsPos_%s> n:%u  pini:%u",(velrhop? "Fluid": "Bound"),np,pini); log->Print(cad);
   float4* poscellh=new float4[np];
   byte* checkh=new byte[np];
-  cudaMemcpy(poscellh,poscell+pini,sizeof(float4)*np,cudaMemcpyDeviceToHost);
-  cudaMemcpy(checkh,check+pini,sizeof(byte)*np,cudaMemcpyDeviceToHost);
+  musaMemcpy(poscellh,poscell+pini,sizeof(float4)*np,musaMemcpyDeviceToHost);
+  musaMemcpy(checkh,check+pini,sizeof(byte)*np,musaMemcpyDeviceToHost);
   tuint3 pminh=TUint3(UINT_MAX);
   tuint3 pmaxh=TUint3(0);
   for(unsigned p=0;p<np;p++)if(!checkh[p]){
@@ -559,8 +559,8 @@ __global__ void KerCalcBeginEndCell(unsigned n,unsigned pini
 void CalcBeginEndCell(bool full,unsigned np,unsigned npb,unsigned sizebegcell
   ,unsigned cellfluid,const unsigned* cellpart,int2* begcell)
 {
-  if(full)cudaMemset(begcell,0,sizeof(int2)*sizebegcell);
-  else cudaMemset(begcell+cellfluid,0,sizeof(int2)*(sizebegcell-cellfluid));
+  if(full)musaMemset(begcell,0,sizeof(int2)*sizebegcell);
+  else musaMemset(begcell+cellfluid,0,sizeof(int2)*(sizebegcell-cellfluid));
   const unsigned pini=(full? 0: npb);
   const unsigned n=np-pini;
   if(n){
@@ -903,15 +903,15 @@ void ReduUintLimits(unsigned nblocks,unsigned* aux,unsigned& vmin,unsigned& vmax
     //:printf("##>ReduMaxF n:%d  n_blocks:%d]\n",n,n_blocks);
     //:printf("##>ReduMaxF>sgrid=(%d,%d,%d)\n",sgrid.x,sgrid.y,sgrid.z);
     KerReduUintLimits<DIVBSIZE><<<sgrid,DIVBSIZE,smemSize>>>(n,dat,res);
-    //fcuda::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
+    //fmusa::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
     n=n_blocks;
     sgrid=GetSimpleGridSize(n,DIVBSIZE);  
     n_blocks=sgrid.x*sgrid.y;
     unsigned* x=dat; dat=res; res=x;
   }
   unsigned resf[2];
-  cudaMemcpy(resf,dat,sizeof(unsigned)*2,cudaMemcpyDeviceToHost);
-  //fcuda::Check_CudaError("#>ReduMaxF Fallo en cudaMemcpy.");
+  musaMemcpy(resf,dat,sizeof(unsigned)*2,musaMemcpyDeviceToHost);
+  //fmusa::Check_CudaError("#>ReduMaxF Fallo en musaMemcpy.");
   vmin=resf[0];
   vmax=resf[1];
 }
@@ -981,15 +981,15 @@ unsigned ReduUintSum(unsigned nblocks,unsigned* aux){
     //:printf("##>ReduMaxF n:%d  n_blocks:%d]\n",n,n_blocks);
     //:printf("##>ReduMaxF>sgrid=(%d,%d,%d)\n",sgrid.x,sgrid.y,sgrid.z);
     KerReduUintSum<DIVBSIZE><<<sgrid,DIVBSIZE,smemSize>>>(n,dat,res);
-    //fcuda::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
+    //fmusa::Check_CudaError("#>ReduMaxF Fallo en KerReduMaxF.");
     n=n_blocks;
     sgrid=GetSimpleGridSize(n,DIVBSIZE);  
     n_blocks=sgrid.x*sgrid.y;
     unsigned* x=dat; dat=res; res=x;
   }
   unsigned resf;
-  cudaMemcpy(&resf,dat,sizeof(unsigned),cudaMemcpyDeviceToHost);
-  //fcuda::Check_CudaError("#>ReduMaxF Fallo en cudaMemcpy.");
+  musaMemcpy(&resf,dat,sizeof(unsigned),musaMemcpyDeviceToHost);
+  //fmusa::Check_CudaError("#>ReduMaxF Fallo en musaMemcpy.");
   return(resf);
 }
 
@@ -1072,7 +1072,7 @@ void UpdateIndices(unsigned n,const unsigned* sortidx,unsigned* idx){
 //  char cad[1024];
 //  sprintf(cad,"GetRangeParticlesCells> ncel:%u  celini:%u",ncel,celini); log->Print(cad);
 //  int2* begcellh=new int2[ncel];
-//  cudaMemcpy(begcellh,begcell+celini,sizeof(int2)*ncel,cudaMemcpyDeviceToHost);
+//  musaMemcpy(begcellh,begcell+celini,sizeof(int2)*ncel,musaMemcpyDeviceToHost);
 //  unsigned pminh=UINT_MAX;
 //  unsigned pmaxh=0;
 //  for(unsigned p=0;p<ncel;p++){
@@ -1128,7 +1128,7 @@ void UpdateIndices(unsigned n,const unsigned* sortidx,unsigned* idx){
 //  char cad[1024];
 //  //sprintf(cad,"GetParticlesCells> ncel:%u  celini:%u",ncel,celini); log->PrintDbg(cad);
 //  int2* begcellh=new int2[ncel];
-//  cudaMemcpy(begcellh,begcell+celini,sizeof(int2)*ncel,cudaMemcpyDeviceToHost);
+//  musaMemcpy(begcellh,begcell+celini,sizeof(int2)*ncel,musaMemcpyDeviceToHost);
 //  unsigned sumh=0;
 //  for(unsigned p=0;p<ncel;p++){
 //    unsigned x=unsigned(begcellh[p].x),y=unsigned(begcellh[p].y);

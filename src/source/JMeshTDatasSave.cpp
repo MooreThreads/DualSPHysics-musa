@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -126,7 +126,7 @@ void JMeshTDatasSave::Config(const std::string savefile,std::string appname
   AppName=appname;
   SaveFile=savefile;
   Mesh=mdat->GetMeshPt();
-  if(Mesh.npt>1 && !CheckMeshVectors(Mesh))Run_Exceptioon("Mesh data without mesh definition is invalid for binary files.");
+  if(Mesh.npt>1 && !CheckMeshVectors(Mesh))Run_Exceptioon("Mesh data without mesh definition is imtalid for binary files.");
   Npt12=Mesh.npt1*Mesh.npt2;
   Npt=Npt12*Mesh.npt3;
 }
@@ -217,7 +217,7 @@ void JMeshTDatasSave::SaveDataTime(const JMeshData* mdat){
       case TypeDouble:   dtype=JBinaryDataDef::DatDouble;   break;
       case TypeFloat3:   dtype=JBinaryDataDef::DatFloat3;   break;
       case TypeDouble3:  dtype=JBinaryDataDef::DatDouble3;  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(ar.type)));
+      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(ar.type)));
     }
     DataTime->CreateArray(ar.keyname,dtype,ar.count,ar.ptr,externalpointer);
   }
@@ -256,7 +256,7 @@ void JMeshTDatasSave::SaveDataTimes(unsigned nt,JMeshData** vmdat){
       case TypeDouble:   dtype=JBinaryDataDef::DatDouble;   break;
       case TypeFloat3:   dtype=JBinaryDataDef::DatFloat3;   break;
       case TypeDouble3:  dtype=JBinaryDataDef::DatDouble3;  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(ar.type)));
+      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(ar.type)));
     }
     JBinaryDataArray* ar2=DataTime->CreateArray(ar.keyname,dtype);
     ar2->AllocMemory(ar.count*nt,false);
@@ -296,7 +296,7 @@ void JMeshTDatasSave::SaveCsvHead(const StMeshPts& m,std::string name,std::strin
   scsv << jcsv::Endl();
   //-Data headers.
   const int tdim=TypeDim(type);
-  if(tdim!=1 && tdim!=3)Run_ExceptioonFileSta("Dimension of type of data is invalid.",scsv.GetFileName());
+  if(tdim!=1 && tdim!=3)Run_ExceptioonFileSta("Dimension of type of data is imtalid.",scsv.GetFileName());
   scsv << "time [s]";
   if(tdim==1){
     if(data12)for(unsigned c2=0;c2<m.npt2;c2++)for(unsigned c1=0;c1<m.npt1;c1++)
@@ -359,7 +359,7 @@ void JMeshTDatasSave::SaveCsv(const JMeshData* mdat,unsigned cdata
       for(unsigned c3=0;c3<npt3;c3++)for(unsigned c2=0;c2<npt2;c2++)for(unsigned c1=0;c1<npt1;c1++)
         scsv << *(pdat++);
     }break;
-    default: Run_ExceptioonFileSta(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(ar.type)),scsv.GetFileName());
+    default: Run_ExceptioonFileSta(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(ar.type)),scsv.GetFileName());
   }
   scsv << jcsv::Endl();
 }
@@ -383,7 +383,7 @@ void JMeshTDatasSave::SaveVtk(std::string file,int fnum,const JMeshData* mdat
   for(unsigned ca=0;ca<na;ca++){
     const JDataArrays::StDataArray& ar=ars->GetArrayCte(ca);
     if(svdata12==(ar.tag==JMeshData::TAGDATA12)){
-      if(ar.count!=np)Run_ExceptioonFileSta(fun::PrintStr("Size of array \'%s\' is invalid.",ar.keyname.c_str()),file);
+      if(ar.count!=np)Run_ExceptioonFileSta(fun::PrintStr("Size of array \'%s\' is imtalid.",ar.keyname.c_str()),file);
       arrays.AddArray(ar.keyname,ar.type,ar.count,ar.ptr,false);
     }
   }
@@ -407,7 +407,7 @@ void JMeshTDatasSave::SaveVtk(std::string file,int fnum,const JMeshData* mdat
 //==============================================================================
 void JMeshTDatasSave::SaveVtkScheme(std::string file,StMeshPts m){
   //JMeshData::PrintMeshPts("SaveVtkSchem>\n",m);
-  //if(!CheckMeshVectors(m))Run_ExceptioonFileSta("Mesh definition invalid to create scheme.",file);
+  //if(!CheckMeshVectors(m))Run_ExceptioonFileSta("Mesh definition imtalid to create scheme.",file);
   JSpVtkShape ss;
   if(CheckMeshVectors(m)){
     const int ndef=(m.npt1>1? 1: 0)+(m.npt2>1? 1: 0)+(m.npt3>1? 1: 0);

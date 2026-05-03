@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -37,13 +37,13 @@
 
 #include <string>
 #include <vector>
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 #include "TypesDef.h"
 #include "RunExceptionGpuDef.h"
 
 
 /// Implements a set of basic/general GPU functions.
-namespace fcuda{
+namespace fmusa{
 
 /// Structure to save basic GPU information.
 typedef struct StrGpuInfo{
@@ -104,7 +104,7 @@ void CheckCudaErroorFun(const char *const file,int const line
 std::string GetCudaDeviceName(int gid);
 StGpuInfo GetCudaDeviceInfo(int gid);
 int GetCudaDevicesInfo(std::vector<std::string> *gpuinfo,std::vector<StGpuInfo> *gpuprops);
-int _ConvertSMVer2Cores(int major, int minor);
+int _ComtertSMVer2Cores(int major, int minor);
 
 //-Functions to allocate GPU memory.
 size_t Malloc(byte     **,unsigned count);
@@ -120,7 +120,7 @@ size_t Malloc(float4   **,unsigned count);
 size_t Malloc(double   **,unsigned count);
 size_t Malloc(double2  **,unsigned count);
 size_t Malloc(double3  **,unsigned count);
-//:cudaFree(GpuMem);
+//:musaFree(GpuMem);
 
 //-Functions to allocate pinned CPU memory.
 size_t HostAlloc(byte     **,unsigned count);
@@ -132,7 +132,7 @@ size_t HostAlloc(float    **,unsigned count);
 size_t HostAlloc(tfloat4  **,unsigned count);
 size_t HostAlloc(double   **,unsigned count);
 size_t HostAlloc(tdouble2 **,unsigned count);
-//:cudaFreeHost(PinnedMem);
+//:musaFreeHost(PinnedMem);
 
 //-Functions to copy data to Host (debug).
 byte*     ToHostByte   (unsigned pini,unsigned n,const byte     *ptrg);
@@ -155,32 +155,32 @@ tfloat3*  ToHostPosf3(unsigned nplist,const unsigned *idxlistg,const double2 *po
 }
 
 //:-SYNCHRONIZATION:
-//: cudaDeviceSynchronize();           //-Blocks host until all issued CUDA calls are complete.
-//: cudaStreamSynchronize(stream);     //-Blocks host until all issued CUDA calls in stream are complete.
-//: cudaEventSynchronize(event);       //-Blocks host until event has occurred. 
-//: cudaStreamWaitEvent(stream,event,0); //-Blocks stream until event occurs. Only blocks launches after this call. Does not block the host!
+//: musaDeviceSynchronize();           //-Blocks host until all issued CUDA calls are complete.
+//: musaStreamSynchronize(stream);     //-Blocks host until all issued CUDA calls in stream are complete.
+//: musaEventSynchronize(event);       //-Blocks host until event has occurred. 
+//: musaStreamWaitEvent(stream,event,0); //-Blocks stream until event occurs. Only blocks launches after this call. Does not block the host!
 
 //:-MANAGING EVENTS:
-//: cudaEvent_t event=NULL;
-//: cudaEventCreate(&event);    //-Creates an event.
-//: cudaEventDestroy(event);   //-Destroys an event.
-//: cudaEventCreateWithFlags(&event,cudaEventDisableTiming);  //-Disables timing to increase performance and avoid synchronization issues.
-//: cudaEventRecord(event,stream); //-Set the event state to not occurred. Enqueue the event into a stream. Event state is set to occurred when it reaches the front of the stream.
-//: float t=0; cudaEventElapsedTime(&t,evt,evt2); //-Devuelve tiempo entre eventos. Entre el cudaEventRecord() y cudaEventElapsedTime() tiene que haber alguna llamada de sincronizacion (cudaDeviceSynchronize(), cudaStreamSynchronize() o cudaEventSynchronize()).
+//: musaEvent_t event=NULL;
+//: musaEventCreate(&event);    //-Creates an event.
+//: musaEventDestroy(event);   //-Destroys an event.
+//: musaEventCreateWithFlags(&event,musaEventDisableTiming);  //-Disables timing to increase performance and avoid synchronization issues.
+//: musaEventRecord(event,stream); //-Set the event state to not occurred. Enqueue the event into a stream. Event state is set to occurred when it reaches the front of the stream.
+//: float t=0; musaEventElapsedTime(&t,evt,evt2); //-Devuelve tiempo entre eventos. Entre el musaEventRecord() y musaEventElapsedTime() tiene que haber alguna llamada de sincronizacion (musaDeviceSynchronize(), musaStreamSynchronize() o musaEventSynchronize()).
 
 //:-MANAGING STREAMS:
-//: cudaStream_t stm=NULL;
-//: cudaStreamCreate(&stm);
-//: if(stm)cudaStreamDestroy(stm);  stm=NULL;
+//: musaStream_t stm=NULL;
+//: musaStreamCreate(&stm);
+//: if(stm)musaStreamDestroy(stm);  stm=NULL;
 
 //:-OVERLAPPING KERNELS AND MEMORY OPERATIONS:
 //: - El tiempo total se reduce porque hay cierto solapamiento, pero el tiempo de cada operacion aumenta.
 
 //:-OTHER FUNCTIONS:
-//: cudaMemset(datad,0,sizeof(unsigned)*n);
-//: cudaMemsetAsync(datad,0,sizeof(unsigned)*n,stm);
-//: cudaMemcpy(datah,datad,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-//: cudaMemcpyAsync(datah,datad,sizeof(unsigned)*n,cudaMemcpyDeviceToHost,stm);
+//: musaMemset(datad,0,sizeof(unsigned)*n);
+//: musaMemsetAsync(datad,0,sizeof(unsigned)*n,stm);
+//: musaMemcpy(datah,datad,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+//: musaMemcpyAsync(datah,datad,sizeof(unsigned)*n,musaMemcpyDeviceToHost,stm);
 #endif
 
 

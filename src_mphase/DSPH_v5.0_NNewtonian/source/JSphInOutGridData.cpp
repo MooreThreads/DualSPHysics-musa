@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -163,13 +163,13 @@ void JSphInOutGridData::Reset(){
 //==============================================================================
 void JSphInOutGridData::AllocateMemoryGpu(){
   if(Npt){
-    fcuda::Malloc(&Velx0g,Npt);
-    fcuda::Malloc(&Velx1g,Npt);
-    fcuda::Malloc(&SelVelxg,Npt);
+    fmusa::Malloc(&Velx0g,Npt);
+    fmusa::Malloc(&Velx1g,Npt);
+    fmusa::Malloc(&SelVelxg,Npt);
     if(UseVelz){
-      fcuda::Malloc(&Velz0g,Npt);
-      fcuda::Malloc(&Velz1g,Npt);
-      fcuda::Malloc(&SelVelzg,Npt);
+      fmusa::Malloc(&Velz0g,Npt);
+      fmusa::Malloc(&Velz1g,Npt);
+      fmusa::Malloc(&SelVelzg,Npt);
     }
   }
 }
@@ -178,12 +178,12 @@ void JSphInOutGridData::AllocateMemoryGpu(){
 /// Free GPU memory for data.
 //==============================================================================
 void JSphInOutGridData::FreeMemoryGpu(){
-  if(Velx0g)  cudaFree(Velx0g);    Velx0g  =NULL;
-  if(Velx1g)  cudaFree(Velx1g);    Velx1g  =NULL;
-  if(SelVelxg)cudaFree(SelVelxg);  SelVelxg=NULL;
-  if(Velz0g)  cudaFree(Velz0g);    Velz0g  =NULL;
-  if(Velz1g)  cudaFree(Velz1g);    Velz1g  =NULL;
-  if(SelVelzg)cudaFree(SelVelzg);  SelVelzg=NULL;
+  if(Velx0g)  musaFree(Velx0g);    Velx0g  =NULL;
+  if(Velx1g)  musaFree(Velx1g);    Velx1g  =NULL;
+  if(SelVelxg)musaFree(SelVelxg);  SelVelxg=NULL;
+  if(Velz0g)  musaFree(Velz0g);    Velz0g  =NULL;
+  if(Velz1g)  musaFree(Velz1g);    Velz1g  =NULL;
+  if(SelVelzg)musaFree(SelVelzg);  SelVelzg=NULL;
 }
 #endif
 
@@ -218,13 +218,13 @@ void JSphInOutGridData::LoadDataCsv(const std::string &filename){
   //-Load and check fmtversion.
   const unsigned rows=rdat.Lines()-rdat.RemLines();
   //printf("==> rows: %u\n",rows);
-  if(rows<2)Run_ExceptioonFile("Number of rows is invalid.",filename);
+  if(rows<2)Run_ExceptioonFile("Number of rows is imtalid.",filename);
   if(rdat.ReadNextValue()!="fmtversion")Run_ExceptioonFile("fmtversion is missing.",filename);
   rdat.SetReadLine(1);
   const unsigned fmtver=rdat.ReadNextUnsigned(true);
-  if(fmtver!=FmtVersion)Run_ExceptioonFile(fun::PrintStr("fmtversion value (%u) is invalid. The expected format version is %u.",fmtver,FmtVersion),filename);
+  if(fmtver!=FmtVersion)Run_ExceptioonFile(fun::PrintStr("fmtversion value (%u) is imtalid. The expected format version is %u.",fmtver,FmtVersion),filename);
   //-Load head data according FmtVersion.
-  if(rows<5)Run_ExceptioonFile("Number of data rows is invalid.",filename);
+  if(rows<5)Run_ExceptioonFile("Number of data rows is imtalid.",filename);
   rdat.SetReadLine(0); rdat.ReadNextValue(true);
   bool headerror=false;
   if(rdat.ReadNextValue(true)!="grid_dpx")headerror=true;
@@ -232,7 +232,7 @@ void JSphInOutGridData::LoadDataCsv(const std::string &filename){
   if(rdat.ReadNextValue(true)!="grid_nx") headerror=true;
   if(rdat.ReadNextValue(true)!="grid_nz") headerror=true;
   if(rdat.ReadNextValue(true)!="vars")    headerror=true;
-  if(headerror)Run_ExceptioonFile("First line is invalid.",filename);
+  if(headerror)Run_ExceptioonFile("First line is imtalid.",filename);
   rdat.ReadNextValue();
   const double dpx=rdat.ReadNextDouble(true);
   const double dpz=rdat.ReadNextDouble(true);
@@ -242,7 +242,7 @@ void JSphInOutGridData::LoadDataCsv(const std::string &filename){
   bool usevelz=false;
   if(vars=="velx")usevelz=false;
   else if(vars=="velx velz")usevelz=true;
-  else Run_ExceptioonFile("Head value \'vars\' is invalid.",filename);
+  else Run_ExceptioonFile("Head value \'vars\' is imtalid.",filename);
   ConfigGridData(nx,nz,dpx,dpz,usevelz);
   //-Load values data according FmtVersion.
   rdat.SetReadLine(4);
@@ -273,7 +273,7 @@ void JSphInOutGridData::LoadDataBin(const std::string &filename){
 //==============================================================================
 void JSphInOutGridData::ConfigGridData(unsigned nx,unsigned nz,double dpx,double dpz,bool usevelz){
   Reset();
-  if(dpx<=0 || dpz<=0 || !nx || !nz || nx>30 || nz>1000)Run_Exceptioon("Grid configuration is invalid.");
+  if(dpx<=0 || dpz<=0 || !nx || !nz || nx>30 || nz>1000)Run_Exceptioon("Grid configuration is imtalid.");
   Nx=nx; Nz=nz; Npt=Nx*Nz; 
   Dpx=dpx; Dpz=dpz;
   UseVelz=usevelz;
@@ -455,22 +455,22 @@ void JSphInOutGridData::ComputeTimeGpu(double t){
     //-Updata data for time t0.
     if(CtVel0!=SelCt){
       CtVel0=SelCt;
-      cudaMemcpy(Velx0g,DataTimes[SelCt]->GetVelx(),sizeof(float)*Npt,cudaMemcpyHostToDevice);
-      if(UseVelz)cudaMemcpy(Velz0g,DataTimes[SelCt]->GetVelz(),sizeof(float)*Npt,cudaMemcpyHostToDevice);
+      musaMemcpy(Velx0g,DataTimes[SelCt]->GetVelx(),sizeof(float)*Npt,musaMemcpyHostToDevice);
+      if(UseVelz)musaMemcpy(Velz0g,DataTimes[SelCt]->GetVelz(),sizeof(float)*Npt,musaMemcpyHostToDevice);
     }
     //-Updata data for time t1.
     unsigned selct1=(SelCt+1<nt? SelCt+1: SelCt);
     if(CtVel1!=selct1){
       CtVel1=selct1;
-      cudaMemcpy(Velx1g,DataTimes[selct1]->GetVelx(),sizeof(float)*Npt,cudaMemcpyHostToDevice);
-      if(UseVelz)cudaMemcpy(Velz1g,DataTimes[selct1]->GetVelz(),sizeof(float)*Npt,cudaMemcpyHostToDevice);
+      musaMemcpy(Velx1g,DataTimes[selct1]->GetVelx(),sizeof(float)*Npt,musaMemcpyHostToDevice);
+      if(UseVelz)musaMemcpy(Velz1g,DataTimes[selct1]->GetVelz(),sizeof(float)*Npt,musaMemcpyHostToDevice);
     }
     //-Updata data for the requested time (t).
     if(t<=seltime || (t>=seltime && SelCt+1>=nt)){//-Copy data from DataTimes[SelCt].
       if(CtSelVel!=SelCt){
         CtSelVel=SelCt;
-        cudaMemcpy(SelVelxg,Velx0g,sizeof(float)*Npt,cudaMemcpyDeviceToDevice);
-        if(UseVelz)cudaMemcpy(SelVelzg,Velz0g,sizeof(float)*Npt,cudaMemcpyDeviceToDevice);
+        musaMemcpy(SelVelxg,Velx0g,sizeof(float)*Npt,musaMemcpyDeviceToDevice);
+        if(UseVelz)musaMemcpy(SelVelzg,Velz0g,sizeof(float)*Npt,musaMemcpyDeviceToDevice);
       }
     }
     else{ //-Interpolate data between DataTimes[SelCt] and DataTimes[SelCt+1].
@@ -536,7 +536,7 @@ void JSphInOutGridData::SaveDataVtk(std::string filename,int ctime)const{
   filename=fun::GetWithoutExtension(filename)+".vtk";
   const unsigned ctini=(!onefile? 0: unsigned(ctime));
   const unsigned ctfin=(!onefile? CountTimes(): unsigned(ctime)+1);
-  if(ctini>=CountTimes())Run_Exceptioon("Number of DataTime is invalid.");
+  if(ctini>=CountTimes())Run_Exceptioon("Number of DataTime is imtalid.");
   if(onefile)SaveVtk(DataTimes[ctini],filename);
   else for(unsigned ct=ctini;ct<ctfin;ct++)SaveVtk(DataTimes[ct],fun::FileNameSec(filename,ct));
 }
@@ -585,7 +585,7 @@ void JSphInOutGridData::SaveDataVtkTime(std::string filename,double tmax,double 
 //  filename=fun::GetWithoutExtension(filename)+".vtk";
 //  const unsigned ctini=(!onefile? 0: unsigned(ctime));
 //  const unsigned ctfin=(!onefile? CountTimes(): unsigned(ctime)+1);
-//  if(ctini>=CountTimes())Run_Exceptioon("Number of DataTime is invalid.");
+//  if(ctini>=CountTimes())Run_Exceptioon("Number of DataTime is imtalid.");
 //  if(onefile)SaveVtk(DataTimes[ctini],filename,pos0);
 //  else for(unsigned ct=ctini;ct<ctfin;ct++)SaveVtk(DataTimes[ct],fun::FileNameSec(filename,ct),pos0);
 //}

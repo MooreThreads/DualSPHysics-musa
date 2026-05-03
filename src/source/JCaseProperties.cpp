@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -107,7 +107,7 @@ std::string JCasePropValue::GetSubValue(std::string subname)const{
 /// Returns name of the subvalue.
 //==============================================================================
 std::string JCasePropValue::GetSubValueName(unsigned idx)const{
-  if(idx>=GetSubValuesCount())Run_Exceptioon("Index of subvalue is invalid.");
+  if(idx>=GetSubValuesCount())Run_Exceptioon("Index of subvalue is imtalid.");
   return(SubNames[idx]);
 }
 
@@ -115,7 +115,7 @@ std::string JCasePropValue::GetSubValueName(unsigned idx)const{
 /// Returns value of the subvalue.
 //==============================================================================
 std::string JCasePropValue::GetSubValue(unsigned idx)const{
-  if(idx>=GetSubValuesCount())Run_Exceptioon("Index of subvalue is invalid.");
+  if(idx>=GetSubValuesCount())Run_Exceptioon("Index of subvalue is imtalid.");
   return(SubValues[idx]);
 }
 
@@ -174,8 +174,8 @@ void JCasePropProperty::CopyFrom(const JCasePropProperty* pro){
     const JCasePropValue* v=pro->Values[c];
     if(v->GetSimple())AddValue(v->GetName(),v->GetValue());
     else{
-      const unsigned nv=v->GetSubValuesCount();
-      for(unsigned cv=0;cv<nv;cv++)
+      const unsigned mt=v->GetSubValuesCount();
+      for(unsigned cv=0;cv<mt;cv++)
         AddSubValue(v->GetName(),v->GetSubValueName(cv),v->GetSubValue(cv));
     }
   }
@@ -224,7 +224,7 @@ void JCasePropProperty::AddSubValue(std::string name,std::string subname
 /// Returns name of given value.
 //==============================================================================
 std::string JCasePropProperty::GetValueName(unsigned idx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
   return(Values[idx]->GetName());
 }
 
@@ -232,7 +232,7 @@ std::string JCasePropProperty::GetValueName(unsigned idx)const{
 /// Returns type of given value.
 //==============================================================================
 bool JCasePropProperty::GetValueSimple(unsigned idx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
   return(Values[idx]->GetSimple());
 }
 
@@ -240,7 +240,7 @@ bool JCasePropProperty::GetValueSimple(unsigned idx)const{
 /// Returns value of given value.
 //==============================================================================
 std::string JCasePropProperty::GetValue(unsigned idx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
   return(Values[idx]->GetValue());
 }
 
@@ -248,7 +248,7 @@ std::string JCasePropProperty::GetValue(unsigned idx)const{
 /// Returns pointer to value.
 //==============================================================================
 const JCasePropValue* JCasePropProperty::GetValuePtr(unsigned idx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
   return(Values[idx]);
 }
 
@@ -256,7 +256,7 @@ const JCasePropValue* JCasePropProperty::GetValuePtr(unsigned idx)const{
 /// Returns number of subvalues of given value.
 //==============================================================================
 unsigned JCasePropProperty::GetSubValuesCount(unsigned idx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
   return(Values[idx]->GetSubValuesCount());
 }
 
@@ -264,8 +264,8 @@ unsigned JCasePropProperty::GetSubValuesCount(unsigned idx)const{
 /// Returns name of subvalues of given value.
 //==============================================================================
 std::string JCasePropProperty::GetSubValueName(unsigned idx,unsigned subidx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
-  if(subidx>=GetSubValuesCount(idx))Run_Exceptioon("Index of subvalue is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
+  if(subidx>=GetSubValuesCount(idx))Run_Exceptioon("Index of subvalue is imtalid.");
   return(Values[idx]->GetSubValueName(subidx));
 }
 
@@ -273,8 +273,8 @@ std::string JCasePropProperty::GetSubValueName(unsigned idx,unsigned subidx)cons
 /// Returns value of subvalues of given value.
 //==============================================================================
 std::string JCasePropProperty::GetSubValue(unsigned idx,unsigned subidx)const{
-  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is invalid.");
-  if(subidx>=GetSubValuesCount(idx))Run_Exceptioon("Index of subvalue is invalid.");
+  if(idx>=GetValuesCount())Run_Exceptioon("Index of value is imtalid.");
+  if(subidx>=GetSubValuesCount(idx))Run_Exceptioon("Index of subvalue is imtalid.");
   return(Values[idx]->GetSubValue(subidx));
 }
 
@@ -502,7 +502,7 @@ std::string JCasePropLinks::GetProps(word mk)const{
     if(lk->GetType()==JCasePropLink::LINK_Mk){
       if(rg.CheckValue(mk))props=props+lk->GetProps()+"+";
     }
-    else Run_Exceptioon("Type of links (mkbound or mkfluid) is invalid.");
+    else Run_Exceptioon("Type of links (mkbound or mkfluid) is imtalid.");
   }
   return(GetPropsSort(props));
 }
@@ -846,10 +846,10 @@ const JCasePropValue* JCaseProperties::GetValuePtr(std::string props
     std::string pro=fun::StrSplit("+",props);
     if(!pro.empty()){
       const JCasePropProperty* pr=GetProperty(pro);
-      const unsigned nv=pr->GetValuesCount();
-      if(nv){
-        if(idx-n<nv)value=pr->GetValuePtr(idx-n);
-        n+=nv;
+      const unsigned mt=pr->GetValuesCount();
+      if(mt){
+        if(idx-n<mt)value=pr->GetValuePtr(idx-n);
+        n+=mt;
       }
     }
   }
@@ -867,8 +867,8 @@ const JCasePropValue* JCaseProperties::GetValuePtr(std::string props
     std::string pro=fun::StrSplit("+",props);
     if(!pro.empty()){
       const JCasePropProperty* pr=GetProperty(pro);
-      const unsigned nv=pr->GetValuesCount();
-      for(unsigned cv=0;cv<nv && !value;cv++){
+      const unsigned mt=pr->GetValuesCount();
+      for(unsigned cv=0;cv<mt && !value;cv++){
         if(name==pr->GetValueName(cv))value=pr->GetValuePtr(cv);
       }
     }
@@ -883,7 +883,7 @@ const JCasePropValue* JCaseProperties::GetValue(std::string props
   ,unsigned idx)const
 {
   const JCasePropValue* value=GetValuePtr(props,idx);
-  if(!value)Run_Exceptioon("Index of value is invalid.");
+  if(!value)Run_Exceptioon("Index of value is imtalid.");
   return(value);
 }
 
@@ -933,8 +933,8 @@ std::string JCaseProperties::GetValueStr(std::string props,unsigned idx)const{
   string val;
   if(value->GetSimple())val=value->GetValue();
   else{
-    const unsigned nv=value->GetSubValuesCount();
-    for(unsigned c=0;c<nv;c++){
+    const unsigned mt=value->GetSubValuesCount();
+    for(unsigned c=0;c<mt;c++){
       if(c)val=val+";";
       val=val+value->GetSubValueName(c)+"="+value->GetSubValue(c);
     }  
@@ -952,8 +952,8 @@ std::string JCaseProperties::GetValueStr(std::string props
   string val;
   if(value->GetSimple())val=value->GetValue();
   else{
-    const unsigned nv=value->GetSubValuesCount();
-    for(unsigned c=0;c<nv;c++){
+    const unsigned mt=value->GetSubValuesCount();
+    for(unsigned c=0;c<mt;c++){
       if(c)val=val+";";
       val=val+value->GetSubValueName(c)+"="+value->GetSubValue(c);
     }  

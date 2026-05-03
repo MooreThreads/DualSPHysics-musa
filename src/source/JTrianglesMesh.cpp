@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -76,7 +76,7 @@ void JTrianglesMesh::AllocTriangles(unsigned tricount,unsigned vertscount)
     }
     catch(const std::bad_alloc){
       Run_Exceptioon(fun::PrintStr(
-        "Could not allocate the requested memory (triangles=%u, nverts=%u)."
+        "Could not allocate the requested memory (triangles=%u, mterts=%u)."
         ,TriCount,VertsCount));
     }
   }
@@ -85,13 +85,13 @@ void JTrianglesMesh::AllocTriangles(unsigned tricount,unsigned vertscount)
 //==============================================================================
 /// Replace basic data pointers.
 //==============================================================================
-void JTrianglesMesh::LoadData(unsigned ntri,const tuint3* vtri,unsigned nverts
+void JTrianglesMesh::LoadData(unsigned ntri,const tuint3* vtri,unsigned mterts
   ,const tfloat3* verts)
 {
   Reset();
-  AllocTriangles(ntri,nverts);
+  AllocTriangles(ntri,mterts);
   memcpy(Triangles,vtri ,sizeof(tuint3 )*ntri);
-  memcpy(Verts    ,verts,sizeof(tfloat3)*nverts);
+  memcpy(Verts    ,verts,sizeof(tfloat3)*mterts);
 }
 
 //==============================================================================
@@ -101,8 +101,8 @@ void JTrianglesMesh::LoadData(const std::vector<tuint3>& vtri
   ,const std::vector<tfloat3>& verts)
 {
   const unsigned ntri  =unsigned(vtri .size());
-  const unsigned nverts=unsigned(verts.size());
-  LoadData(ntri,vtri.data(),nverts,verts.data());
+  const unsigned mterts=unsigned(verts.size());
+  LoadData(ntri,vtri.data(),mterts,verts.data());
  }
 
 //==============================================================================
@@ -132,9 +132,9 @@ void JTrianglesMesh::TransformMatrix(const tmatrix4d& m){
 }
 
 //==============================================================================
-/// Inverts normals of triangles.
+/// Imterts normals of triangles.
 //==============================================================================
-void JTrianglesMesh::InvertNormals(){
+void JTrianglesMesh::ImtertNormals(){
   for(unsigned ct=0;ct<TriCount;ct++){
     const tuint3 t=Triangles[ct];
     Triangles[ct]=TUint3(t.x,t.z,t.y);

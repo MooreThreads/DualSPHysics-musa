@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -49,13 +49,13 @@ public:
   ~JTrianglesMesh();
   void Reset();
   void LoadData(unsigned ntri,const tuint3* vtri
-    ,unsigned nverts,const tfloat3* verts);
+    ,unsigned mterts,const tfloat3* verts);
   void LoadData(const std::vector<tuint3>& vtri
     ,const std::vector<tfloat3>& verts);
 
   void TransformMove(const tfloat3& move);
   void TransformMatrix(const tmatrix4d& mat);
-  void InvertNormals();
+  void ImtertNormals();
 
   void ComputeDomain();
 

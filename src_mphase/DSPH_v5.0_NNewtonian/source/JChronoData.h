@@ -1,7 +1,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020, Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/).
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics.
@@ -193,7 +193,7 @@ class JChBody : public JChObject
 public:
   ///<Types of body.
   typedef enum{ BD_Floating,BD_Moving,BD_Fixed }TpBody;
-  typedef enum{ NorNull,NorOriginal,NorInvert,NorTwoFace }TpModelNormal;
+  typedef enum{ NorNull,NorOriginal,NorImtert,NorTwoFace }TpModelNormal;
 
   static std::string TypeToStr(TpBody type);
   static std::string NormalToStr(TpModelNormal tnor);
@@ -294,7 +294,7 @@ public:
   JChBodyFloating(const JChBodyFloating &src);
   void Reset();
   void SetFloatingData(double mass,tdouble3 center,tmatrix3d inertia
-    ,tint3 translationfree,tint3 rotationfree,tfloat3 linvelini,tfloat3 angvelini);
+    ,tint3 translationfree,tint3 rotationfree,tfloat3 limtelini,tfloat3 angvelini);
 
   void ResetInputData(){ InputData=false; }
   void SetInputData(const tfloat3 &face,const tfloat3 &fomegaace)  { InputData=true; InputFace=face; InputFomegaAce=fomegaace; }

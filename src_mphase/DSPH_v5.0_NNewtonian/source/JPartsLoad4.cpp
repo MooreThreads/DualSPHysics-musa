@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -120,7 +120,7 @@ void JPartsLoad4::CheckSortParticles(){
     unsigned lastbound=0;
     //-Computes position of last boundary particle.
     for(unsigned p=0;p<Count;p++)if(Idp[p]<nbound && p>lastbound)lastbound=p;
-    if(lastbound+1!=nbound)Run_Exceptioon("Order of boundary (fixed and moving) particles is invalid.");
+    if(lastbound+1!=nbound)Run_Exceptioon("Order of boundary (fixed and moving) particles is imtalid.");
   }
 }
 
@@ -239,9 +239,9 @@ void JPartsLoad4::LoadParticles(const std::string &casedir,const std::string &ca
     delete[] auxf3; auxf3=NULL;
     delete[] auxf;  auxf=NULL;
   }
-  //-In simulations 2D, if PosY is invalid then calculates starting from position of particles.
+  //-In simulations 2D, if PosY is imtalid then calculates starting from position of particles.
   if(Simulate2DPosY==DBL_MAX){
-    if(!sizetot)Run_Exceptioon("Number of particles is invalid to calculates Y in 2D simulations.");
+    if(!sizetot)Run_Exceptioon("Number of particles is imtalid to calculates Y in 2D simulations.");
     Simulate2DPosY=Pos[0].y;
   }
   //-Checks order of boundary particles.
@@ -304,7 +304,7 @@ void JPartsLoad4::RemoveBoundary(){
 /// Devuelve los limites del mapa y si no son validos genera excepcion.
 //==============================================================================
 void JPartsLoad4::GetMapSize(tdouble3 &mapmin,tdouble3 &mapmax)const{
-  if(!MapSizeLoaded())Run_Exceptioon("The MapSize information is invalid.");
+  if(!MapSizeLoaded())Run_Exceptioon("The MapSize information is imtalid.");
   mapmin=MapPosMin; mapmax=MapPosMax;
 }
 

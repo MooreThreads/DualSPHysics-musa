@@ -10,7 +10,7 @@
 #include "DualSphDef.h"
 #include "JCellDivDataGpu.h"
 #include "JSphGpu_ker.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 #include "JSphVRes.h"
 #include "JSphVResDef.h"
 
@@ -30,7 +30,7 @@ typedef struct StrInterParmsbg{
   const unsigned *idp;
   const typecode *code;
   //-Other values and objects.
-  cudaStream_t stm;
+  musaStream_t stm;
   StKerInfo *kerinfo;
 
   ///Structure constructor.
@@ -41,7 +41,7 @@ typedef struct StrInterParmsbg{
 	,const unsigned *dcell_
     ,const double2 *posxy_,const double *posz_,const float4 *poscell_
     ,const float4 *velrhop_,const unsigned *idp_,const typecode *code_
-    ,cudaStream_t stm_
+    ,musaStream_t stm_
     ,StKerInfo *kerinfo_)
   {
     //-Configuration options.
@@ -115,22 +115,22 @@ unsigned NewPartListCreate(unsigned n,unsigned pini,unsigned nmax
 void MoveBufferZone(unsigned pini,unsigned ntot, double2 *posxy,double *posz,float3* normals,float3* velflux,double dt,tmatrix4d mat,int zone);
 
 void BufferShiftingGpu(unsigned np,unsigned npb,const double2 *posxy,const double *posz
-  ,float4 *shiftpos,typecode *code,StrGeomVresGpu& vresgdata,cudaStream_t stm);
+  ,float4 *shiftpos,typecode *code,StrGeomVresGpu& vresgdata,musaStream_t stm);
 
 void ComputeFSNormals(TpKernel tkernel,bool simulate2d,unsigned bsfluid,unsigned fluidini,unsigned fluidnum
     ,StDivDataGpu& dvd,const unsigned* dcell,const double2* posxy,const double* posz
     ,const float4* poscell,const float4* velrho,const typecode* code,const float* ftomassp,float4* shiftposfs
-    ,unsigned* fstype,float3* fsnormal,unsigned* listp,StrGeomVresGpu& vresgdata,cudaStream_t stm);
+    ,unsigned* fstype,float3* fsnormal,unsigned* listp,StrGeomVresGpu& vresgdata,musaStream_t stm);
     
 void ComputeUmbrellaRegion(TpKernel tkernel,bool simulate2d,unsigned bsfluid,unsigned fluidini,unsigned fluidnum
     ,StDivDataGpu& dvd,const unsigned* dcell,const double2* posxy,const double* posz
     ,const float4* poscell,const float4* velrho,const typecode* code,const float* ftomassp,float4* shiftposfs
-    ,unsigned* fstype,float3* fsnormal,unsigned* listp,StrGeomVresGpu& vresgdata,cudaStream_t stm);
+    ,unsigned* fstype,float3* fsnormal,unsigned* listp,StrGeomVresGpu& vresgdata,musaStream_t stm);
 
 void PreLoopInteraction(TpKernel tkernel,bool simulate2d,bool shiftadv
     ,unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd,const double2* posxy,const double* posz
     ,const unsigned* dcell,const float4* poscell,const float4* velrho,const typecode* code,const float* ftomassp
-    ,float4* shiftvel,unsigned* fstype,float3* fsnormal,float* fsmindist,StrGeomVresGpu& vresgdata,cudaStream_t stm);
+    ,float4* shiftvel,unsigned* fstype,float3* fsnormal,float* fsmindist,StrGeomVresGpu& vresgdata,musaStream_t stm);
 
 }
 

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -104,7 +104,7 @@ void JSimpleNeigs::DefineMapCells(){
   ullong nct0=ullong(Ncx)*ullong(Ncy)*ullong(Ncz);
   const ullong ncmax=ullong(1024*1024*512);
   if(nct0>ncmax)Run_Exceptioon(fun::PrintStr("Number of cells (%d x %d x %d) is too high.",Ncx,Ncy,Ncz));
-  if(ullong(Nct)!=nct0)Run_Exceptioon(fun::PrintStr("Number of cells (%d x %d x %d) is invalid.",Ncx,Ncy,Ncz));
+  if(ullong(Nct)!=nct0)Run_Exceptioon(fun::PrintStr("Number of cells (%d x %d x %d) is imtalid.",Ncx,Ncy,Ncz));
 }
 
 //==============================================================================
@@ -113,7 +113,7 @@ void JSimpleNeigs::DefineMapCells(){
 //==============================================================================
 void JSimpleNeigs::CreateMapCells(){
   if(Np==0)Run_Exceptioon("Number of positions is zero.");
-  if(Scell<=0)Run_Exceptioon("Size of cells is invalid.");
+  if(Scell<=0)Run_Exceptioon("Size of cells is imtalid.");
   DefineMapCells();
   //-Allocate memory.
   unsigned* poscell=NULL;

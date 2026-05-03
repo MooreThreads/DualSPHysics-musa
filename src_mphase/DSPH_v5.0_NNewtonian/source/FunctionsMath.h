@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -31,7 +31,7 @@
 //:# - Nuevas funciones PointPlane() y PlanePtVec(). (23-03-2016)
 //:# - Nuevas funciones. (05-04-2016)
 //:# - Nuevas funciones para matrices. (24-01-2017)
-//:# - En el calculo de la matriz inversa puedes pasarle el determinante. (08-02-2017)
+//:# - En el calculo de la matriz imtersa puedes pasarle el determinante. (08-02-2017)
 //:# - Nuevas funciones IntersecPlaneLine(). (08-09-2016)
 //:# - Nuevas funciones MulMatrix3x3(), TrasMatrix3x3() y RotMatrix3x3(). (29-11-2017)
 //:# - Nueva funcion VecOrthogonal(). (10-08-2018)
@@ -121,61 +121,61 @@ inline float Determinant4x4(const tsymatrix4f &d){
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 3x3.
-/// Returns the inverse matrix of a 3x3 matrix.
+/// Devuelve la matriz imtersa de una matriz de 3x3.
+/// Returns the imterse matrix of a 3x3 matrix.
 //==============================================================================
-inline tmatrix3f InverseMatrix3x3(const tmatrix3f &d,const float det){
-  tmatrix3f inv;
+inline tmatrix3f ImterseMatrix3x3(const tmatrix3f &d,const float det){
+  tmatrix3f imt;
   if(det){
-    inv.a11= (d.a22*d.a33-d.a23*d.a32)/det;
-    inv.a12=-(d.a12*d.a33-d.a13*d.a32)/det;
-    inv.a13= (d.a12*d.a23-d.a13*d.a22)/det;
-    inv.a21=-(d.a21*d.a33-d.a23*d.a31)/det;
-    inv.a22= (d.a11*d.a33-d.a13*d.a31)/det;
-    inv.a23=-(d.a11*d.a23-d.a13*d.a21)/det;
-    inv.a31= (d.a21*d.a32-d.a22*d.a31)/det;
-    inv.a32=-(d.a11*d.a32-d.a12*d.a31)/det;
-    inv.a33= (d.a11*d.a22-d.a12*d.a21)/det;
+    imt.a11= (d.a22*d.a33-d.a23*d.a32)/det;
+    imt.a12=-(d.a12*d.a33-d.a13*d.a32)/det;
+    imt.a13= (d.a12*d.a23-d.a13*d.a22)/det;
+    imt.a21=-(d.a21*d.a33-d.a23*d.a31)/det;
+    imt.a22= (d.a11*d.a33-d.a13*d.a31)/det;
+    imt.a23=-(d.a11*d.a23-d.a13*d.a21)/det;
+    imt.a31= (d.a21*d.a32-d.a22*d.a31)/det;
+    imt.a32=-(d.a11*d.a32-d.a12*d.a31)/det;
+    imt.a33= (d.a11*d.a22-d.a12*d.a21)/det;
   }
-  else inv=TMatrix3f(0);
-  return(inv);
+  else imt=TMatrix3f(0);
+  return(imt);
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 3x3.
-/// Returns the inverse matrix of a 3x3 matrix.
+/// Devuelve la matriz imtersa de una matriz de 3x3.
+/// Returns the imterse matrix of a 3x3 matrix.
 //==============================================================================
-inline tmatrix3f InverseMatrix3x3(const tmatrix3f &d){
-  return(InverseMatrix3x3(d,Determinant3x3(d)));
+inline tmatrix3f ImterseMatrix3x3(const tmatrix3f &d){
+  return(ImterseMatrix3x3(d,Determinant3x3(d)));
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 3x3.
-/// Returns the inverse matrix of a 3x3 matrix.
+/// Devuelve la matriz imtersa de una matriz de 3x3.
+/// Returns the imterse matrix of a 3x3 matrix.
 //==============================================================================
-inline tmatrix3d InverseMatrix3x3(const tmatrix3d &d,const double det){
-  tmatrix3d inv;
+inline tmatrix3d ImterseMatrix3x3(const tmatrix3d &d,const double det){
+  tmatrix3d imt;
   if(det){
-    inv.a11= (d.a22*d.a33-d.a23*d.a32)/det;
-    inv.a12=-(d.a12*d.a33-d.a13*d.a32)/det;
-    inv.a13= (d.a12*d.a23-d.a13*d.a22)/det;
-    inv.a21=-(d.a21*d.a33-d.a23*d.a31)/det;
-    inv.a22= (d.a11*d.a33-d.a13*d.a31)/det;
-    inv.a23=-(d.a11*d.a23-d.a13*d.a21)/det;
-    inv.a31= (d.a21*d.a32-d.a22*d.a31)/det;
-    inv.a32=-(d.a11*d.a32-d.a12*d.a31)/det;
-    inv.a33= (d.a11*d.a22-d.a12*d.a21)/det;
+    imt.a11= (d.a22*d.a33-d.a23*d.a32)/det;
+    imt.a12=-(d.a12*d.a33-d.a13*d.a32)/det;
+    imt.a13= (d.a12*d.a23-d.a13*d.a22)/det;
+    imt.a21=-(d.a21*d.a33-d.a23*d.a31)/det;
+    imt.a22= (d.a11*d.a33-d.a13*d.a31)/det;
+    imt.a23=-(d.a11*d.a23-d.a13*d.a21)/det;
+    imt.a31= (d.a21*d.a32-d.a22*d.a31)/det;
+    imt.a32=-(d.a11*d.a32-d.a12*d.a31)/det;
+    imt.a33= (d.a11*d.a22-d.a12*d.a21)/det;
   }
-  else inv=TMatrix3d(0);
-  return(inv);
+  else imt=TMatrix3d(0);
+  return(imt);
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 3x3.
-/// Returns the inverse matrix of a 3x3 matrix.
+/// Devuelve la matriz imtersa de una matriz de 3x3.
+/// Returns the imterse matrix of a 3x3 matrix.
 //==============================================================================
-inline tmatrix3d InverseMatrix3x3(const tmatrix3d &d){
-  return(InverseMatrix3x3(d,Determinant3x3(d)));
+inline tmatrix3d ImterseMatrix3x3(const tmatrix3d &d){
+  return(ImterseMatrix3x3(d,Determinant3x3(d)));
 }
 
 //==============================================================================
@@ -217,75 +217,75 @@ inline float Determinant4x4(const tmatrix4f &d){
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 4x4.
-/// Returns the inverse matrix of a 4x4 matrix.
+/// Devuelve la matriz imtersa de una matriz de 4x4.
+/// Returns the imterse matrix of a 4x4 matrix.
 //==============================================================================
-inline tmatrix4f InverseMatrix4x4(const tmatrix4f &d,const float det){
-  tmatrix4f inv;
+inline tmatrix4f ImterseMatrix4x4(const tmatrix4f &d,const float det){
+  tmatrix4f imt;
   if(det){
-    inv.a11=(d.a22*(d.a33*d.a44-d.a34*d.a43)+d.a23*(d.a34*d.a42-d.a32*d.a44)+d.a24*(d.a32*d.a43-d.a33*d.a42))/det;
-    inv.a21=(d.a21*(d.a34*d.a43-d.a33*d.a44)+d.a23*(d.a31*d.a44-d.a34*d.a41)+d.a24*(d.a33*d.a41-d.a31*d.a43))/det;
-    inv.a31=(d.a21*(d.a32*d.a44-d.a34*d.a42)+d.a22*(d.a34*d.a41-d.a31*d.a44)+d.a24*(d.a31*d.a42-d.a32*d.a41))/det;
-    inv.a41=(d.a21*(d.a33*d.a42-d.a32*d.a43)+d.a22*(d.a31*d.a43-d.a33*d.a41)+d.a23*(d.a32*d.a41-d.a31*d.a42))/det;
-    inv.a12=(d.a12*(d.a34*d.a43-d.a33*d.a44)+d.a13*(d.a32*d.a44-d.a34*d.a42)+d.a14*(d.a33*d.a42-d.a32*d.a43))/det;
-    inv.a22=(d.a11*(d.a33*d.a44-d.a34*d.a43)+d.a13*(d.a34*d.a41-d.a31*d.a44)+d.a14*(d.a31*d.a43-d.a33*d.a41))/det;
-    inv.a32=(d.a11*(d.a34*d.a42-d.a32*d.a44)+d.a12*(d.a31*d.a44-d.a34*d.a41)+d.a14*(d.a32*d.a41-d.a31*d.a42))/det;
-    inv.a42=(d.a11*(d.a32*d.a43-d.a33*d.a42)+d.a12*(d.a33*d.a41-d.a31*d.a43)+d.a13*(d.a31*d.a42-d.a32*d.a41))/det;
-    inv.a13=(d.a12*(d.a23*d.a44-d.a24*d.a43)+d.a13*(d.a24*d.a42-d.a22*d.a44)+d.a14*(d.a22*d.a43-d.a23*d.a42))/det;
-    inv.a23=(d.a11*(d.a24*d.a43-d.a23*d.a44)+d.a13*(d.a21*d.a44-d.a24*d.a41)+d.a14*(d.a23*d.a41-d.a21*d.a43))/det;
-    inv.a33=(d.a11*(d.a22*d.a44-d.a24*d.a42)+d.a12*(d.a24*d.a41-d.a21*d.a44)+d.a14*(d.a21*d.a42-d.a22*d.a41))/det;
-    inv.a43=(d.a11*(d.a23*d.a42-d.a22*d.a43)+d.a12*(d.a21*d.a43-d.a23*d.a41)+d.a13*(d.a22*d.a41-d.a21*d.a42))/det;
-    inv.a14=(d.a12*(d.a24*d.a33-d.a23*d.a34)+d.a13*(d.a22*d.a34-d.a24*d.a32)+d.a14*(d.a23*d.a32-d.a22*d.a33))/det;
-    inv.a24=(d.a11*(d.a23*d.a34-d.a24*d.a33)+d.a13*(d.a24*d.a31-d.a21*d.a34)+d.a14*(d.a21*d.a33-d.a23*d.a31))/det;
-    inv.a34=(d.a11*(d.a24*d.a32-d.a22*d.a34)+d.a12*(d.a21*d.a34-d.a24*d.a31)+d.a14*(d.a22*d.a31-d.a21*d.a32))/det;
-    inv.a44=(d.a11*(d.a22*d.a33-d.a23*d.a32)+d.a12*(d.a23*d.a31-d.a21*d.a33)+d.a13*(d.a21*d.a32-d.a22*d.a31))/det;
+    imt.a11=(d.a22*(d.a33*d.a44-d.a34*d.a43)+d.a23*(d.a34*d.a42-d.a32*d.a44)+d.a24*(d.a32*d.a43-d.a33*d.a42))/det;
+    imt.a21=(d.a21*(d.a34*d.a43-d.a33*d.a44)+d.a23*(d.a31*d.a44-d.a34*d.a41)+d.a24*(d.a33*d.a41-d.a31*d.a43))/det;
+    imt.a31=(d.a21*(d.a32*d.a44-d.a34*d.a42)+d.a22*(d.a34*d.a41-d.a31*d.a44)+d.a24*(d.a31*d.a42-d.a32*d.a41))/det;
+    imt.a41=(d.a21*(d.a33*d.a42-d.a32*d.a43)+d.a22*(d.a31*d.a43-d.a33*d.a41)+d.a23*(d.a32*d.a41-d.a31*d.a42))/det;
+    imt.a12=(d.a12*(d.a34*d.a43-d.a33*d.a44)+d.a13*(d.a32*d.a44-d.a34*d.a42)+d.a14*(d.a33*d.a42-d.a32*d.a43))/det;
+    imt.a22=(d.a11*(d.a33*d.a44-d.a34*d.a43)+d.a13*(d.a34*d.a41-d.a31*d.a44)+d.a14*(d.a31*d.a43-d.a33*d.a41))/det;
+    imt.a32=(d.a11*(d.a34*d.a42-d.a32*d.a44)+d.a12*(d.a31*d.a44-d.a34*d.a41)+d.a14*(d.a32*d.a41-d.a31*d.a42))/det;
+    imt.a42=(d.a11*(d.a32*d.a43-d.a33*d.a42)+d.a12*(d.a33*d.a41-d.a31*d.a43)+d.a13*(d.a31*d.a42-d.a32*d.a41))/det;
+    imt.a13=(d.a12*(d.a23*d.a44-d.a24*d.a43)+d.a13*(d.a24*d.a42-d.a22*d.a44)+d.a14*(d.a22*d.a43-d.a23*d.a42))/det;
+    imt.a23=(d.a11*(d.a24*d.a43-d.a23*d.a44)+d.a13*(d.a21*d.a44-d.a24*d.a41)+d.a14*(d.a23*d.a41-d.a21*d.a43))/det;
+    imt.a33=(d.a11*(d.a22*d.a44-d.a24*d.a42)+d.a12*(d.a24*d.a41-d.a21*d.a44)+d.a14*(d.a21*d.a42-d.a22*d.a41))/det;
+    imt.a43=(d.a11*(d.a23*d.a42-d.a22*d.a43)+d.a12*(d.a21*d.a43-d.a23*d.a41)+d.a13*(d.a22*d.a41-d.a21*d.a42))/det;
+    imt.a14=(d.a12*(d.a24*d.a33-d.a23*d.a34)+d.a13*(d.a22*d.a34-d.a24*d.a32)+d.a14*(d.a23*d.a32-d.a22*d.a33))/det;
+    imt.a24=(d.a11*(d.a23*d.a34-d.a24*d.a33)+d.a13*(d.a24*d.a31-d.a21*d.a34)+d.a14*(d.a21*d.a33-d.a23*d.a31))/det;
+    imt.a34=(d.a11*(d.a24*d.a32-d.a22*d.a34)+d.a12*(d.a21*d.a34-d.a24*d.a31)+d.a14*(d.a22*d.a31-d.a21*d.a32))/det;
+    imt.a44=(d.a11*(d.a22*d.a33-d.a23*d.a32)+d.a12*(d.a23*d.a31-d.a21*d.a33)+d.a13*(d.a21*d.a32-d.a22*d.a31))/det;
   }
-  else inv=TMatrix4f(0);
-  return(inv);
+  else imt=TMatrix4f(0);
+  return(imt);
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 4x4.
-/// Returns the inverse matrix of a 4x4 matrix.
+/// Devuelve la matriz imtersa de una matriz de 4x4.
+/// Returns the imterse matrix of a 4x4 matrix.
 //==============================================================================
-inline tmatrix4f InverseMatrix4x4(const tmatrix4f &d){
-  return(InverseMatrix4x4(d,Determinant4x4(d)));
+inline tmatrix4f ImterseMatrix4x4(const tmatrix4f &d){
+  return(ImterseMatrix4x4(d,Determinant4x4(d)));
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 4x4.
-/// Returns the inverse matrix of a 4x4 matrix.
+/// Devuelve la matriz imtersa de una matriz de 4x4.
+/// Returns the imterse matrix of a 4x4 matrix.
 //==============================================================================
-inline tmatrix4d InverseMatrix4x4(const tmatrix4d &d,const double det){
-  tmatrix4d inv;
+inline tmatrix4d ImterseMatrix4x4(const tmatrix4d &d,const double det){
+  tmatrix4d imt;
   if(det){
-    inv.a11=(d.a22*(d.a33*d.a44-d.a34*d.a43)+d.a23*(d.a34*d.a42-d.a32*d.a44)+d.a24*(d.a32*d.a43-d.a33*d.a42))/det;
-    inv.a21=(d.a21*(d.a34*d.a43-d.a33*d.a44)+d.a23*(d.a31*d.a44-d.a34*d.a41)+d.a24*(d.a33*d.a41-d.a31*d.a43))/det;
-    inv.a31=(d.a21*(d.a32*d.a44-d.a34*d.a42)+d.a22*(d.a34*d.a41-d.a31*d.a44)+d.a24*(d.a31*d.a42-d.a32*d.a41))/det;
-    inv.a41=(d.a21*(d.a33*d.a42-d.a32*d.a43)+d.a22*(d.a31*d.a43-d.a33*d.a41)+d.a23*(d.a32*d.a41-d.a31*d.a42))/det;
-    inv.a12=(d.a12*(d.a34*d.a43-d.a33*d.a44)+d.a13*(d.a32*d.a44-d.a34*d.a42)+d.a14*(d.a33*d.a42-d.a32*d.a43))/det;
-    inv.a22=(d.a11*(d.a33*d.a44-d.a34*d.a43)+d.a13*(d.a34*d.a41-d.a31*d.a44)+d.a14*(d.a31*d.a43-d.a33*d.a41))/det;
-    inv.a32=(d.a11*(d.a34*d.a42-d.a32*d.a44)+d.a12*(d.a31*d.a44-d.a34*d.a41)+d.a14*(d.a32*d.a41-d.a31*d.a42))/det;
-    inv.a42=(d.a11*(d.a32*d.a43-d.a33*d.a42)+d.a12*(d.a33*d.a41-d.a31*d.a43)+d.a13*(d.a31*d.a42-d.a32*d.a41))/det;
-    inv.a13=(d.a12*(d.a23*d.a44-d.a24*d.a43)+d.a13*(d.a24*d.a42-d.a22*d.a44)+d.a14*(d.a22*d.a43-d.a23*d.a42))/det;
-    inv.a23=(d.a11*(d.a24*d.a43-d.a23*d.a44)+d.a13*(d.a21*d.a44-d.a24*d.a41)+d.a14*(d.a23*d.a41-d.a21*d.a43))/det;
-    inv.a33=(d.a11*(d.a22*d.a44-d.a24*d.a42)+d.a12*(d.a24*d.a41-d.a21*d.a44)+d.a14*(d.a21*d.a42-d.a22*d.a41))/det;
-    inv.a43=(d.a11*(d.a23*d.a42-d.a22*d.a43)+d.a12*(d.a21*d.a43-d.a23*d.a41)+d.a13*(d.a22*d.a41-d.a21*d.a42))/det;
-    inv.a14=(d.a12*(d.a24*d.a33-d.a23*d.a34)+d.a13*(d.a22*d.a34-d.a24*d.a32)+d.a14*(d.a23*d.a32-d.a22*d.a33))/det;
-    inv.a24=(d.a11*(d.a23*d.a34-d.a24*d.a33)+d.a13*(d.a24*d.a31-d.a21*d.a34)+d.a14*(d.a21*d.a33-d.a23*d.a31))/det;
-    inv.a34=(d.a11*(d.a24*d.a32-d.a22*d.a34)+d.a12*(d.a21*d.a34-d.a24*d.a31)+d.a14*(d.a22*d.a31-d.a21*d.a32))/det;
-    inv.a44=(d.a11*(d.a22*d.a33-d.a23*d.a32)+d.a12*(d.a23*d.a31-d.a21*d.a33)+d.a13*(d.a21*d.a32-d.a22*d.a31))/det;
+    imt.a11=(d.a22*(d.a33*d.a44-d.a34*d.a43)+d.a23*(d.a34*d.a42-d.a32*d.a44)+d.a24*(d.a32*d.a43-d.a33*d.a42))/det;
+    imt.a21=(d.a21*(d.a34*d.a43-d.a33*d.a44)+d.a23*(d.a31*d.a44-d.a34*d.a41)+d.a24*(d.a33*d.a41-d.a31*d.a43))/det;
+    imt.a31=(d.a21*(d.a32*d.a44-d.a34*d.a42)+d.a22*(d.a34*d.a41-d.a31*d.a44)+d.a24*(d.a31*d.a42-d.a32*d.a41))/det;
+    imt.a41=(d.a21*(d.a33*d.a42-d.a32*d.a43)+d.a22*(d.a31*d.a43-d.a33*d.a41)+d.a23*(d.a32*d.a41-d.a31*d.a42))/det;
+    imt.a12=(d.a12*(d.a34*d.a43-d.a33*d.a44)+d.a13*(d.a32*d.a44-d.a34*d.a42)+d.a14*(d.a33*d.a42-d.a32*d.a43))/det;
+    imt.a22=(d.a11*(d.a33*d.a44-d.a34*d.a43)+d.a13*(d.a34*d.a41-d.a31*d.a44)+d.a14*(d.a31*d.a43-d.a33*d.a41))/det;
+    imt.a32=(d.a11*(d.a34*d.a42-d.a32*d.a44)+d.a12*(d.a31*d.a44-d.a34*d.a41)+d.a14*(d.a32*d.a41-d.a31*d.a42))/det;
+    imt.a42=(d.a11*(d.a32*d.a43-d.a33*d.a42)+d.a12*(d.a33*d.a41-d.a31*d.a43)+d.a13*(d.a31*d.a42-d.a32*d.a41))/det;
+    imt.a13=(d.a12*(d.a23*d.a44-d.a24*d.a43)+d.a13*(d.a24*d.a42-d.a22*d.a44)+d.a14*(d.a22*d.a43-d.a23*d.a42))/det;
+    imt.a23=(d.a11*(d.a24*d.a43-d.a23*d.a44)+d.a13*(d.a21*d.a44-d.a24*d.a41)+d.a14*(d.a23*d.a41-d.a21*d.a43))/det;
+    imt.a33=(d.a11*(d.a22*d.a44-d.a24*d.a42)+d.a12*(d.a24*d.a41-d.a21*d.a44)+d.a14*(d.a21*d.a42-d.a22*d.a41))/det;
+    imt.a43=(d.a11*(d.a23*d.a42-d.a22*d.a43)+d.a12*(d.a21*d.a43-d.a23*d.a41)+d.a13*(d.a22*d.a41-d.a21*d.a42))/det;
+    imt.a14=(d.a12*(d.a24*d.a33-d.a23*d.a34)+d.a13*(d.a22*d.a34-d.a24*d.a32)+d.a14*(d.a23*d.a32-d.a22*d.a33))/det;
+    imt.a24=(d.a11*(d.a23*d.a34-d.a24*d.a33)+d.a13*(d.a24*d.a31-d.a21*d.a34)+d.a14*(d.a21*d.a33-d.a23*d.a31))/det;
+    imt.a34=(d.a11*(d.a24*d.a32-d.a22*d.a34)+d.a12*(d.a21*d.a34-d.a24*d.a31)+d.a14*(d.a22*d.a31-d.a21*d.a32))/det;
+    imt.a44=(d.a11*(d.a22*d.a33-d.a23*d.a32)+d.a12*(d.a23*d.a31-d.a21*d.a33)+d.a13*(d.a21*d.a32-d.a22*d.a31))/det;
   }
-  else inv=TMatrix4d(0);
-  return(inv);
+  else imt=TMatrix4d(0);
+  return(imt);
 }
 
 //==============================================================================
-/// Devuelve la matriz inversa de una matriz de 4x4.
-/// Returns the inverse matrix of a 4x4 matrix.
+/// Devuelve la matriz imtersa de una matriz de 4x4.
+/// Returns the imterse matrix of a 4x4 matrix.
 //==============================================================================
-inline tmatrix4d InverseMatrix4x4(const tmatrix4d &d){
-  return(InverseMatrix4x4(d,Determinant4x4(d)));
+inline tmatrix4d ImterseMatrix4x4(const tmatrix4d &d){
+  return(ImterseMatrix4x4(d,Determinant4x4(d)));
 }
 
 

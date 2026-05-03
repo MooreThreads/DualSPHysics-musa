@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -133,7 +133,7 @@ void JDataArrays::FreeMemory(StDataArray &arr){
       case TypeInt3:     delete[] (tint3   *)ptr;  break;
       case TypeFloat3:   delete[] (tfloat3 *)ptr;  break;
       case TypeDouble3:  delete[] (tdouble3*)ptr;  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(arr.type)));
+      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(arr.type)));
     }
     arr.ptr=NULL;
     arr.count=0;
@@ -220,7 +220,7 @@ unsigned JDataArrays::AddArray(std::string fullname,TpTypeData type
   ar.count=count;
   ar.ptr=ptr;
   ar.delptr=delptr;
-  if(ar.keyname.empty())Run_Exceptioon(fun::PrintStr("Array name \'%s\' is invalid.",ar.keyname.c_str()));
+  if(ar.keyname.empty())Run_Exceptioon(fun::PrintStr("Array name \'%s\' is imtalid.",ar.keyname.c_str()));
   if(ExistsName(ar.keyname))Run_Exceptioon(fun::PrintStr("Array \'%s\' already exists.",ar.keyname.c_str()));
   Arrays.push_back(ar);
   return(Count()-1);
@@ -230,7 +230,7 @@ unsigned JDataArrays::AddArray(std::string fullname,TpTypeData type
 /// Removes array from vector and dynamic memory is freed when delptr=true.
 //==============================================================================
 void JDataArrays::DeleteArray(unsigned idx){
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   FreeMemory(Arrays[idx]);
   Arrays.erase(Arrays.begin()+idx);
 }
@@ -258,7 +258,7 @@ void JDataArrays::EraseArray(std::string keyname){
 //==============================================================================
 void JDataArrays::MoveArray(unsigned idx,unsigned idx2){
   if(idx!=idx2){
-    if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+    if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
     StDataArray ar=Arrays[idx];
     Arrays.erase(Arrays.begin()+idx);
     if(idx2>idx)idx2--;
@@ -271,7 +271,7 @@ void JDataArrays::MoveArray(unsigned idx,unsigned idx2){
 /// Reverse data of array (v=-v).
 //==============================================================================
 void JDataArrays::ReverseArrayData(unsigned idx){
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   StDataArray ar=Arrays[idx];
   const unsigned count=ar.count;
   const unsigned count3=ar.count*3;
@@ -286,7 +286,7 @@ void JDataArrays::ReverseArrayData(unsigned idx){
     case TypeInt3:{    int    *v=(int   *)ar.ptr;  for(unsigned c=0;c<count3;c++)v[c]=-v[c];  }break;
     case TypeFloat3:{  float  *v=(float *)ar.ptr;  for(unsigned c=0;c<count3;c++)v[c]=-v[c];  }break;
     case TypeDouble3:{ double *v=(double*)ar.ptr;  for(unsigned c=0;c<count3;c++)v[c]=-v[c];  }break;
-    default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is invalid.",TypeToStr(ar.type)));
+    default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is imtalid.",TypeToStr(ar.type)));
   }
 }
 
@@ -294,7 +294,7 @@ void JDataArrays::ReverseArrayData(unsigned idx){
 /// Returns reference to requested array by idx.
 //==============================================================================
 JDataArrays::StDataArray& JDataArrays::GetArray(unsigned idx){
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   return(Arrays[idx]);
 }
 
@@ -311,7 +311,7 @@ JDataArrays::StDataArray& JDataArrays::GetArray(const std::string &keyname){
 /// Returns constant reference to requested array by idx.
 //==============================================================================
 const JDataArrays::StDataArray& JDataArrays::GetArrayCte(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   return(Arrays[idx]);
 }
 
@@ -328,7 +328,7 @@ const JDataArrays::StDataArray& JDataArrays::GetArrayCte(const std::string &keyn
 /// Returns data of requested array by idx.
 //==============================================================================
 JDataArrays::StDataArray JDataArrays::GetArrayData(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   return(Arrays[idx]);
 }
 
@@ -345,7 +345,7 @@ JDataArrays::StDataArray JDataArrays::GetArrayData(const std::string &keyname)co
 /// Returns dimension of type of requested array by idx.
 //==============================================================================
 int JDataArrays::GetArrayDim(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   return(DimOfType(Arrays[idx].type));
 }
 
@@ -353,7 +353,7 @@ int JDataArrays::GetArrayDim(unsigned idx)const{
 /// Returns units of requested array by idx.
 //==============================================================================
 std::string JDataArrays::GetArrayFmt(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   string fmt=fun::StrSplitValue(":",Arrays[idx].fullname,1);
   if(fmt.empty())fmt=GetFmtByType(Arrays[idx].type);
   return(fmt);
@@ -384,7 +384,7 @@ std::string JDataArrays::GetFmtByType(TpTypeData type){
 /// Returns units of requested array by idx.
 //==============================================================================
 std::string JDataArrays::GetArrayUnits(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Count())Run_Exceptioon("Array idx is imtalid.");
   string units=fun::StrSplitValue(":",Arrays[idx].fullname,2);
   if(units.empty())units=GetUnitsByName(Arrays[idx].keyname);
   if(units=="NONE")units="";
@@ -667,7 +667,7 @@ template<class T> void JDataArrays::TReindexData(unsigned sreindex,const unsigne
   else aux=data; //-Auxiliary memory is not used.
   for(unsigned p=0;p<sreindex;p++){
     const unsigned p0=reindex[p];
-    if(p0>=ndata || p>=ndata)Run_Exceptioon("Value number is invalid.");
+    if(p0>=ndata || p>=ndata)Run_Exceptioon("Value number is imtalid.");
     if(p!=p0)data[p]=aux[p0];
   }
 }
@@ -698,7 +698,7 @@ unsigned JDataArrays::FilterApply(unsigned count,const byte *filter){
       case TypeInt3:     ReindexData(nsel,reindex,arr.count,(tint3   *)arr.ptr,NULL);  break;
       case TypeFloat3:   ReindexData(nsel,reindex,arr.count,(tfloat3 *)arr.ptr,NULL);  break;
       case TypeDouble3:  ReindexData(nsel,reindex,arr.count,(tdouble3*)arr.ptr,NULL);  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(arr.type)));
+      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(arr.type)));
     }
     arr.count=nsel;
   }
@@ -737,7 +737,7 @@ unsigned JDataArrays::SortData(unsigned count,const unsigned *reindex){
       case TypeInt3:     ReindexData(count,reindex,arr.count,(tint3   *)arr.ptr,(tint3   *)aux);  break;
       case TypeFloat3:   ReindexData(count,reindex,arr.count,(tfloat3 *)arr.ptr,(tfloat3 *)aux);  break;
       case TypeDouble3:  ReindexData(count,reindex,arr.count,(tdouble3*)arr.ptr,(tdouble3*)aux);  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is invalid.",TypeToStr(arr.type)));
+      default: Run_Exceptioon(fun::PrintStr("Type of pointer \'%s\' is imtalid.",TypeToStr(arr.type)));
     }
     arr.count=count;
   }

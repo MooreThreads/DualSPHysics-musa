@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -199,7 +199,7 @@ int GetWeekNumber(int day,int month,int year){
 
 //==============================================================================
 /// Returns day, month and year from text dd-mm-yyyy.
-/// Returns 0 when input data is invalid.
+/// Returns 0 when input data is imtalid.
 //==============================================================================
 void GetDateValuesDMY(std::string datetx,int& day,int& month,int& year){
   day=month=year=0;
@@ -376,7 +376,7 @@ std::string RealStr(double v,unsigned ndigits,bool removezeros){
 }
 
 //==============================================================================
-/// Converts unsigned value to string filling with zeros.
+/// Comterts unsigned value to string filling with zeros.
 //==============================================================================
 std::string IntStrFill(int v,int vmax){
   unsigned len=unsigned(UintStr(vmax).length());
@@ -386,7 +386,7 @@ std::string IntStrFill(int v,int vmax){
 }
 
 //==============================================================================
-/// Converts unsigned value to string filling with zeros or other character.
+/// Comterts unsigned value to string filling with zeros or other character.
 //==============================================================================
 std::string UintStrFill(unsigned v,unsigned vmax,const char fillchar){
   unsigned len=unsigned(UintStr(vmax).length());
@@ -397,7 +397,7 @@ std::string UintStrFill(unsigned v,unsigned vmax,const char fillchar){
 }
 
 //==============================================================================
-/// Converts long long value to string.
+/// Comterts long long value to string.
 //==============================================================================
 std::string LongStr(llong v){
   char cad[128];
@@ -406,7 +406,7 @@ std::string LongStr(llong v){
 }
 
 //==============================================================================
-/// Converts unsigned long long value to string.
+/// Comterts unsigned long long value to string.
 //==============================================================================
 std::string UlongStr(ullong v){
   char cad[128];
@@ -415,7 +415,7 @@ std::string UlongStr(ullong v){
 }
 
 //==============================================================================
-/// Converts unsigned value to string.
+/// Comterts unsigned value to string.
 //==============================================================================
 std::string UintStr(unsigned v,const char* fmt){
   char cad[128];
@@ -424,7 +424,7 @@ std::string UintStr(unsigned v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts int value to string.
+/// Comterts int value to string.
 //==============================================================================
 std::string IntStr(int v){
   char cad[128];
@@ -433,7 +433,7 @@ std::string IntStr(int v){
 }
 
 //==============================================================================
-/// Converts tint3 value to string.
+/// Comterts tint3 value to string.
 //==============================================================================
 std::string Int3Str(const tint3& v){
   char cad[128];
@@ -442,7 +442,7 @@ std::string Int3Str(const tint3& v){
 }
 
 //==============================================================================
-/// Converts tuint3 value to string.
+/// Comterts tuint3 value to string.
 //==============================================================================
 std::string Uint3Str(const tuint3& v){
   char cad[128];
@@ -451,7 +451,7 @@ std::string Uint3Str(const tuint3& v){
 }
 
 //==============================================================================
-/// Converts integral or real value to string with thousands separator.
+/// Comterts integral or real value to string with thousands separator.
 //==============================================================================
 std::string KnumStr(const char* v){
   const unsigned s=unsigned(strlen(v));
@@ -479,7 +479,7 @@ std::string KnumStr(const char* v){
 }
 
 //==============================================================================
-/// Converts unsigned value to string with thousands separator.
+/// Comterts unsigned value to string with thousands separator.
 //==============================================================================
 std::string KintStr(unsigned v,bool thousep){
   char cad[128];
@@ -488,7 +488,7 @@ std::string KintStr(unsigned v,bool thousep){
 }
 
 //==============================================================================
-/// Converts integer value to string with thousands separator.
+/// Comterts integer value to string with thousands separator.
 //==============================================================================
 std::string KintStr(int v,bool thousep){
   char cad[128];
@@ -497,7 +497,7 @@ std::string KintStr(int v,bool thousep){
 }
 
 //==============================================================================
-/// Converts ullong value to string with thousands separator.
+/// Comterts ullong value to string with thousands separator.
 //==============================================================================
 std::string KintStr(ullong v,bool thousep){
   char cad[128];
@@ -506,7 +506,7 @@ std::string KintStr(ullong v,bool thousep){
 }
 
 //==============================================================================
-/// Converts llong value to string with thousands separator.
+/// Comterts llong value to string with thousands separator.
 //==============================================================================
 std::string KintStr(llong v,bool thousep){
   char cad[128];
@@ -515,7 +515,7 @@ std::string KintStr(llong v,bool thousep){
 }
 
 //==============================================================================
-/// Converts real value to string.
+/// Comterts real value to string.
 //==============================================================================
 std::string FloatStr(float v,const char* fmt){
   char cad[128];
@@ -524,7 +524,7 @@ std::string FloatStr(float v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string (-FLT_MAX=MIN and FLT_MAX=MAX).
+/// Comterts real value to string (-FLT_MAX=MIN and FLT_MAX=MAX).
 //==============================================================================
 std::string FloatxStr(float v,const char* fmt){
   char cad[128];
@@ -533,7 +533,7 @@ std::string FloatxStr(float v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string.
+/// Comterts real value to string.
 //==============================================================================
 std::string Float3Str(const tfloat3& v,const char* fmt){
   char cad[1024];
@@ -542,7 +542,7 @@ std::string Float3Str(const tfloat3& v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string.
+/// Comterts real value to string.
 //==============================================================================
 std::string DoubleStr(double v,const char* fmt){
   char cad[512];
@@ -551,7 +551,7 @@ std::string DoubleStr(double v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string (-DBL_MAX=MIN and DBL_MAX=MAX).
+/// Comterts real value to string (-DBL_MAX=MIN and DBL_MAX=MAX).
 //==============================================================================
 std::string DoublexStr(double v,const char* fmt){
   char cad[512];
@@ -560,7 +560,7 @@ std::string DoublexStr(double v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string.
+/// Comterts real value to string.
 //==============================================================================
 std::string Double3Str(const tdouble3& v,const char* fmt){
   char cad[2048];
@@ -569,7 +569,7 @@ std::string Double3Str(const tdouble3& v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts real value to string.
+/// Comterts real value to string.
 //==============================================================================
 std::string Double4Str(const tdouble4& v,const char* fmt){
   char cad[2048];
@@ -578,7 +578,7 @@ std::string Double4Str(const tdouble4& v,const char* fmt){
 }
 
 //==============================================================================
-/// Converts vector of strings to string list.
+/// Comterts vector of strings to string list.
 //==============================================================================
 std::string VectorStr(const std::vector<std::string>& v){
   string ret;
@@ -679,14 +679,14 @@ bool StrIsRealNumber(const std::string& str){
 }
 
 //==============================================================================
-/// Converts string to int value.
+/// Comterts string to int value.
 //==============================================================================
 int StrToInt(const std::string& v){
   return(atoi(v.c_str()));
 }
 
 //==============================================================================
-/// Converts string to tint3 value.
+/// Comterts string to tint3 value.
 //==============================================================================
 tint3 StrToInt3(std::string v){
   tint3 res=TInt3(0);
@@ -697,14 +697,14 @@ tint3 StrToInt3(std::string v){
 }
 
 //==============================================================================
-/// Converts string to double value.
+/// Comterts string to double value.
 //==============================================================================
 double StrToDouble(const std::string& v){
   return(atof(v.c_str()));
 }
 
 //==============================================================================
-/// Converts string to tdouble3 value.
+/// Comterts string to tdouble3 value.
 //==============================================================================
 tdouble3 StrToDouble3(std::string v){
   tdouble3 res=TDouble3(0);
@@ -1320,7 +1320,7 @@ tdouble3 Split2pDouble3(std::string text){
 }
 
 //==============================================================================
-/// Returns true when some value is invalid.
+/// Returns true when some value is imtalid.
 //==============================================================================
 bool Split2pDouble3Error(std::string text){
   string v1=StrRemoveAfter(text,":"); text=text.substr(v1.length()); text=StrRemoveBefore(text,":");
@@ -2108,7 +2108,7 @@ tdouble4* ResizeAlloc(tdouble4* data,unsigned ndata,unsigned newsize){
 
 
 //==============================================================================
-/// Returns array converted to tfloat3 in allocated memory with new tfloat3[].
+/// Returns array comterted to tfloat3 in allocated memory with new tfloat3[].
 //==============================================================================
 tfloat3* NewToTFloat3(const tdouble3* data,unsigned ndata){
   tfloat3* v=new tfloat3[ndata];
@@ -2117,7 +2117,7 @@ tfloat3* NewToTFloat3(const tdouble3* data,unsigned ndata){
 }
 
 //==============================================================================
-/// Returns array converted to tdouble3 in allocated memory with new tdouble3[].
+/// Returns array comterted to tdouble3 in allocated memory with new tdouble3[].
 //==============================================================================
 tdouble3* NewToTDouble3(const tfloat3* data,unsigned ndata){
   tdouble3* v=new tdouble3[ndata];

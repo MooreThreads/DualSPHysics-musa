@@ -1,7 +1,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -43,7 +43,7 @@ public:
 
   bool ConfigBodyFloating(word mkbound,double mass,const tdouble3& center
     ,const tmatrix3d& inertia,const tint3& translationfree,const tint3& rotationfree
-    ,const tfloat3& linvelini,const tfloat3& angvelini){ return(false); };
+    ,const tfloat3& limtelini,const tfloat3& angvelini){ return(false); };
 
   void ConfigDataBodyFloating(word mkbound,float kfric,float sfric,float restitu,float young,float poisson){};
   void ConfigDataBodyMoving  (word mkbound,float kfric,float sfric,float restitu,float young,float poisson){};

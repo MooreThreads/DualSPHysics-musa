@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -101,8 +101,8 @@ public:
   const bool SpecialValues;  //<Uses the special value DBL_MAX. Missing values in XML configuration are considered as DBL_MAX.
   const bool OptionalValues; //<Only in ReadXmlValues() when SpecialValues=false, missing values are considered as zero. 
 
-  JLinearValue(unsigned nvalues=1,bool specialvalues=false,bool optionalvalues=false);
-  JLinearValue(const std::string& inputfile,unsigned nvalues=1,bool specialvalues=false
+  JLinearValue(unsigned mtalues=1,bool specialvalues=false,bool optionalvalues=false);
+  JLinearValue(const std::string& inputfile,unsigned mtalues=1,bool specialvalues=false
     ,bool optionalvalues=false);
   JLinearValue(const JLinearValue& obj);
   ~JLinearValue();

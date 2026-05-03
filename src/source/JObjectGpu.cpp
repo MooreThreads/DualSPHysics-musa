@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -33,9 +33,9 @@
 ////==============================================================================
 //void JObjectGpu::RunExceptioonCudaStatic(const std::string& srcfile,int srcline
 //  ,const std::string& method
-//  ,cudaError_t cuerr,std::string msg)
+//  ,musaError_t cuerr,std::string msg)
 //{
-//  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+//  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
 //  throw JException(srcfile,srcline,"JObjectGpu",method,msg,"");
 //}
 ////==============================================================================
@@ -44,8 +44,8 @@
 //void JObjectGpu::CheckCudaErroorStatic(const std::string& srcfile,int srcline
 //  ,const std::string& method,std::string msg)
 //{
-//  cudaError_t cuerr=cudaGetLastError();
-//  if(cuerr!=cudaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
+//  musaError_t cuerr=musaGetLastError();
+//  if(cuerr!=musaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
 //}
 
 //==============================================================================
@@ -53,10 +53,10 @@
 //==============================================================================
 void JObjectGpu::RunExceptioonCuda(const std::string& srcfile,int srcline
   ,const std::string& classname,const std::string& method
-  ,cudaError_t cuerr,std::string msg)const
+  ,musaError_t cuerr,std::string msg)const
 {
   const std::string oid=ObjectId();
-  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
   throw JException(srcfile,srcline,(oid.empty()? classname: oid),method,msg,"");
 }
 
@@ -68,9 +68,9 @@ void JObjectGpu::CheckCudaErroor(const std::string& srcfile,int srcline
   ,const std::string& classname,const std::string& method
   ,std::string msg)const
 {
-  cudaError_t cuerr=cudaGetLastError();
+  musaError_t cuerr=musaGetLastError();
   const std::string oid=ObjectId();
-  if(cuerr!=cudaSuccess)RunExceptioonCuda(srcfile,srcline
+  if(cuerr!=musaSuccess)RunExceptioonCuda(srcfile,srcline
     ,(oid.empty()? ClassName: oid),method,cuerr,msg);
 }
 

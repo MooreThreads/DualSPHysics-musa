@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -60,7 +60,7 @@ void JArraysGpuSize::Reset(){
 /// Frees allocated memory.
 //==============================================================================
 void JArraysGpuSize::FreeMemory(){
-  for(unsigned c=0;c<Count;c++)if(Pointers[c]){ cudaFree(Pointers[c]); Pointers[c]=NULL; }
+  for(unsigned c=0;c<Count;c++)if(Pointers[c]){ musaFree(Pointers[c]); Pointers[c]=NULL; }
   CountUsed=Count=0;
 }
 
@@ -77,11 +77,11 @@ void JArraysGpuSize::SetArrayCount(unsigned count){
   if(count<CountUsed)Run_Exceptioon("Unable to free arrays in use.");
   if(ArraySize){
     if(Count<count){//-Genera nuevos arrays. //-Generates new arrays
-      for(unsigned c=Count;c<count;c++)cudaMalloc((void**)(Pointers+c),ElementSize*ArraySize);
+      for(unsigned c=Count;c<count;c++)musaMalloc((void**)(Pointers+c),ElementSize*ArraySize);
       Check_CudaErroor("Failed GPU memory allocation.");
     }
     if(Count>count){//-Libera arrays. //-Frees arrays
-      for(unsigned c=count;c<Count;c++){ cudaFree(Pointers[c]); Pointers[c]=NULL; }
+      for(unsigned c=count;c<Count;c++){ musaFree(Pointers[c]); Pointers[c]=NULL; }
     }
   }
   Count=count;

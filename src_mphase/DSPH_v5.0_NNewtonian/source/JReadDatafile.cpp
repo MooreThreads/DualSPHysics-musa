@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -223,7 +223,7 @@ void JReadDatafile::SetReadLine(int line){
 /// Returns selected line.
 //==============================================================================
 std::string JReadDatafile::GetLine(int line)const{
-  if(line<0 || line>=LineCount)Run_ExceptioonFile("Line number is invalid.",File);
+  if(line<0 || line>=LineCount)Run_ExceptioonFile("Line number is imtalid.",File);
   const unsigned ini=LineBegin[line];
   const unsigned len=LineBegin[line+1]-ini-1;//-Con -1 se quita el salto de linea.
   string tex;

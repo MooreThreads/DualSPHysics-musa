@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -30,7 +30,7 @@
 #include "DualSphDef.h"
 #include "JSphGpu_cte.h"
 #include "JCellDivDataGpu.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 #include "JSphVRes.h"       //<vs_vrres
 
 class JLog2;
@@ -85,8 +85,8 @@ typedef struct StrInterParmsg{
   const unsigned*  idp;
   const typecode*  code;
   const byte*      boundmode;    //<vs_m2dbc>
-  const float3*    tangenvel;    //<vs_m2dbc>
-  const float3*    motionvel;    //<vs_m2dbc>
+  const float3*    tangemtel;    //<vs_m2dbc>
+  const float3*    motiomtel;    //<vs_m2dbc>
   const float3*    boundnormal;  //<vs_m2dbcNP> 
   float4* nopenshift;            //<vs_m2dbcNP>  
   const float*     ftomassp;
@@ -107,7 +107,7 @@ typedef struct StrInterParmsg{
   float         divcleankp;      //<vs_divclean>
   bool          divclean;        //<vs_divclean> 
   //-Other values and objects.
-  cudaStream_t stm;
+  musaStream_t stm;
   StKerInfo* kerinfo;
 
   ///Structure constructor.
@@ -133,8 +133,8 @@ typedef struct StrInterParmsg{
     ,const double2* posxy,const double* posz,const float4* poscell
     ,const float4* velrho,const unsigned* idp,const typecode* code
     ,const byte*   boundmode    //<vs_m2dbc>
-    ,const float3* tangenvel    //<vs_m2dbc>
-    ,const float3* motionvel    //<vs_m2dbc>
+    ,const float3* tangemtel    //<vs_m2dbc>
+    ,const float3* motiomtel    //<vs_m2dbc>
     ,const float3* boundnormal,float4* nopenshift  //<vs_m2dbcNP> 
     ,const float* ftomassp
     ,const tsymatrix3f* spstaurho2
@@ -149,7 +149,7 @@ typedef struct StrInterParmsg{
     ,const float4* shiftvel     //<vs_advshift>
     ,const float* psiclean,float* psicleanrhs,float* cspsiclean   //<vs_divclean>
     ,float divcleankp,bool divclean                               //<vs_divclean>
-    ,cudaStream_t stm
+    ,musaStream_t stm
     ,StKerInfo* kerinfo)
   {
     //-Configuration options.
@@ -178,8 +178,8 @@ typedef struct StrInterParmsg{
     this->posxy=posxy; this->posz=posz; this->poscell=poscell;
     this->velrho=velrho; this->idp=idp; this->code=code;
     this->boundmode=boundmode;    //<vs_m2dbc>
-    this->tangenvel=tangenvel;    //<vs_m2dbc>
-    this->motionvel=motionvel;    //<vs_m2dbc>
+    this->tangemtel=tangemtel;    //<vs_m2dbc>
+    this->motiomtel=motiomtel;    //<vs_m2dbc>
     this->boundnormal=boundnormal; this->nopenshift=nopenshift; //<vs_m2dbcNP> 
     this->ftomassp=ftomassp;
     this->spstaurho2=spstaurho2;
@@ -220,7 +220,7 @@ typedef struct StrInterParmsFlexStrucg{
   const float4* velrhop;
   const typecode* code;
   const byte* boundmode;
-  const float3* tangenvel;
+  const float3* tangemtel;
   const StFlexStrucData* flexstrucdata;
   const unsigned* flexstrucridp;
   const float4* poscell0;
@@ -234,7 +234,7 @@ typedef struct StrInterParmsFlexStrucg{
   float* flexstrucdt;
   float3* ace;
   //-Other values and objects.
-  cudaStream_t stm;
+  musaStream_t stm;
 
   ///Structure constructor.
   StrInterParmsFlexStrucg(
@@ -243,13 +243,13 @@ typedef struct StrInterParmsFlexStrucg{
       ,const StDivDataGpu& divdatag
       ,const unsigned* dcell
       ,const float4* poscell,const float4* velrhop,const typecode* code
-      ,const byte* boundmode,const float3* tangenvel
+      ,const byte* boundmode,const float3* tangemtel
       ,const StFlexStrucData* flexstrucdata
       ,const unsigned* flexstrucridp,const float4* poscell0
       ,const unsigned* numpairs,const unsigned* const* pairidx
       ,const tmatrix3f* kercorr,const float3* boundnor0
       ,tmatrix3f* defgrad,float3* boundnor,float* flexstrucdt,float3* ace
-      ,cudaStream_t stm)
+      ,musaStream_t stm)
   {
     //-Configuration options.
     this->simulate2d=simulate2d; this->tkernel=tkernel; this->tvisco=tvisco; this->mdbc2=mdbc2;
@@ -260,7 +260,7 @@ typedef struct StrInterParmsFlexStrucg{
     //-Input data arrays.
     this->dcell=dcell;
     this->poscell=poscell; this->velrhop=velrhop; this->code=code;
-    this->boundmode=boundmode; this->tangenvel=tangenvel;
+    this->boundmode=boundmode; this->tangemtel=tangemtel;
     this->flexstrucdata=flexstrucdata;
     this->flexstrucridp=flexstrucridp; this->poscell0=poscell0;
     this->numpairs=numpairs; this->pairidx=pairidx;
@@ -298,15 +298,15 @@ void Interaction_ForcesDem(unsigned bsize,unsigned nfloat
   ,const unsigned* ftridp,const float4* demdata,const float* ftomassp
   ,float dtforce,const float4* poscell,const float4* velrho
   ,const typecode* code,const unsigned* idp,float* viscdt,float3* ace
-  ,StKerInfo* kerinfo,cudaStream_t stm=NULL);
+  ,StKerInfo* kerinfo,musaStream_t stm=NULL);
 
 //-Kernels for calculating the Laminar+SPS viscosity.
 void ComputeSpsTau(unsigned np,unsigned npb,float smag,float blin
   ,const float4* velrho,const tsymatrix3f* sps2strain,tsymatrix3f* tau_rho2
-  ,cudaStream_t stm=NULL);
+  ,musaStream_t stm=NULL);
 
 //-Kernels for Delta-SPH.
-void AddDelta(unsigned n,const float* delta,float* ar,cudaStream_t stm=NULL);
+void AddDelta(unsigned n,const float* delta,float* ar,musaStream_t stm=NULL);
 
 //-Kernels for ComputeStep (position).
 void ComputeStepPos (byte periactive,bool floatings,unsigned np,unsigned npb
@@ -319,7 +319,7 @@ void ComputeStepPos2(byte periactive,bool floatings,unsigned np,unsigned npb
 //-Kernels for Motion.
 void CalcRidp(bool periactive,unsigned np,unsigned pini,unsigned idini
   ,unsigned idfin,const typecode* code,const unsigned* idp,unsigned* ridp
-  ,cudaStream_t stm=NULL);
+  ,musaStream_t stm=NULL);
 void LoadPosRef(unsigned pscount,unsigned casenfixed,unsigned np
   ,const double2* posxy,const double* posz,const unsigned* ridpmot
   ,const unsigned* idpref,double3* posref);
@@ -347,8 +347,8 @@ void FtPartsUpdate(bool periactive,double dt,bool updatenormals
   ,unsigned np,unsigned fpini,float fradius,tmatrix4d mat
   ,tfloat3 fto_vellin,tfloat3 fto_velang,tdouble3 fto_center
   ,const unsigned* ridpmot,double2* posxy,double* posz,float4* velrho
-  ,unsigned* dcell,typecode* code,float3* boundnor,float3* motionvel
-  ,float3* motionace,cudaStream_t stm=NULL);
+  ,unsigned* dcell,typecode* code,float3* boundnor,float3* motiomtel
+  ,float3* motionace,musaStream_t stm=NULL);
 
 
 //-Kernels for periodic conditions.
@@ -364,7 +364,7 @@ void PeriodicDuplicateSymplectic(unsigned n,unsigned pini
   ,unsigned* dcell,double2* posxy,double* posz,float4* velrho,tsymatrix3f* spstau
   ,double2* posxypre,double* poszpre,float4* velrhopre);
 void PeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned* listp
-  ,float3* normals,float3* motionvel,float3* motionace);
+  ,float3* normals,float3* motiomtel,float3* motionace);
 
 //-Kernels for Damping.
 void ComputeDampingPlane(double dt,double4 plane,float dist,float over
@@ -389,23 +389,23 @@ void ComputeDampingCylinder(unsigned n,unsigned pini
 void ComputeOutputPartsInit(byte resmask,bool selall
   ,unsigned n,unsigned pini,byte* sel);
 void ComputeOutputPartsGroup(byte resmask,byte resprev
-  ,bool cmband,bool inverse,unsigned n,unsigned pini,byte* sel);
-void ComputeOutputPartsPos(byte resmask,bool cmband,bool inverse
+  ,bool cmband,bool imterse,unsigned n,unsigned pini,byte* sel);
+void ComputeOutputPartsPos(byte resmask,bool cmband,bool imterse
   ,double3 pmin,double3 pmax,unsigned n,unsigned pini
   ,const double2* posxy,const double* posz,byte* sel);
-void ComputeOutputPartsPlane(byte resmask,bool cmband,bool inverse
+void ComputeOutputPartsPlane(byte resmask,bool cmband,bool imterse
   ,double4 plane,float maxdist,unsigned n,unsigned pini
   ,const double2* posxy,const double* posz,byte* sel);
-void ComputeOutputPartsSphere(byte resmask,bool cmband,bool inverse
+void ComputeOutputPartsSphere(byte resmask,bool cmband,bool imterse
   ,double3 pcen,float radius2,unsigned n,unsigned pini
   ,const double2* posxy,const double* posz,byte* sel);
-void ComputeOutputPartsCylinder(byte resmask,bool cmband,bool inverse
+void ComputeOutputPartsCylinder(byte resmask,bool cmband,bool imterse
   ,double4 plane,float maxdist,double3 pcen1,double3 pcen2,float radius
   ,unsigned n,unsigned pini,const double2* posxy,const double* posz
   ,byte* sel);
-void ComputeOutputPartsType(byte resmask,bool cmband,bool inverse
+void ComputeOutputPartsType(byte resmask,bool cmband,bool imterse
   ,byte types,unsigned n,unsigned pini,const typecode* code,byte* sel);
-void ComputeOutputPartsMk(byte resmask,bool cmband,bool inverse
+void ComputeOutputPartsMk(byte resmask,bool cmband,bool imterse
   ,typecode mkcode1,typecode mkcode2,unsigned n,unsigned pini
   ,const typecode* code,byte* sel);
 

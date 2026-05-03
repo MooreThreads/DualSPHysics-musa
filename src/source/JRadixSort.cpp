@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -121,7 +121,7 @@ template<class T> unsigned JRadixSort::TCalcNbits(unsigned size,const T* data)co
     //-Calcula bloques de ejecucion.
     //-Computes execution blocks.
     const int nk=int(size/OMPSIZE)+1;
-    if(nk<0)Run_Exceptioon("Number of values is invalid.");
+    if(nk<0)Run_Exceptioon("Number of values is imtalid.");
     const int rk=int(size%OMPSIZE);
     //-Calcula maximo de nk bloques con varios hilos.
     //-Calculate maximum of nk blocks with several threads.
@@ -218,7 +218,7 @@ template<class T> void JRadixSort::LoadBeginKeys(const T* data){
     //-Calcula bloques de ejecucion.
     //-Computes execution blocks.
     const int nk=int(Size/OMPSIZE)+1;
-    if(nk<0)Run_Exceptioon("Number of values is invalid.");
+    if(nk<0)Run_Exceptioon("Number of values is imtalid.");
     const int rk=int(Size%OMPSIZE);
     //-Reserva memoria auxiliar para conteo.
     //-Allocates auxiliary memory for counting.
@@ -318,7 +318,7 @@ void JRadixSort::IndexCreate(){
   }
   else{//-con OpenMP.
     const int nk=int(Size/OMPSIZE)+1;
-    if(nk<0)Run_Exceptioon("Number of values is invalid.");
+    if(nk<0)Run_Exceptioon("Number of values is imtalid.");
     const int rk=int(Size%OMPSIZE);
     //-Realiza proceso con varios hilos.
     //-Performs process with several threads.
@@ -418,7 +418,7 @@ void JRadixSort::MakeIndex(unsigned size,const ullong* data,unsigned nbits){
 template<class T> void JRadixSort::TSortData(unsigned size,const T* data,T* result){
   const int threads=omp_get_max_threads();
   if(!Index)Run_Exceptioon("There is no index to sort data.");
-  if(size!=Size)Run_Exceptioon("The size of data is invalid.");
+  if(size!=Size)Run_Exceptioon("The size of data is imtalid.");
   T* res=result;
   if(data==res){//-Reserva vector auxiliar para la ordenacion. //-Allocates auxiliary array for sorting.
     try{
@@ -436,7 +436,7 @@ template<class T> void JRadixSort::TSortData(unsigned size,const T* data,T* resu
   }
   else{//-con OpenMP. //-with OpenMP
     const int nk=int(Size/OMPSIZE)+1;
-    if(nk<0)Run_Exceptioon("Number of values is invalid.");
+    if(nk<0)Run_Exceptioon("Number of values is imtalid.");
     const int rk=int(Size%OMPSIZE);
     #ifdef OMP_USE_RADIXSORT
       #pragma omp parallel for schedule (static)

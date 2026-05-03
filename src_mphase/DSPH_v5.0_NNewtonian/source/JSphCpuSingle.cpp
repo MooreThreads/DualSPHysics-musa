@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -236,13 +236,13 @@ unsigned JSphCpuSingle::PeriodicMakeList(unsigned n,unsigned pini,bool stable,un
 /// a partir de domposmin.
 /// Se controla que las coordendas de celda no sobrepasen el maximo.
 //==============================================================================
-void JSphCpuSingle::PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool inverse,double dx,double dy,double dz,tuint3 cellmax,tdouble3 *pos,unsigned *dcell)const{
+void JSphCpuSingle::PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool imterse,double dx,double dy,double dz,tuint3 cellmax,tdouble3 *pos,unsigned *dcell)const{
   //-Get pos of particle to be duplicated. | Obtiene pos de particula a duplicar.
   tdouble3 ps=pos[pcopy];
   //-Apply displacement. | Aplica desplazamiento.
-  ps.x+=(inverse? -dx: dx);
-  ps.y+=(inverse? -dy: dy);
-  ps.z+=(inverse? -dz: dz);
+  ps.x+=(imterse? -dx: dx);
+  ps.y+=(imterse? -dy: dy);
+  ps.z+=(imterse? -dz: dz);
   //-Calculate coordinates of cell inside of domain. | Calcula coordendas de celda dentro de dominio.
   unsigned cx=unsigned((ps.x-DomPosMin.x)/Scell);
   unsigned cy=unsigned((ps.y-DomPosMin.y)/Scell);
@@ -394,7 +394,7 @@ void JSphCpuSingle::PeriodicDuplicateSymplectic(unsigned np, unsigned pini, tuin
 /// Este kernel vale para single-cpu y multi-cpu porque usa domposmin. 
 //==============================================================================
 void JSphCpuSingle::PeriodicDuplicateNormals(unsigned np,unsigned pini,tuint3 cellmax
-  ,tdouble3 perinc,const unsigned *listp,tfloat3 *normals,tfloat3 *motionvel)const
+  ,tdouble3 perinc,const unsigned *listp,tfloat3 *normals,tfloat3 *motiomtel)const
 {
   const int n=int(np);
   #ifdef OMP_USE
@@ -405,7 +405,7 @@ void JSphCpuSingle::PeriodicDuplicateNormals(unsigned np,unsigned pini,tuint3 ce
     const unsigned rp=listp[p];
     const unsigned pcopy=(rp&0x7FFFFFFF);
     normals[pnew]=normals[pcopy];
-    if(motionvel)motionvel[pnew]=motionvel[pcopy];
+    if(motiomtel)motiomtel[pnew]=motiomtel[pcopy];
   }
 }
 
@@ -478,7 +478,7 @@ void JSphCpuSingle::RunPeriodic(){
 				else             PeriodicDuplicateVerlet(count,Np,DomCells,perinc,listp,Idpc,Codec,Dcellc,Posc,Velrhopc,AuxNN,VelrhopM1c); //<vs_non-Newtonian>
 			}
             if(TStep==STEP_Symplectic){
-              if((PosPrec || VelrhopPrec) && (!PosPrec || !VelrhopPrec))Run_Exceptioon("Symplectic data is invalid.") ;
+              if((PosPrec || VelrhopPrec) && (!PosPrec || !VelrhopPrec))Run_Exceptioon("Symplectic data is imtalid.") ;
               if(!MultiPhase)PeriodicDuplicateSymplectic(count,Np,DomCells,perinc,listp,Idpc,Codec,Dcellc,Posc,Velrhopc,SpsTauc,PosPrec,VelrhopPrec); //<vs_non-Newtonian>
 			  else			 PeriodicDuplicateSymplectic(count, Np, DomCells, perinc, listp, Idpc, Codec, Dcellc, Posc, Velrhopc, AuxNN, PosPrec, VelrhopPrec); //<vs_non-Newtonian>
             }
@@ -523,7 +523,7 @@ void JSphCpuSingle::RunCellDivide(bool updateperiodic){
     CellDivSingle->SortArray(VelrhopM1c);
   }
   else if(TStep==STEP_Symplectic && (PosPrec || VelrhopPrec)){//-In reality, this is only necessary in divide for corrector, not in predictor??? | En realidad solo es necesario en el divide del corrector, no en el predictor???
-    if(!PosPrec || !VelrhopPrec)Run_Exceptioon("Symplectic data is invalid.") ;
+    if(!PosPrec || !VelrhopPrec)Run_Exceptioon("Symplectic data is imtalid.") ;
     CellDivSingle->SortArray(PosPrec);
     CellDivSingle->SortArray(VelrhopPrec);
   }
@@ -752,7 +752,7 @@ double JSphCpuSingle::ComputeStep_Sym(){
   Interaction_Forces(INTERSTEP_SymPredictor);  //-Interaction.
   const double ddt_p=DtVariable(false);        //-Calculate dt of predictor step.
   if(Shifting)RunShifting(dt*.5);              //-Shifting.
-  ComputeSymplecticPre(dt);                    //-Apply Symplectic-Predictor to particles (periodic particles become invalid).
+  ComputeSymplecticPre(dt);                    //-Apply Symplectic-Predictor to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt*.5,true);       //-Control of floating bodies.
   PosInteraction_Forces();                     //-Free memory used for interaction.
   //-Corrector
@@ -762,7 +762,7 @@ double JSphCpuSingle::ComputeStep_Sym(){
   Interaction_Forces(INTERSTEP_SymCorrector);  //-Interaction.
   const double ddt_c=DtVariable(true);         //-Calculate dt of corrector step.
   if(Shifting)RunShifting(dt);                 //-Shifting.
-  ComputeSymplecticCorr(dt);                   //-Apply Symplectic-Corrector to particles (periodic particles become invalid).
+  ComputeSymplecticCorr(dt);                   //-Apply Symplectic-Corrector to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);         //-Control of floating bodies.
   PosInteraction_Forces();                     //-Free memory used for interaction.
   if(Damping)RunDamping(dt,Np,Npb,Posc,Codec,Velrhopc); //-Applies Damping.
@@ -838,8 +838,8 @@ void JSphCpuSingle::FtCalcForces(StFtoForces *ftoforces)const{
     const tmatrix3f frot=fmath::RotMatrix3x3(fang);
     //-Compute the intertia tensor by rotating the initial tensor to the curent orientation I=(R*I_0)*R^T.
     inert=fmath::MulMatrix3x3(fmath::MulMatrix3x3(frot,inert),fmath::TrasMatrix3x3(frot));
-    //-Calculates the inverse of the intertia matrix to compute the I^-1 * L= W
-    const tmatrix3f invinert=fmath::InverseMatrix3x3(inert);
+    //-Calculates the imterse of the intertia matrix to compute the I^-1 * L= W
+    const tmatrix3f imtinert=fmath::ImterseMatrix3x3(inert);
 
     //-Compute summation of linear and angular forces starting from acceleration of particles.
     tfloat3 face,fomegaace;
@@ -848,12 +848,12 @@ void JSphCpuSingle::FtCalcForces(StFtoForces *ftoforces)const{
     //-Adds the external forces.
     if(FtLinearForce!=NULL || FtAngularForce!=NULL)FtSumExternalForces(cf,face,fomegaace);
 
-    //-Calculate omega starting from fomegaace & invinert. | Calcula omega a partir de fomegaace y invinert.
+    //-Calculate omega starting from fomegaace & imtinert. | Calcula omega a partir de fomegaace y imtinert.
     {
       tfloat3 omegaace;
-      omegaace.x=(fomegaace.x*invinert.a11+fomegaace.y*invinert.a12+fomegaace.z*invinert.a13);
-      omegaace.y=(fomegaace.x*invinert.a21+fomegaace.y*invinert.a22+fomegaace.z*invinert.a23);
-      omegaace.z=(fomegaace.x*invinert.a31+fomegaace.y*invinert.a32+fomegaace.z*invinert.a33);
+      omegaace.x=(fomegaace.x*imtinert.a11+fomegaace.y*imtinert.a12+fomegaace.z*imtinert.a13);
+      omegaace.y=(fomegaace.x*imtinert.a21+fomegaace.y*imtinert.a22+fomegaace.z*imtinert.a23);
+      omegaace.z=(fomegaace.x*imtinert.a31+fomegaace.y*imtinert.a32+fomegaace.z*imtinert.a33);
       fomegaace=omegaace;
     }
     //-Add gravity force and divide by mass. | Suma fuerza de gravedad y divide por la masa.
@@ -1186,7 +1186,7 @@ void JSphCpuSingle::SaveData(){
     //if (MultiPhase)code = ArraysCpu->ReserveTypeCode();	//<vs_non-Newtonian>
     unsigned npnormal=GetParticlesData(Np,0,PeriActive!=0,idp,pos,vel,rhop,code,aux_n);
     //unsigned npnormal=GetParticlesData(Np,0,PeriActive!=0,idp,pos,vel,rhop,NULL);
-    if(npnormal!=npsave)Run_Exceptioon("The number of particles is invalid.");
+    if(npnormal!=npsave)Run_Exceptioon("The number of particles is imtalid.");
   }
   //-Gather additional information. | Reune informacion adicional.
   StInfoPartPlus infoplus;

@@ -153,7 +153,7 @@ int CRandomMersenne::IRandomX(int min, int max) {
       iran = (uint32_t)(longran >> 32);
       remainder = (uint32_t)longran;
    } while (remainder > RLimit);
-   // Convert back to signed and return result
+   // Comtert back to signed and return result
    return (int32_t)iran + min;
 
 #else
@@ -176,7 +176,7 @@ int CRandomMersenne::IRandomX(int min, int max) {
       iran = bran / interval;
       remainder = bran % interval;
    } while (iran >= RLimit);
-   // Convert back to signed and return result
+   // Comtert back to signed and return result
    return (int32_t)remainder + min;
 
 #endif

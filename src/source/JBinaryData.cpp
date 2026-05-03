@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -71,7 +71,7 @@ std::string JBinaryDataDef::TypeToStr(TpData type){
     case JBinaryDataDef::DatUint3:    tx="uint3";    break;
     case JBinaryDataDef::DatFloat3:   tx="float3";   break;
     case JBinaryDataDef::DatDouble3:  tx="double3";  break;
-    default:  Run_ExceptioonSta("Type of data invalid.");
+    default:  Run_ExceptioonSta("Type of data imtalid.");
   }
   return(tx);
 }
@@ -99,7 +99,7 @@ size_t JBinaryDataDef::SizeOfType(TpData type){
     case JBinaryDataDef::DatUint3:    ret=sizeof(tuint3);    break;
     case JBinaryDataDef::DatFloat3:   ret=sizeof(tfloat3);   break;
     case JBinaryDataDef::DatDouble3:  ret=sizeof(tdouble3);  break;
-    default:  Run_ExceptioonSta("Type of data invalid.");
+    default:  Run_ExceptioonSta("Type of data imtalid.");
   }
   return(ret);
 }
@@ -132,7 +132,7 @@ bool JBinaryDataDef::TypeIsTriple(TpData type){
       ret=true;
     break;
     default:
-      Run_ExceptioonSta("Type of data invalid.");
+      Run_ExceptioonSta("Type of data imtalid.");
   }
   return(ret);
 }
@@ -205,7 +205,7 @@ void JBinaryDataArray::FreePointer(void* ptr)const{
     case JBinaryDataDef::DatUint3:    delete[] (tuint3*)ptr;    break;
     case JBinaryDataDef::DatFloat3:   delete[] (tfloat3*)ptr;   break;
     case JBinaryDataDef::DatDouble3:  delete[] (tdouble3*)ptr;  break;
-    default: Run_Exceptioon("Type of array invalid.");
+    default: Run_Exceptioon("Type of array imtalid.");
   }
 }
 
@@ -234,7 +234,7 @@ void* JBinaryDataArray::AllocPointer(size_t size)const{
         case JBinaryDataDef::DatUint3:    ptr=new tuint3[size];    break;
         case JBinaryDataDef::DatFloat3:   ptr=new tfloat3[size];   break;
         case JBinaryDataDef::DatDouble3:  ptr=new tdouble3[size];  break;
-        default: Run_Exceptioon("Type of array invalid.");
+        default: Run_Exceptioon("Type of array imtalid.");
       }
     }
     catch(const std::bad_alloc){
@@ -524,7 +524,7 @@ const void* JBinaryDataArray::GetDataPointer()const{
 size_t JBinaryDataArray::GetDataCopy(size_t size,void* pointer)const{
   if(!DataInPointer() && !DataInFile())Run_Exceptioon("There are not available data in Pointer or FileData.");
   const size_t stype=JBinaryDataDef::SizeOfType(GetType());
-  if(!stype)Run_Exceptioon("Type of array is invalid for this function.");
+  if(!stype)Run_Exceptioon("Type of array is imtalid for this function.");
   size_t count=0;
   if(DataInPointer()){
     count=GetCount();
@@ -661,7 +661,7 @@ size_t JBinaryData::ChecksGetValue(const std::string& name,bool optional
   const size_t idx=GetValueIndex64(name);
   //if(idx<0&&GetArrayIndex(name)>=0)Run_Exceptioon(string("The value ")+name+" is an array.");
   if(!optional && idx==SIZE_MAX)Run_Exceptioon(string("Value ")+name+" not found.");
-  if(idx!=SIZE_MAX && Values[idx].type!=type)Run_Exceptioon(string("Type of value ")+name+" invalid.");
+  if(idx!=SIZE_MAX && Values[idx].type!=type)Run_Exceptioon(string("Type of value ")+name+" imtalid.");
   return(idx);
 }
 
@@ -675,7 +675,7 @@ size_t JBinaryData::ChecksSetValue(const std::string& name
   size_t idx=GetValueIndex64(name);
   if(idx==SIZE_MAX && GetArray(name)!=NULL)Run_Exceptioon(string("The value ")+name+" is an array.");
   if(idx==SIZE_MAX && GetItem(name)!=NULL)Run_Exceptioon(string("The value ")+name+" is an item.");
-  if(idx!=SIZE_MAX && Values[idx].type!=type)Run_Exceptioon(string("Type of value ")+name+" invalid.");
+  if(idx!=SIZE_MAX && Values[idx].type!=type)Run_Exceptioon(string("Type of value ")+name+" imtalid.");
   if(idx==SIZE_MAX){
     StValue v;
     if(name.length()>120)Run_Exceptioon(string("The name of value ")+name+"  is too large.");
@@ -704,7 +704,7 @@ void JBinaryData::ResetValue(const std::string& name,JBinaryDataDef::TpData type
 //==============================================================================
 std::string JBinaryData::ValueToXml(const StValue& v)const{
   string tx=JBinaryDataDef::TypeToStr(v.type);
-  if(tx.empty())Run_Exceptioon("Name of type invalid.");
+  if(tx.empty())Run_Exceptioon("Name of type imtalid.");
   tx=string("<")+tx+" name=\""+v.name+"\" ";
   switch(v.type){
     case JBinaryDataDef::DatText:     tx=tx+"v=\""+ v.vtext +"\" />";                         break;
@@ -723,7 +723,7 @@ std::string JBinaryData::ValueToXml(const StValue& v)const{
     case JBinaryDataDef::DatUint3:    tx=tx+"x=\""+ fun::UintStr(v.vuint3.x) +"\" y=\""+ fun::UintStr(v.vuint3.y) +"\" z=\""+ fun::UintStr(v.vuint3.z) +"\" />";                             break;
     case JBinaryDataDef::DatFloat3:   tx=tx+"x=\""+ fun::FloatStr(v.vfloat3.x,FmtFloat.c_str()) +"\" y=\""+ fun::FloatStr(v.vfloat3.y,FmtFloat.c_str()) +"\" z=\""+ fun::FloatStr(v.vfloat3.z,FmtFloat.c_str()) +"\" />";           break;  //"%.7E"
     case JBinaryDataDef::DatDouble3:  tx=tx+"x=\""+ fun::DoubleStr(v.vdouble3.x,FmtDouble.c_str()) +"\" y=\""+ fun::DoubleStr(v.vdouble3.y,FmtDouble.c_str()) +"\" z=\""+ fun::DoubleStr(v.vdouble3.z,FmtDouble.c_str()) +"\" />";  break;  //"%.15E"
-    default: Run_Exceptioon("Type of value invalid.");
+    default: Run_Exceptioon("Type of value imtalid.");
   }
   return(tx);
 }
@@ -811,7 +811,7 @@ void JBinaryData::InValue(size_t& count,size_t size,byte* ptr
     case JBinaryDataDef::DatUint3:    InUint3  (count,size,ptr,v.vuint3);    break;    
     case JBinaryDataDef::DatFloat3:   InFloat3 (count,size,ptr,v.vfloat3);   break;    
     case JBinaryDataDef::DatDouble3:  InDouble3(count,size,ptr,v.vdouble3);  break;    
-    default: Run_Exceptioon("Type of value invalid.");
+    default: Run_Exceptioon("Type of value imtalid.");
   }
 }
 
@@ -839,7 +839,7 @@ void JBinaryData::OutValue(size_t& count,size_t size,const byte* ptr){
     case JBinaryDataDef::DatUint3:    SetvUint3  (name,OutUint3  (count,size,ptr));   break;
     case JBinaryDataDef::DatFloat3:   SetvFloat3 (name,OutFloat3 (count,size,ptr));   break;
     case JBinaryDataDef::DatDouble3:  SetvDouble3(name,OutDouble3(count,size,ptr));   break;
-    default: Run_Exceptioon("Type of value invalid.");
+    default: Run_Exceptioon("Type of value imtalid.");
   }
 }
 
@@ -879,7 +879,7 @@ void JBinaryData::InArrayData(size_t& count,size_t size,byte* ptr
   const JBinaryDataDef::TpData type=ar->GetType();
   const size_t num=ar->GetCount();
   const void* pointer=ar->GetPointer();
-  if(num && !pointer)Run_Exceptioon("Pointer of array with data is invalid.");
+  if(num && !pointer)Run_Exceptioon("Pointer of array with data is imtalid.");
   //-Array de strings.
   if(type==JBinaryDataDef::DatText){
     const string* list=(string*)pointer;
@@ -972,7 +972,7 @@ void JBinaryData::InItem(bool si64,size_t& count,size_t size,byte* ptr
 JBinaryDataArray* JBinaryData::OutArrayBase(bool si64,size_t& count,size_t size
   ,const byte* ptr,size_t& countdata,size_t& sizedata)
 {
-  if(OutStr(count,size,ptr)!=CodeArrayDef)Run_Exceptioon("Validation code is invalid.");
+  if(OutStr(count,size,ptr)!=CodeArrayDef)Run_Exceptioon("Validation code is imtalid.");
   string name=OutStr(count,size,ptr);
   bool hide=OutBool(count,size,ptr);
   JBinaryDataDef::TpData type=(JBinaryDataDef::TpData)OutInt(count,size,ptr);
@@ -985,7 +985,7 @@ JBinaryDataArray* JBinaryData::OutArrayBase(bool si64,size_t& count,size_t size
     sizedata =OutUint(count,size,ptr);
   }
   if(type!=JBinaryDataDef::DatText && sizedata!=JBinaryDataDef::SizeOfType(type)*countdata)
-    Run_Exceptioon("Size of data is invalid.");
+    Run_Exceptioon("Size of data is imtalid.");
   //-Crea array.
   JBinaryDataArray* ar=CreateArray(name,type);
   ar->SetHide(hide);
@@ -1037,7 +1037,7 @@ void JBinaryData::OutArray(bool si64,size_t& count,size_t size,const byte* ptr){
 JBinaryData* JBinaryData::OutItemBase(size_t& count,size_t size,const byte* ptr
   ,bool create,size_t& narrays,size_t& nitems,size_t& sizevalues)
 {
-  if(OutStr(count,size,ptr)!=CodeItemDef)Run_Exceptioon("Validation code is invalid.");
+  if(OutStr(count,size,ptr)!=CodeItemDef)Run_Exceptioon("Validation code is imtalid.");
   JBinaryData* item=this;
   if(create)item=CreateItem(OutStr(count,size,ptr));
   else item->SetName(OutStr(count,size,ptr));
@@ -1066,7 +1066,7 @@ void JBinaryData::OutItem(bool si64,size_t& count,size_t size,const byte* ptr
   //-Extrae values del item.
   //-Extract values of the item.
   if(sizevalues){
-    if(OutStr(count,size,ptr)!=CodeValuesDef)Run_Exceptioon("Validation code is invalid.");
+    if(OutStr(count,size,ptr)!=CodeValuesDef)Run_Exceptioon("Validation code is imtalid.");
     const size_t num=OutUint(count,size,ptr);
     for(size_t c=0;c<num;c++)item->OutValue(count,size,ptr);
   }
@@ -1108,7 +1108,7 @@ void JBinaryData::WriteArrayData(std::fstream* pf,const JBinaryDataArray* ar)con
   const JBinaryDataDef::TpData type=ar->GetType();
   const size_t num=ar->GetCount();
   const void* pointer=ar->GetPointer();
-  if(num && !pointer)Run_Exceptioon("Pointer of array with data is invalid.");
+  if(num && !pointer)Run_Exceptioon("Pointer of array with data is imtalid.");
   //-Array de strings. Stings Array
   if(type==JBinaryDataDef::DatText){
     const string* list=(string*)pointer;
@@ -1263,7 +1263,7 @@ void JBinaryData::ReadItem(bool si64,std::ifstream* pf,size_t sbuf,byte* buf
     if(!buf2)buf2=new byte[sizevalues];
     pf->read((char*)buf2,sizevalues);
     size_t cbuf2=0;
-    if(OutStr(cbuf2,sizevalues,buf2)!=CodeValuesDef)Run_Exceptioon("Validation code is invalid.");
+    if(OutStr(cbuf2,sizevalues,buf2)!=CodeValuesDef)Run_Exceptioon("Validation code is imtalid.");
     const size_t num=OutUint(cbuf2,sizevalues,buf2);
     for(size_t c=0;c<num;c++)item->OutValue(cbuf2,sizevalues,buf2);
     if(buf!=buf2)delete[] buf2;
@@ -1348,9 +1348,9 @@ void JBinaryData::CheckHead(const std::string& file,const StHeadFmtBin& head
     const byte fbyteorder=(head.si64? head.byteorder-10: head.byteorder);
     if(fbyteorder!=byte(fun::GetByteOrder()))err=1;
   }
-  if(err==1)Run_ExceptioonFile("The byte-order in file is invalid.",file);
-  else if(err==2)Run_ExceptioonFile("The format file JBinaryData is invalid.",file);
-  else if(err==3)Run_ExceptioonFile("The file code is invalid.",file);
+  if(err==1)Run_ExceptioonFile("The byte-order in file is imtalid.",file);
+  else if(err==2)Run_ExceptioonFile("The format file JBinaryData is imtalid.",file);
+  else if(err==3)Run_ExceptioonFile("The file code is imtalid.",file);
 }
 
 //==============================================================================
@@ -1417,7 +1417,7 @@ void JBinaryData::WriteFileXmlArray(const std::string& tabs,std::ofstream* pf
   const size_t size=ar->GetSize();
   const size_t count=ar->GetCount();
   string tx=JBinaryDataDef::TypeToStr(type);
-  if(tx.empty())Run_Exceptioon("Name of type invalid.");
+  if(tx.empty())Run_Exceptioon("Name of type imtalid.");
   string res=string("<array_")+tx+" name=\""+ar->GetName()
     +"\" size=\""+fun::UlongStr(size)
     +"\" count=\""+fun::UlongStr(count)
@@ -1452,7 +1452,7 @@ void JBinaryData::WriteFileXmlArray(const std::string& tabs,std::ofstream* pf
         case JBinaryDataDef::DatUint3:    v.vuint3=  ((const tuint3*)   data)[c];   break;   
         case JBinaryDataDef::DatFloat3:   v.vfloat3= ((const tfloat3*)  data)[c];   break;   
         case JBinaryDataDef::DatDouble3:  v.vdouble3=((const tdouble3*) data)[c];   break;   
-        default: Run_Exceptioon("Type of value invalid.");
+        default: Run_Exceptioon("Type of value imtalid.");
       }
       (*pf) << tabs << "\t" << ValueToXml(v) << endl;
     }
@@ -1560,7 +1560,7 @@ size_t JBinaryData::GetSizeDataConst(bool si64,bool all)const{
 size_t JBinaryData::SaveDataConst(bool si64,size_t size,byte* ptr
   ,bool all)const
 {
-  if(!ptr)Run_Exceptioon("The pointer is invalid.");
+  if(!ptr)Run_Exceptioon("The pointer is imtalid.");
   size_t count=0;
   InItem(si64,count,size,ptr,all);
   return(count);
@@ -1592,7 +1592,7 @@ size_t JBinaryData::GetSizeData(bool si64,bool all){
 /// With bool "all" true  the hidden items are also included.
 //==============================================================================
 size_t JBinaryData::SaveData(bool si64,size_t size,byte* ptr,bool all){
-  if(!ptr)Run_Exceptioon("The pointer is invalid.");
+  if(!ptr)Run_Exceptioon("The pointer is imtalid.");
   ValuesCachePrepare(true);
   size_t count=0;
   InItem(si64,count,size,ptr,all);
@@ -1604,7 +1604,7 @@ size_t JBinaryData::SaveData(bool si64,size_t size,byte* ptr,bool all){
 /// Loads data from ptr.
 //==============================================================================
 void JBinaryData::LoadData(bool si64,size_t size,const byte* ptr){
-  if(!ptr)Run_Exceptioon("The pointer is invalid.");
+  if(!ptr)Run_Exceptioon("The pointer is imtalid.");
   Clear(); //-Limpia contenido de objeto. Clean object content.
   size_t count=0;
   OutItem(si64,count,size,ptr,false);

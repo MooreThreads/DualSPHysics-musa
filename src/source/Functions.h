@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -24,7 +24,7 @@
 //:# - Nuevas funciones para pasar de valores numericos a texto: UintStr(),
 //:#   IntStr(). (17-12-2010)
 //:# - Nueva funcion para ruats de ficheros: GetWithoutExtension(). (22-12-2010)
-//:# - Funciones para convertir datos entre BigEndian y LittleEndian. (09-03-2011)
+//:# - Funciones para comtertir datos entre BigEndian y LittleEndian. (09-03-2011)
 //:# - Agrupa funciones en namespace fun. (09-03-2011)
 //:# - Nuevas funciones FileExists() y DirExists(). (10-03-2011)
 //:# - Correccion en GetExtension() y GetWithoutExtension(), ahora busca la 
@@ -178,11 +178,11 @@ std::string KintStr(int      v,bool thousep=true);
 std::string KintStr(ullong   v,bool thousep=true);
 std::string KintStr(llong    v,bool thousep=true);
 
-/// Converts range of tint3 values to string.  
+/// Comterts range of tint3 values to string.  
 inline std::string Int3RangeStr(const tint3& v,const tint3& v2){ 
   return(std::string("(")+Int3Str(v)+")-("+Int3Str(v2)+")");
 }
-/// Converts range of tuint3 values to string.  
+/// Comterts range of tuint3 values to string.  
 inline std::string Uint3RangeStr(const tuint3& v,const tuint3& v2){
   return(std::string("(")+Uint3Str(v)+")-("+Uint3Str(v2)+")");
 }
@@ -190,17 +190,17 @@ inline std::string Uint3RangeStr(const tuint3& v,const tuint3& v2){
 std::string FloatStr(float v,const char* fmt="%f");
 std::string FloatxStr(float v,const char* fmt="%f");
 std::string Float3Str(const tfloat3& v,const char* fmt="%f,%f,%f");
-/// Converts real value to string with format g.
+/// Comterts real value to string with format g.
 inline std::string Float3gStr(const tfloat3& v){ return(Float3Str(v,"%g,%g,%g")); }
-/// Converts real value to string (-FLT_MAX=MIN and FLT_MAX=MAX).
+/// Comterts real value to string (-FLT_MAX=MIN and FLT_MAX=MAX).
 inline std::string Float3xStr(const tfloat3& v,const char* fmt="%f"){
   return(FloatxStr(v.x,fmt)+","+FloatxStr(v.y,fmt)+","+FloatxStr(v.z,fmt));
 }
-/// Converts range of tfloat3 values to string.  
+/// Comterts range of tfloat3 values to string.  
 inline std::string Float3gRangeStr(const tfloat3& v,const tfloat3& v2){
   return(std::string("(")+Float3gStr(v)+")-("+Float3gStr(v2)+")");
 }
-/// Converts range of tfloat3 values to string (-FLT_MAX=MIN and FLT_MAX=MAX).
+/// Comterts range of tfloat3 values to string (-FLT_MAX=MIN and FLT_MAX=MAX).
 inline std::string Float3xRangeStr(const tfloat3& v,const tfloat3& v2,const char* fmt="%f"){
   return(std::string("(")+Float3xStr(v,fmt)+")-("+Float3xStr(v2,fmt)+")");
 }
@@ -208,23 +208,23 @@ inline std::string Float3xRangeStr(const tfloat3& v,const tfloat3& v2,const char
 std::string DoubleStr(double v,const char* fmt="%g");
 std::string DoublexStr(double v,const char* fmt="%f");
 std::string Double3Str(const tdouble3& v,const char* fmt="%f,%f,%f");
-/// Converts real values to string with format g.
+/// Comterts real values to string with format g.
 inline std::string Double3gStr(const tdouble3& v){ return(Double3Str(v,"%g,%g,%g")); }
-/// Converts real values to string (-DBL_MAX=MIN and DBL_MAX=MAX).
+/// Comterts real values to string (-DBL_MAX=MIN and DBL_MAX=MAX).
 inline std::string Double3xStr(const tdouble3& v,const char* fmt="%f"){
   return(DoublexStr(v.x,fmt)+","+DoublexStr(v.y,fmt)+","+DoublexStr(v.z,fmt));
 }
-/// Converts range of tdouble3 values to string.  
+/// Comterts range of tdouble3 values to string.  
 inline std::string Double3gRangeStr(const tdouble3& v,const tdouble3& v2){
   return(std::string("(")+Double3gStr(v)+")-("+Double3gStr(v2)+")");
 }
-/// Converts range of tdouble3 values to string (-DBL_MAX=MIN and DBL_MAX=MAX).
+/// Comterts range of tdouble3 values to string (-DBL_MAX=MIN and DBL_MAX=MAX).
 inline std::string Double3xRangeStr(const tdouble3& v,const tdouble3& v2,const char* fmt="%f"){
   return(std::string("(")+Double3xStr(v,fmt)+")-("+Double3xStr(v2,fmt)+")");
 }
 
 std::string Double4Str(const tdouble4& v,const char* fmt="%f,%f,%f");
-/// Converts range of tdouble4 values to string.  
+/// Comterts range of tdouble4 values to string.  
 inline std::string Double4gStr(const tdouble4& v){
   return(Double4Str(v,"%g,%g,%g,%g"));
 }

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -38,7 +38,7 @@ typedef struct{
   unsigned count;      ///<Number of moving particles.
   TpMotionType type;   ///<Type of motion (none, linear, matrix).
   tdouble3 linmov;     ///<Linear displacement to apply to the particles position.
-  tdouble3 linvel;     ///<Linear velocity for particles.
+  tdouble3 limtel;     ///<Linear velocity for particles.
   tdouble3 linace;     ///<Linear acceleration for particles (when acceleration movement is computed).
   tmatrix4d matmov;    ///<Matrix transformation to apply to the particles position.
   tmatrix4d matmov2;   ///Matrix transformation to compute acceleration of particles (when acceleration movement is computed).

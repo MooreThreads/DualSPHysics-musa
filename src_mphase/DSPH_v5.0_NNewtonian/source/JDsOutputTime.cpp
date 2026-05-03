@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -73,7 +73,7 @@ void JDsOutputTime::CopyFrom(const JDsOutputTime* tout){
 //==============================================================================
 void JDsOutputTime::Config(double timeoutdef){
   Reset();
-  if(timeoutdef<=0)Run_Exceptioon("Value timeout by default is invalid. It is not greater than zero.");
+  if(timeoutdef<=0)Run_Exceptioon("Value timeout by default is imtalid. It is not greater than zero.");
   AddTimeOut(0,timeoutdef);
   SpecialConfig=false;
 }

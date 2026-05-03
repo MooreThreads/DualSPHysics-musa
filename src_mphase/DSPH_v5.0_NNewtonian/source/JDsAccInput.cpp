@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -171,8 +171,8 @@ void JDsAccInput::ReadXml(const JXml *sxml,TiXmlElement* lis){
   while(ele){
     if(sxml->CheckElementActive(ele)){
       //-Check XML configuration.
-      if(sxml->ExistsElement(ele,"mkfluid" ))Run_ExceptioonFile("Element <mkfluid> is invalid for current version. Update the XML file.",sxml->ErrGetFileRow(ele));
-      if(sxml->ExistsElement(ele,"datafile"))Run_ExceptioonFile("Element <datafile> is invalid for current version. Update the XML file.",sxml->ErrGetFileRow(ele));
+      if(sxml->ExistsElement(ele,"mkfluid" ))Run_ExceptioonFile("Element <mkfluid> is imtalid for current version. Update the XML file.",sxml->ErrGetFileRow(ele));
+      if(sxml->ExistsElement(ele,"datafile"))Run_ExceptioonFile("Element <datafile> is imtalid for current version. Update the XML file.",sxml->ErrGetFileRow(ele));
       sxml->CheckElementNames(ele,true,"time acccentre globalgravity acctimes acctimesfile");
       if(sxml->ExistsElement(ele,"acctimes") && sxml->ExistsElement(ele,"acctimesfile"))
         Run_ExceptioonFile("Only <acctimes> or <acctimesfile> is valid but not both.",sxml->ErrGetFileRow(ele));
@@ -209,7 +209,7 @@ void JDsAccInput::ReadXml(const JXml *sxml,TiXmlElement* lis){
         rg.GetValues(vmk);
         const unsigned nmk=unsigned(vmk.size());
         for(unsigned c=0;c<nmk;c++)if(ExistMk(bound,word(vmk[c])))Run_ExceptioonFile(fun::PrintStr("An input already exists for the same %s=%u.",(bound? "mkbound": "mkfluid"),vmk[c]),sxml->ErrGetFileRow(ele));
-        if(!nmk)Run_ExceptioonFile((bound? "The mkbound is invalid.": "The mkfluid is invalid."),sxml->ErrGetFileRow(ele));
+        if(!nmk)Run_ExceptioonFile((bound? "The mkbound is imtalid.": "The mkfluid is imtalid."),sxml->ErrGetFileRow(ele));
         mktype1=mktype2=word(vmk[0]);
         for(unsigned c=1;c<nmk;c++){
           word v=word(vmk[c]);
@@ -331,7 +331,7 @@ void JDsAccInput::Init(const JSphMk *mkinfo){
 /// Returns interpolation variable acceleration values. SL: Corrected spelling mistake in exception and added angular velocity and global gravity flag
 //=====================================================================================================================================================
 const StAceInput& JDsAccInput::GetAccValues(unsigned cinput,double timestep){
-  if(cinput>=GetCount())Run_Exceptioon("The number of input data for variable acceleration is invalid.");
+  if(cinput>=GetCount())Run_Exceptioon("The number of input data for variable acceleration is imtalid.");
   return(Inputs[cinput]->GetAccValues(timestep));
 }
 

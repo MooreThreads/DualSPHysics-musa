@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -22,7 +22,7 @@
 #define _JCellDivDataGpu_
 
 #include "DualSphDef.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 ///Structure with data of cell division for neighborhood search on GPU.
 typedef struct{

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -119,7 +119,7 @@ void* JArraysCpuList::AllocCpuMemory(unsigned size)const{
   catch(const std::bad_alloc){
     Run_Exceptioon("Cannot allocate the requested memory.");
   }
-  if(!pointer)Run_Exceptioon("The size of value is invalid.");
+  if(!pointer)Run_Exceptioon("The size of value is imtalid.");
   return(pointer);
 }
 
@@ -138,7 +138,7 @@ void JArraysCpuList::FreeCpuMemory(void* pointer)const{
     case 32:  delete[] ((double*)pointer);  pointer=NULL;   break;
     case 72:  delete[] ((double*)pointer);  pointer=NULL;   break;
   }
-  if(pointer)Run_Exceptioon("The size of value is invalid.");
+  if(pointer)Run_Exceptioon("The size of value is imtalid.");
 }
 
 //==============================================================================
@@ -261,7 +261,7 @@ void JArraysCpuList::SwapPtr(JArrayCpu* ar1,JArrayCpu* ar2){
 /// of CPU memory.
 //==============================================================================
 void JArraysCpuList::SetDataArraySize(unsigned newsize,unsigned savesizedata){
-  if(savesizedata>ArraySize)Run_Exceptioon("Size of data to save is invalid.");
+  if(savesizedata>ArraySize)Run_Exceptioon("Size of data to save is imtalid.");
   //-Resize arrays and update Ptr in JArrayCpuXXX.
   unsigned nsave=0;
   for(unsigned c=0;c<Count;c++){ 
@@ -474,9 +474,9 @@ void JArrayCpu::ClearReserve(){
 //==============================================================================
 void JArrayCpu::PSwapPtr(JArrayCpu* ar){
   if(this!=ar){
-    if(ar==NULL)Run_Exceptioon("Invalid array for swap.");
+    if(ar==NULL)Run_Exceptioon("Imtalid array for swap.");
     if(ArraysList!=ar->ArraysList)
-      Run_Exceptioon(fun::PrintStr("Swap between Array_%uB \'%s\' and Array_%uB \'%s\' is invalid because they belong to different array lists."
+      Run_Exceptioon(fun::PrintStr("Swap between Array_%uB \'%s\' and Array_%uB \'%s\' is imtalid because they belong to different array lists."
         ,ArraysList->ValueSize,Name.c_str(),ar->ArraysList->ValueSize,ar->Name.c_str()));
     ArraysList->SwapPtr(this,ar);
   }
@@ -487,8 +487,8 @@ void JArrayCpu::PSwapPtr(JArrayCpu* ar){
 void JArrayCpu::PMemsetOffset(void* ptr_offset,unsigned offset,byte value
   ,size_t size)
 {
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size+offset>GetSize())Run_Exceptioon("Invalid size.");
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size+offset>GetSize())Run_Exceptioon("Imtalid size.");
   memset(ptr_offset,value,Sizeof()*size);
 }
 
@@ -497,9 +497,9 @@ void JArrayCpu::PMemsetOffset(void* ptr_offset,unsigned offset,byte value
 //==============================================================================
 void JArrayCpu::PCopyFrom(const JArrayCpu* src,size_t size){
   if(this!=src){
-    if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Invalid arrays or pointers.");
+    if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Imtalid arrays or pointers.");
     if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-    if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Invalid size.");
+    if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Imtalid size.");
     memcpy(Ptr,src->Ptr,Sizeof()*size);
   }
 }
@@ -509,17 +509,17 @@ void JArrayCpu::PCopyFrom(const JArrayCpu* src,size_t size){
 void JArrayCpu::PCopyFromOffset(void* dst_ptr,unsigned dst_offset
   ,const JArrayCpu* src,const void* src_ptr,unsigned src_offset,size_t size)
 {
-  if(!Active() || src==NULL || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || src==NULL || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Invalid offset.");
+  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Imtalid offset.");
   memcpy(dst_ptr,src_ptr,Sizeof()*size);
 }
 //==============================================================================
 /// Copy data from src pointer.
 //==============================================================================
 void JArrayCpu::PCopyFromPointer(const void* src_ptr,size_t size){
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
   memcpy(Ptr,src_ptr,Sizeof()*size);
 }
 //==============================================================================
@@ -528,16 +528,16 @@ void JArrayCpu::PCopyFromPointer(const void* src_ptr,size_t size){
 void JArrayCpu::PCopyFromPointerOffset(void* dst_ptr,unsigned dst_offset
   ,const void* src_ptr,unsigned src_offset,size_t size)
 {
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+dst_offset>GetSize())Run_Exceptioon("Invalid offset.");
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+dst_offset>GetSize())Run_Exceptioon("Imtalid offset.");
   memcpy(dst_ptr,src_ptr,Sizeof()*size);
 }
 //==============================================================================
 /// Copy data to dst pointer.
 //==============================================================================
 void JArrayCpu::PCopyTo(void* dst_ptr,size_t size)const{
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
   memcpy(dst_ptr,Ptr,Sizeof()*size);
 }
 //==============================================================================
@@ -546,8 +546,8 @@ void JArrayCpu::PCopyTo(void* dst_ptr,size_t size)const{
 void JArrayCpu::PCopyToOffset(const void* src_ptr,unsigned src_offset
   ,void* dst_ptr,size_t size)const
 {
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+src_offset>GetSize())Run_Exceptioon("Invalid offset.");
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+src_offset>GetSize())Run_Exceptioon("Imtalid offset.");
   memcpy(dst_ptr,src_ptr,Sizeof()*size);
 }
 
@@ -580,7 +580,7 @@ void JArrayCpu::Free(){
 /// Locks memory pointer in use.
 //==============================================================================
 void JArrayCpu::LockPtr(){
-  if(!Active())Run_Exceptioon("Invalid pointer.");
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
   #ifdef DG_ARRSPU_PRINT
     Head->Log->Printf("ARRSPU_JArrayCpu>  Lock array_%uB \'%s\' ptr:%d_%p"
       ,ArraysList->ValueSize,Name.c_str(),PtrId,Ptr);
@@ -601,8 +601,8 @@ void JArrayCpu::UnlockPtr(){
 /// Run memset with Ptr.
 //==============================================================================
 void JArrayCpu::Memset(byte value,size_t size){
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
   memset(Ptr,value,Sizeof()*size);
 }
 

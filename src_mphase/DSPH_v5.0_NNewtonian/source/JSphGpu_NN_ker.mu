@@ -2,7 +2,7 @@
 /*
 <DUALSPHYSICS>  Copyright (c) 2019 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/).
 
-EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
 School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
 This file is part of DualSPHysics.
@@ -42,8 +42,8 @@ namespace cusphNN {
 /// Graba constantes para la interaccion a la GPU.
 //==============================================================================
 void CteInteractionUp_NN(unsigned phasecount,const StPhaseCte *phasecte,const StPhaseArray *phasearray) {
-  cudaMemcpyToSymbol(PHASECTE,phasecte,sizeof(StPhaseCte)*phasecount);
-  cudaMemcpyToSymbol(PHASEARRAY,phasearray,sizeof(StPhaseArray)*phasecount);
+  musaMemcpyToSymbol(PHASECTE,phasecte,sizeof(StPhaseCte)*phasecount);
+  musaMemcpyToSymbol(PHASEARRAY,phasearray,sizeof(StPhaseArray)*phasecount);
 }
 
 //------------------------------------------------------------------------------
@@ -62,7 +62,7 @@ void CteInteractionUp_NN(unsigned phasecount,const StPhaseCte *phasecte,const St
 /// Se controla que las coordendas de celda no sobrepasen el maximo.
 //------------------------------------------------------------------------------
 __device__ void KerPeriodicDuplicatePos(unsigned pnew,unsigned pcopy
-  ,bool inverse,double dx,double dy,double dz,uint3 cellmax
+  ,bool imterse,double dx,double dy,double dz,uint3 cellmax
   ,double2 *posxy,double *posz,unsigned *dcell)
 {
   //-Obtains position of the particle to be duplicated.
@@ -70,9 +70,9 @@ __device__ void KerPeriodicDuplicatePos(unsigned pnew,unsigned pcopy
   double2 rxy=posxy[pcopy];
   double rz=posz[pcopy];
   //-Applies displacement.
-  rxy.x+=(inverse ? -dx : dx);
-  rxy.y+=(inverse ? -dy : dy);
-  rz+=(inverse ? -dz : dz);
+  rxy.x+=(imterse ? -dx : dx);
+  rxy.y+=(imterse ? -dy : dy);
+  rz+=(imterse ? -dz : dz);
   //-Computes cell coordinates within the domain.
   //-Calcula coordendas de celda dentro de dominio.
   unsigned cx=unsigned((rxy.x-CTE.domposminx)/CTE.scell);
@@ -214,13 +214,13 @@ __device__ void GetStressTensor_sym(float2 &d_p1_xx_xy,float2 &d_p1_xz_yy,float2
   ,float &I_t,float &II_t,float &J1_t,float &J2_t,float &tau_tensor_magn
   ,float2 &tau_xx_xy,float2 &tau_xz_yy,float2 &tau_yz_zz)
 {
-  //Stress tensor and invariant
+  //Stress tensor and imtariant
   tau_xx_xy.x=2.f*visco_etap1*(d_p1_xx_xy.x);	tau_xx_xy.y=2.f*visco_etap1*d_p1_xx_xy.y;		tau_xz_yy.x=2.f*visco_etap1*d_p1_xz_yy.x;
   tau_xz_yy.y=2.f*visco_etap1*(d_p1_xz_yy.y);	tau_yz_zz.x=2.f*visco_etap1*d_p1_yz_zz.x;
   tau_yz_zz.y=2.f*visco_etap1*(d_p1_yz_zz.y);
-  //I_t - the first invariant -
+  //I_t - the first imtariant -
   I_t=tau_xx_xy.x+tau_xz_yy.y+tau_yz_zz.y;
-  //II_t - the second invariant - expnaded form witout symetry 
+  //II_t - the second imtariant - expnaded form witout symetry 
   float II_t_1=tau_xx_xy.x*tau_xz_yy.y+tau_xz_yy.y*tau_yz_zz.y+tau_xx_xy.x*tau_yz_zz.y;
   float II_t_2=tau_xx_xy.y*tau_xx_xy.y+tau_yz_zz.x*tau_yz_zz.x+tau_xz_yy.x*tau_xz_yy.x;
   II_t=-II_t_1+II_t_2;
@@ -229,7 +229,7 @@ __device__ void GetStressTensor_sym(float2 &d_p1_xx_xy,float2 &d_p1_xz_yy,float2
   //if (II_t < 0.f) {
   //	printf("****tau_tensor_magn is negative**** \n");
   //}
-  //Main Stress rate invariants
+  //Main Stress rate imtariants
   J1_t=I_t; J2_t=I_t*I_t-2.f*II_t;
 }
 
@@ -241,7 +241,7 @@ __device__ void GetStrainRateTensor_tsym(float2 &dvelp1_xx_xy,float2 &dvelp1_xz_
   ,float &I_D,float &II_D,float &J1_D,float &J2_D,float &div_D_tensor,float &D_tensor_magn
   ,float2 &D_tensor_xx_xy,float2 &D_tensor_xz_yy,float2 &D_tensor_yz_zz)
 {
-  //Strain tensor and invariant	
+  //Strain tensor and imtariant	
   float div_vel=(dvelp1_xx_xy.x+dvelp1_xz_yy.y+dvelp1_yz_zz.y)/3.f;
   D_tensor_xx_xy.x=dvelp1_xx_xy.x-div_vel;		D_tensor_xx_xy.y=0.5f*(dvelp1_xx_xy.y);		D_tensor_xz_yy.x=0.5f*(dvelp1_xz_yy.x);
   D_tensor_xz_yy.y=dvelp1_xz_yy.y-div_vel;	D_tensor_yz_zz.x=0.5f*(dvelp1_yz_zz.x);
@@ -249,16 +249,16 @@ __device__ void GetStrainRateTensor_tsym(float2 &dvelp1_xx_xy,float2 &dvelp1_xz_
   //the off-diagonal entries of velocity gradients are i.e. 0.5f*(du/dy+dvdx) with dvelp1.xy=du/dy+dvdx
   div_D_tensor=(D_tensor_xx_xy.x+D_tensor_xz_yy.y+D_tensor_yz_zz.y)/3.f;
 
-  ////I_D - the first invariant -
+  ////I_D - the first imtariant -
   I_D=D_tensor_xx_xy.x+D_tensor_xz_yy.y+D_tensor_yz_zz.y;
-  //II_D - the second invariant - expnaded form witout symetry 
+  //II_D - the second imtariant - expnaded form witout symetry 
   float II_D_1=D_tensor_xx_xy.x*D_tensor_xz_yy.y+D_tensor_xz_yy.y*D_tensor_yz_zz.y+D_tensor_xx_xy.x*D_tensor_yz_zz.y;
   float II_D_2=D_tensor_xx_xy.y*D_tensor_xx_xy.y+D_tensor_yz_zz.x*D_tensor_yz_zz.x+D_tensor_xz_yy.x*D_tensor_xz_yy.x;
   II_D=-II_D_1+II_D_2;
   ////deformation tensor magnitude
   D_tensor_magn=sqrt((II_D));
 
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_D=I_D; J2_D=I_D*I_D-2.f*II_D;
 }
 
@@ -283,22 +283,22 @@ __device__ void GetVelocityGradients_SPH_tsym(float massp2,const float4 &velrhop
 __device__ void GetStrainRateTensor(const tmatrix3f &dvelp1,float div_vel,float &I_D,float &II_D,float &J1_D
   ,float &J2_D,float &div_D_tensor,float &D_tensor_magn,tmatrix3f &D_tensor)
 {
-  //Strain tensor and invariant
+  //Strain tensor and imtariant
   D_tensor.a11=dvelp1.a11-div_vel;          D_tensor.a12=0.5f*(dvelp1.a12+dvelp1.a21);      D_tensor.a13=0.5f*(dvelp1.a13+dvelp1.a31);
   D_tensor.a21=0.5f*(dvelp1.a21+dvelp1.a12);      D_tensor.a22=dvelp1.a22-div_vel;          D_tensor.a23=0.5f*(dvelp1.a23+dvelp1.a32);
   D_tensor.a31=0.5f*(dvelp1.a31+dvelp1.a13);      D_tensor.a32=0.5f*(dvelp1.a32+dvelp1.a23);      D_tensor.a33=dvelp1.a33-div_vel;
   div_D_tensor=(D_tensor.a11+D_tensor.a22+D_tensor.a33)/3.f;
 
-  //I_D - the first invariant -
+  //I_D - the first imtariant -
   I_D=D_tensor.a11+D_tensor.a22+D_tensor.a33;
-  //II_D - the second invariant - expnaded form witout symetry 
+  //II_D - the second imtariant - expnaded form witout symetry 
   float II_D_1=D_tensor.a11*D_tensor.a22+D_tensor.a22*D_tensor.a33+D_tensor.a11*D_tensor.a33;
   float II_D_2=D_tensor.a12*D_tensor.a21+D_tensor.a23*D_tensor.a32+D_tensor.a13*D_tensor.a31;
   II_D=II_D_1-II_D_2;
   //deformation tensor magnitude
   D_tensor_magn=sqrt((II_D*II_D));
 
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_D=I_D; J2_D=I_D*I_D-2.f*II_D;
 }
 //==============================================================================
@@ -339,21 +339,21 @@ __device__ void KerGetEta_Effective(const typecode ppx,float tau_yield,float D_t
 __device__ void GetStressTensor(const tmatrix3f &D_tensor,float visco_etap1,float &I_t,float &II_t,float &J1_t
   ,float &J2_t,float &tau_tensor_magn,tmatrix3f &tau_tensor)
 {
-  //Stress tensor and invariant
+  //Stress tensor and imtariant
   tau_tensor.a11=2.f*visco_etap1*(D_tensor.a11);	tau_tensor.a12=2.f*visco_etap1*D_tensor.a12;		tau_tensor.a13=2.f*visco_etap1*D_tensor.a13;
   tau_tensor.a21=2.f*visco_etap1*D_tensor.a21;		tau_tensor.a22=2.f*visco_etap1*(D_tensor.a22);	tau_tensor.a23=2.f*visco_etap1*D_tensor.a23;
   tau_tensor.a31=2.f*visco_etap1*D_tensor.a31;		tau_tensor.a32=2.f*visco_etap1*D_tensor.a32;		tau_tensor.a33=2.f*visco_etap1*(D_tensor.a33);
 
-  //I_t - the first invariant -
+  //I_t - the first imtariant -
   I_t=tau_tensor.a11+tau_tensor.a22+tau_tensor.a33;
-  //II_t - the second invariant - expnaded form witout symetry 
+  //II_t - the second imtariant - expnaded form witout symetry 
   float II_t_1=tau_tensor.a11*tau_tensor.a22+tau_tensor.a22*tau_tensor.a33+tau_tensor.a11*tau_tensor.a33;
   float II_t_2=tau_tensor.a12*tau_tensor.a21+tau_tensor.a23*tau_tensor.a32+tau_tensor.a13*tau_tensor.a31;
   II_t=II_t_1-II_t_2;
   //stress tensor magnitude
   tau_tensor_magn=sqrt(II_t*II_t);
 
-  //Main Strain rate invariants
+  //Main Strain rate imtariants
   J1_t=I_t; J2_t=I_t*I_t-2.f*II_t;
 }
 

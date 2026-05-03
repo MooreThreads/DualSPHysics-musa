@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -26,10 +26,10 @@
 #define PI 3.14159265358979323846      ///<Value of cte PI. 
 #define TWOPI 6.28318530717958647692   ///<Value of cte PI*2. 
 #define PIHALF 1.57079632679489661923  ///<Value of cte PI/2. 
-#define TORAD 0.017453292519943295769  ///<Constant for conversion to radians. rad=degrees*TORAD (TORAD=PI/180)
-#define TODEG 57.29577951308232087684  ///<Constant for conversion to degrees. degrees=rad*TODEG (TODEG=180/PI)
+#define TORAD 0.017453292519943295769  ///<Constant for comtersion to radians. rad=degrees*TORAD (TORAD=PI/180)
+#define TODEG 57.29577951308232087684  ///<Constant for comtersion to degrees. degrees=rad*TODEG (TODEG=180/PI)
 #define EULER 2.71828182845904523536   ///<Value of cte E (Euler's number or Napier's constant), E=std::exp(1.0);
-#define TOGALLON 0.2641720523581480    ///<Constant for conversion litres to US gallon. Gallon=3.785411784 litres
+#define TOGALLON 0.2641720523581480    ///<Constant for comtersion litres to US gallon. Gallon=3.785411784 litres
 #define MEBIBYTE 1048576               ///<Value of 1 MiB 2^20=1024*1024
 #define GIBIBYTE 1073741824            ///<Value of 1 GiB 2^30=1024*1024*1024
 
@@ -248,19 +248,19 @@ inline tdouble3 MinValues(const tdouble3& a, const tdouble3& b){ return(TDouble3
 inline tdouble3 MaxValues(const tdouble3& a, const tdouble3& b){ return(TDouble3((a.x>=b.x? a.x: b.x),(a.y>=b.y? a.y: b.y),(a.z>=b.z? a.z: b.z))); }
 inline double   TDouble3Get(const tdouble3& a,unsigned c){ return(!c? a.x: (c==1? a.y: a.z)); }
 
-///Converts \ref tuint3 to \ref tint3.
+///Comterts \ref tuint3 to \ref tint3.
 inline tint3 ToTInt3(const tuint3& v){ return(TInt3(int(v.x),int(v.y),int(v.z))); }
-///Converts \ref tint3 to \ref tuint3.
+///Comterts \ref tint3 to \ref tuint3.
 inline tuint3 ToTUint3(const tint3& v){ return(TUint3(unsigned(v.x),unsigned(v.y),unsigned(v.z))); }
 
-///Converts \ref tdouble2 to \ref tfloat2.
+///Comterts \ref tdouble2 to \ref tfloat2.
 inline tfloat2 ToTFloat2(const tdouble2& v){ return(TFloat2(float(v.x),float(v.y))); }
-///Converts \ref tfloat2 to \ref tdouble2.
+///Comterts \ref tfloat2 to \ref tdouble2.
 inline tdouble2 ToTDouble2(const tfloat2& v){ return(TDouble2(v.x,v.y)); }
 
-///Converts \ref tdouble3 to \ref tfloat3.
+///Comterts \ref tdouble3 to \ref tfloat3.
 inline tfloat3 ToTFloat3(const tdouble3& v){ return(TFloat3(float(v.x),float(v.y),float(v.z))); }
-///Converts \ref tfloat3 to \ref tdouble3.
+///Comterts \ref tfloat3 to \ref tdouble3.
 inline tdouble3 ToTDouble3(const tfloat3& v){ return(TDouble3(v.x,v.y,v.z)); }
 
 
@@ -332,9 +332,9 @@ inline bool operator ==(const tdouble6& a,const tdouble6& b){ return(a.getlo()==
 inline bool operator !=(const tdouble6& a,const tdouble6& b){ return(a.getlo()!=b.getlo() || a.gethi()!=b.gethi()); }
 
 
-///Converts \ref tdouble6 to \ref tfloat6.
+///Comterts \ref tdouble6 to \ref tfloat6.
 inline tfloat6 ToTFloat6(const tdouble6& v){ return(TFloat6(ToTFloat3(v.getlo()),ToTFloat3(v.gethi()))); }
-///Converts \ref tfloat6 to \ref tdouble6.
+///Comterts \ref tfloat6 to \ref tdouble6.
 inline tdouble6 ToTDouble6(const tfloat6& v){ return(TDouble6(ToTDouble3(v.getlo()),ToTDouble3(v.gethi()))); }
 
 
@@ -416,9 +416,9 @@ inline tdouble4 operator /(const tdouble4& a, const tdouble4& b){ return(TDouble
 inline tdouble4 MinValues (const tdouble4& a, const tdouble4& b){ return(TDouble4((a.x<=b.x? a.x: b.x),(a.y<=b.y? a.y: b.y),(a.z<=b.z? a.z: b.z),(a.w<=b.w? a.w: b.w))); }
 inline tdouble4 MaxValues (const tdouble4& a, const tdouble4& b){ return(TDouble4((a.x>=b.x? a.x: b.x),(a.y>=b.y? a.y: b.y),(a.z>=b.z? a.z: b.z),(a.w>=b.w? a.w: b.w))); }
 
-///Converts \ref tdouble4 to \ref tfloat4.
+///Comterts \ref tdouble4 to \ref tfloat4.
 inline tfloat4 ToTFloat4(const tdouble4& v){ return(TFloat4(float(v.x),float(v.y),float(v.z),float(v.w))); }
-///Converts \ref tfloat4 to \ref tdouble4.
+///Comterts \ref tfloat4 to \ref tdouble4.
 inline tdouble4 ToTDouble4(const tfloat4& v){ return(TDouble4(v.x,v.y,v.z,v.w)); }
 
 
@@ -449,7 +449,7 @@ inline tmatrix2d TMatrix2d(double v){ tmatrix2d m={v,v,v,v}; return(m); }
 inline bool operator ==(const tmatrix2d& a, const tmatrix2d& b){ return(a.a11==b.a11 && a.a12==b.a12 && a.a21==b.a21 && a.a22==b.a22); }
 inline bool operator !=(const tmatrix2d& a, const tmatrix2d& b){ return(a.a11!=b.a11 || a.a12!=b.a12 || a.a21!=b.a21 || a.a22!=b.a22); }
 
-///Converts \ref matrix2d to \ref matrix2f.
+///Comterts \ref matrix2d to \ref matrix2f.
 inline tmatrix2f ToTMatrix2f(const tmatrix2d& v){ return(TMatrix2f(float(v.a11),float(v.a12),float(v.a21),float(v.a22))); }
 
 
@@ -486,7 +486,7 @@ inline tmatrix3d operator +(const tmatrix3d& a,const double& s)   { tmatrix3d m=
 inline tmatrix3d operator +(const tmatrix3d& a,const tmatrix3d& b){ tmatrix3d m={a.a11+b.a11,a.a12+b.a12,a.a13+b.a13,a.a21+b.a21,a.a22+b.a22,a.a23+b.a23,a.a31+b.a31,a.a32+b.a32,a.a33+b.a33}; return(m); }
 inline tmatrix3d operator -(const tmatrix3d& a,const tmatrix3d& b){ tmatrix3d m={a.a11-b.a11,a.a12-b.a12,a.a13-b.a13,a.a21-b.a21,a.a22-b.a22,a.a23-b.a23,a.a31-b.a31,a.a32-b.a32,a.a33-b.a33}; return(m); }
 
-///Converts \ref matrix3d to \ref matrix3f.
+///Comterts \ref matrix3d to \ref matrix3f.
 inline tmatrix3f ToTMatrix3f(const tmatrix3d& v){ return(TMatrix3f(float(v.a11),float(v.a12),float(v.a13),float(v.a21),float(v.a22),float(v.a23),float(v.a31),float(v.a32),float(v.a33))); }
 
 
@@ -524,9 +524,9 @@ inline bool operator !=(const tmatrix4d& a, const tmatrix4d& b){ return(a.a11!=b
 inline tdouble3 MatrixMulPoint(const tmatrix4d& m,const tdouble3& p){ return(TDouble3(m.a11*p.x + m.a12*p.y + m.a13*p.z + m.a14, m.a21*p.x + m.a22*p.y + m.a23*p.z + m.a24, m.a31*p.x + m.a32*p.y + m.a33*p.z + m.a34)); }
 inline tfloat3 MatrixMulPointNormal(const tmatrix4d& m,const tfloat3& p){ return(ToTFloat3(TDouble3(m.a11*p.x + m.a12*p.y + m.a13*p.z, m.a21*p.x + m.a22*p.y + m.a23*p.z, m.a31*p.x + m.a32*p.y + m.a33*p.z))); }
 
-///Converts \ref tmatrix4d to \ref tmatrix4f.
+///Comterts \ref tmatrix4d to \ref tmatrix4f.
 inline tmatrix4f ToTMatrix4f(const tmatrix4d &m){ return(TMatrix4f(float(m.a11),float(m.a12),float(m.a13),float(m.a14),float(m.a21),float(m.a22),float(m.a23),float(m.a24),float(m.a31),float(m.a32),float(m.a33),float(m.a34),float(m.a41),float(m.a42),float(m.a43),float(m.a44))); }
-///Converts \ref tmatrix4f to \ref tmatrix4d.
+///Comterts \ref tmatrix4f to \ref tmatrix4d.
 inline tmatrix4d ToTMatrix4d(const tmatrix4f &m){ return(TMatrix4d(m.a11,m.a12,m.a13,m.a14,m.a21,m.a22,m.a23,m.a24,m.a31,m.a32,m.a33,m.a34,m.a41,m.a42,m.a43,m.a44)); }
 
 

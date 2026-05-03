@@ -50,7 +50,7 @@ MoorDynPlus::MoorDynPlus() {
   NStateVariables=6;
   FileIN="moordynplus.xml";
   RootNodeXml="moordynplus";
-  Env=NULL; OutP=NULL;
+  Emt=NULL; OutP=NULL;
   LineDef=NULL; Log=NULL;
   Coupled=true; DsphLog=false;
   Part=0;
@@ -80,7 +80,7 @@ MoorDynPlus::~MoorDynPlus() {
 /// Initialization of variables.
 //==============================================================================
 void MoorDynPlus::Reset() {
-  delete Env;     Env=NULL;
+  delete Emt;     Emt=NULL;
   delete OutP;    OutP=NULL;
   delete LineDef; LineDef=NULL;
   if(!DsphLog) delete Log;
@@ -218,13 +218,13 @@ void MoorDynPlus::ReadXml(JXml* sxml) {
   //-Get mode
   Debug=sxml->GetAttributeBool(rootele,"debug",true,false);
 
-  //-Configuration of IEnvironment
+  //-Configuration of IEmtironment
   place=RootNodeXml+".solverOptions";
   if(sxml->GetNode(place,false)) {
-    Env=new IEnvironment(Log);
-    Env->LoadXml(sxml,RootNodeXml);
+    Emt=new IEmtironment(Log);
+    Emt->LoadXml(sxml,RootNodeXml);
     //PRINT: look when reads solverOptions tag
-    if(Debug) Log->PrintfDbg("(%s)-Environment\n",function.c_str());
+    if(Debug) Log->PrintfDbg("(%s)-Emtironment\n",function.c_str());
   }else Run_Exceptioon("Section <solverOptions> is missing.");
 
   //-Configuration of Bodies
@@ -242,7 +242,7 @@ void MoorDynPlus::ReadXml(JXml* sxml) {
       body->LoadXml(sxml,place,eleBody,unsigned(Bodies.size()));
       References.push_back(body->GetId());
       CheckReferences(body->GetRef()); //check if exist someone reference equals than this
-      CheckDepth(Env,body); //Checks if the user inserts a depth for a body (if not, stores a IEnvironment detph)
+      CheckDepth(Emt,body); //Checks if the user inserts a depth for a body (if not, stores a IEmtironment detph)
       Bodies.push_back(body); //stores the IBody
       if(b+1<BodyCount)eleBody=sxml->GetNextElement(eleBody,"body");
     }
@@ -448,9 +448,9 @@ void MoorDynPlus::CheckConnReferences(const unsigned ref,std::vector<IConnection
 //==============================================================================
 /// Checks depth value of body and changes it if doesn't initialized
 //==============================================================================
-void MoorDynPlus::CheckDepth(IEnvironment* env,IBody* body) {
+void MoorDynPlus::CheckDepth(IEmtironment* emt,IBody* body) {
   if(body->GetDepth()==DBL_MAX) {
-    body->SetDepth(env->GetWaterDepth());
+    body->SetDepth(emt->GetWaterDepth());
     //PRINT: look if depth is changed because this tag doesn't exists
     if(Debug) Log->PrintfDbg("\n**** The wather depth of IBody %d is %.2f( WaterDepth chosen in solverOptions ) \n",body->GetRef(),body->GetDepth());
   }
@@ -574,11 +574,11 @@ void MoorDynPlus::Setup() {
     if(Debug) Log->PrintfDbg("\tLine: %d\n",l);
     IBody* body=NULL;
     if(line->GetUseFair())body=GetBody(line); //-Gets its body
-    line->Setup(Dirout,Env,body);
+    line->Setup(Dirout,Emt,body);
     line->SetupWaves(ucurr,0.0);
     for(unsigned c=0; c<line->GetNConnections(); c++) {
       IConnection* conn=line->GetConnections()[c]; //current IConnection
-      conn->SetEnv(Env);
+      conn->SetEmt(Emt);
       if((conn->GetType()<TpConnection::fixed)||(conn->GetType()>TpConnection::connect)){
         Run_Exceptioon("Error: Wrong IConnection type found: "+ fmdp::ToString(conn->GetType())+" in ILine: "+fmdp::ToString(line->GetId())+ ".");
       }
@@ -586,13 +586,13 @@ void MoorDynPlus::Setup() {
     }
   }
   //- Check if dtm was adjusted
-  if(Env->GetDtMmod()) Log->PrintfWarning("Adjusted dtM to %g for fairlead calculations.",Env->GetDtM0());
+  if(Emt->GetDtMmod()) Log->PrintfWarning("Adjusted dtM to %g for fairlead calculations.",Emt->GetDtM0());
 
   //-Setup of Bodies  
   for(unsigned m=0; m<BodyCount; m++) {
     IBody* body=Bodies[m]; //current body
     std::vector<ILine*> lines=GetLines(body->GetRef());
-    body->Setup(Dirout,Env,lines);
+    body->Setup(Dirout,Emt,lines);
     //PRINT: look num body which is computed
     if(Debug) Log->PrintfDbg("\nBody: %d\n",m);
   }
@@ -680,33 +680,33 @@ void MoorDynPlus::InitializeSystem(double X[],double XD[]) {
 /// Finalizing ICs using dynamic relaxation
 //==================================================================================
 void MoorDynPlus::DoDynamicRelaxIC() {
-  Log->Printf("\nFinalizing ICs using dynamic relaxation( %.2f X normal drag ).",Env->GetICDfac());
+  Log->Printf("\nFinalizing ICs using dynamic relaxation( %.2f X normal drag ).",Emt->GetICDfac());
 
-  for(unsigned l=0; l<LineCount; l++) { Lines[l]->ScaleDrag(Env->GetICDfac()); } // boost drag coefficient
+  for(unsigned l=0; l<LineCount; l++) { Lines[l]->ScaleDrag(Emt->GetICDfac()); } // boost drag coefficient
 
-  int niic=(int)round(Env->GetICTmax()/Env->GetICdt());  // max Number of IC gen time steps
+  int niic=(int)round(Emt->GetICTmax()/Emt->GetICdt());  // max Number of IC gen time steps
   tdouble3 ffair; // array to temporarily store fairlead force components
-  double* tensions=fmdp::GetArray(FairCount*  3*  niic);  // pointer to double for store tensions for analyzing convergence
-  double* fairTens=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing convergence
-  double* fairTensLast=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing convergence
-  double* fairTensLast2=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing convergence
+  double* tensions=fmdp::GetArray(FairCount*  3*  niic);  // pointer to double for store tensions for analyzing comtergence
+  double* fairTens=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing comtergence
+  double* fairTensLast=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing comtergence
+  double* fairTensLast2=fmdp::GetArray(FairCount); // pointer to double for store tensions for analyzing comtergence
 
   unsigned lf=0; // Fairlead index
-  float percent=0.0; // Percent of Fairlead tensions convergence
+  float percent=0.0; // Percent of Fairlead tensions comtergence
   unsigned progress; // Used to store the current progress of the simulation
-  double t=0.0; // Convergence current time
+  double t=0.0; // Comtergence current time
   unsigned exp=0; // Exponent to round the Percent
   // round to get appropriate mooring model time step
-  const int NdtM=(int)(ceil(Env->GetICdt()/Env->GetDtM0())); // Number of mooring model time steps per outer time step(10%) to acelerate
+  const int NdtM=(int)(ceil(Emt->GetICdt()/Emt->GetDtM0())); // Number of mooring model time steps per outer time step(10%) to acelerate
   unsigned step=(unsigned)(NdtM >= 1e6 ? NdtM*1e-1: NdtM*25e-2); //Adjust the step to print progress during the loop for IC generation
-  const double dtM=Env->GetICdt()/NdtM;  // mooring model time step size (s)
+  const double dtM=Emt->GetICdt()/NdtM;  // mooring model time step size (s)
   int iic; //Main loop iterator
   std::vector< std::vector<double>> fairTension; //Store [time,FairTension] for each step
   // loop through IC generation time analysis time steps
   for(iic=0; iic<niic; iic++) {
     progress=iic*100/niic;  // Get current generation progress
     IApi::ShowProgressBar(progress);    // Show progress by console
-    t=iic*Env->GetICdt();// IC gen time(s).  << is this a robust way to handle time progression?
+    t=iic*Emt->GetICdt();// IC gen time(s).  << is this a robust way to handle time progression?
     //#ifdef _OPENMP
     //#pragma omp parallel for schedule(static)
     //#endif
@@ -734,27 +734,27 @@ void MoorDynPlus::DoDynamicRelaxIC() {
     fairTension[size][0]=t;
     fairTension[size][1]=fairTens[0];
 
-     // check for convergence (compare current tension at each fairlead with previous two values)
+     // check for comtergence (compare current tension at each fairlead with previous two values)
     if(iic>2) {
-      for(lf=0; lf<FairCount; lf++)if((abs(fairTens[lf]/fairTensLast[lf]-1.0)>Env->GetICthresh()) ||(abs(fairTens[lf]/fairTensLast2[lf]-1.0)>Env->GetICthresh()))break;
+      for(lf=0; lf<FairCount; lf++)if((abs(fairTens[lf]/fairTensLast[lf]-1.0)>Emt->GetICthresh()) ||(abs(fairTens[lf]/fairTensLast2[lf]-1.0)>Emt->GetICthresh()))break;
       if(lf==FairCount) {  // if we made it with all cases satisfying the threshold
-        percent=float((100.0f*Env->GetICthresh())); 
+        percent=float((100.0f*Emt->GetICthresh())); 
         exp=(unsigned)(round(log10(percent)));
         break; // break out of the time stepping loop
       }
     }
   }
   IApi::ShowProgressBar();
-  if(lf==FairCount) Log->Printf("\nFairlead tensions converged to %.*f %% after %.f seconds.",(exp*(-1)),percent,t);  
+  if(lf==FairCount) Log->Printf("\nFairlead tensions comterged to %.*f %% after %.f seconds.",(exp*(-1)),percent,t);  
   for(unsigned l=0; l<LineCount; l++) {
-    Lines[l]->ScaleDrag(1.0/Env->GetICDfac()); // restore drag coefficients
+    Lines[l]->ScaleDrag(1.0/Emt->GetICDfac()); // restore drag coefficients
     Lines[l]->SetTime(0.0);    // reset time to zero so first output line doesn't start at>0 s
   }
   for(int i=0; i<static_cast<int>(fairTension.size()); i++) Log->Printf("  t=%.f s,tension at first fairlead is %.4f N.",fairTension[i][0],fairTension[i][1]);   // write status update and send cursor back to start of line
 
   // @mth: new approach to be implemented
   //  // ------------------------- calculate wave time series if needed -------------------
-  //  if(env.WaveKin==2)
+  //  if(emt.WaveKin==2)
   //  {
   //    for(unsigned l=0; l<LineCount; l++) 
   //      LineList[l].makeWaveKinematics( 0.0 );
@@ -831,8 +831,8 @@ int MoorDynPlus::LinesInit(double X[],double XD[],const std::string filexml
   TimeMax=tmax;
   DtOut=dtout;
   if(!XmlReaded) LoadXml();  //Check if Xml was read before
-  Env->SetG(gravity);
-  Env->SetTimeMax(tmax);
+  Emt->SetG(gravity);
+  Emt->SetTimeMax(tmax);
   Setup();
   CheckFtIds(ftmkbound,numFts);
   PrepareState();
@@ -868,8 +868,8 @@ int MoorDynPlus::FairleadsCalc(const unsigned numFts,double*** rFairIn,double***
       }
     }
     // round to get appropriate mooring model time step
-    const int NdtM=(int)ceil(dtC/Env->GetDtM0());   // Number of mooring model time steps per outer time step
-    if(NdtM<1) Run_Exceptioon(fun::PrintStr("The coupling time step is lower than dtM. (%g<%g).",dtC,Env->GetDtM0()));
+    const int NdtM=(int)ceil(dtC/Emt->GetDtM0());   // Number of mooring model time steps per outer time step
+    if(NdtM<1) Run_Exceptioon(fun::PrintStr("The coupling time step is lower than dtM. (%g<%g).",dtC,Emt->GetDtM0()));
 
     const double dtM=dtC/NdtM;// mooring model time step size (s)
 
@@ -1109,8 +1109,8 @@ void MoorDynPlus::VisuConfig()const{
   Log->Printf("    Fairleads.: %d",FairCount); 
   Log->Printf("    Anchors...: %d",AnchCount); 
   Log->Printf("    Connects..: %d",ConnCount);
-  //-IEnvironment
-  Env->VisuConfig();
+  //-IEmtironment
+  Emt->VisuConfig();
   //-Lines
   Log->Printf("Line properties:");
   for(unsigned l=0;l<LineCount;l++)Lines[l]->VisuConfig();
@@ -1156,9 +1156,9 @@ void MoorDynPlus::Run() {
   double t=NextTime=0; ///<Initial time
   TimeMax=OutP->GetEndTime(); ///<Initial time
   DtOut=OutP->GetDtOut(); ///<Out time step
-  double dtm=Env->GetDtM0(); ///<Time step
+  double dtm=Emt->GetDtM0(); ///<Time step
   const double divisor=0.00001; ///<Used for increment positions and to make the movement
-  while(t<Env->GetTimeMax()+dtm) {//loop time
+  while(t<Emt->GetTimeMax()+dtm) {//loop time
     for(unsigned c=0;c<BodyCount;c++) {
       const IBody* b=Bodies[c];
       const unsigned nFairs=b->GetNFairs();
@@ -1174,7 +1174,7 @@ void MoorDynPlus::Run() {
     FairleadsCalc(BodyCount,FairleadPos,FairleadVel,FairleadFor,&t,&dtm);
     UpdatePos(divisor); //Update positions
 
-    if((NextTime<=t) || (t>=Env->GetTimeMax())) {
+    if((NextTime<=t) || (t>=Emt->GetTimeMax())) {
       PrintProgress(t);  // if output should print to console
       NextTime+=DtOut;
     }
@@ -1234,7 +1234,7 @@ void MoorDynPlus::PrintProgress(double time) {
     PrintHeader();
     HeaderProg=true;
   }
-  Log->Printf("%.2f\t\t%.2f\t\t%.2f %%",time,Env->GetTimeMax(),PrintPercent(time));
+  Log->Printf("%.2f\t\t%.2f\t\t%.2f %%",time,Emt->GetTimeMax(),PrintPercent(time));
 }
 
 //==============================================================================
@@ -1250,5 +1250,5 @@ void MoorDynPlus::PrintHeader() {
 /// Prints the completed perecent of the simulation
 //==============================================================================
 double MoorDynPlus::PrintPercent(double time) {
-  return(100*  time)/Env->GetTimeMax();
+  return(100*  time)/Emt->GetTimeMax();
 }

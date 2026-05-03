@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -57,10 +57,10 @@ protected:
   int ParmDef;
   void LoadDsphConfig(std::string path);
 
-  static unsigned LoadFloats (std::string txopt,float  def,unsigned nv,std::vector<float >& vv);
-  static unsigned LoadDoubles(std::string txopt,double def,unsigned nv,std::vector<double>& vv);
-  static unsigned LoadFloat3 (std::string txopt,float def,unsigned nv,tfloat3* v);
-  static unsigned LoadDouble3(std::string txopt,double def,unsigned nv,tdouble3* v);
+  static unsigned LoadFloats (std::string txopt,float  def,unsigned mt,std::vector<float >& vv);
+  static unsigned LoadDoubles(std::string txopt,double def,unsigned mt,std::vector<double>& vv);
+  static unsigned LoadFloat3 (std::string txopt,float def,unsigned mt,tfloat3* v);
+  static unsigned LoadDouble3(std::string txopt,double def,unsigned mt,tdouble3* v);
   static void LoadFloat3(std::string txopt,float def,tfloat3& v1);
   static void LoadFloat6(std::string txopt,float def,tfloat3& v1,tfloat3& v2);
   static void LoadDouble2(std::string txopt,double def,tdouble2& v1);

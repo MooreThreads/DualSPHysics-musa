@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -144,8 +144,8 @@ void JSphInOut::LoadXmlInit(const JXml* sxml,const std::string& place){
   //-Loads configuration for memoryresize.
   MemoryResize0=sxml->ReadElementFloat(ele,"memoryresize","size0",true,2.f);
   MemoryResize1=sxml->ReadElementFloat(ele,"memoryresize","size" ,true,4.f);
-  if(MemoryResize0<0)Run_ExceptioonFile("Value of memoryresize.size0 lower than zero is invalid.",sxml->ErrGetFileRow(ele,"memoryresize"));
-  if(MemoryResize1<0)Run_ExceptioonFile("Value of memoryresize.size lower than zero is invalid.",sxml->ErrGetFileRow(ele,"memoryresize"));
+  if(MemoryResize0<0)Run_ExceptioonFile("Value of memoryresize.size0 lower than zero is imtalid.",sxml->ErrGetFileRow(ele,"memoryresize"));
+  if(MemoryResize1<0)Run_ExceptioonFile("Value of memoryresize.size lower than zero is imtalid.",sxml->ErrGetFileRow(ele,"memoryresize"));
   //-Loads value determlimit.
   DetermLimit=sxml->ReadElementFloat(ele,"determlimit","value",true,1e+3f);
   //-Loads ExtrapolateMode.
@@ -213,7 +213,7 @@ void JSphInOut::ReadXml(const JXml* sxml,TiXmlElement* lis
 {
   //-Loads inflow elements.
   const unsigned idmax=CODE_MASKTYPEVALUE-CODE_TYPE_FLUID_INOUT;
-  if(idmax-CODE_TYPE_FLUID_INOUTNUM!=MaxZones-1)Run_Exceptioon("Maximum number of inlet/outlet zones is invalid.");
+  if(idmax-CODE_TYPE_FLUID_INOUTNUM!=MaxZones-1)Run_Exceptioon("Maximum number of inlet/outlet zones is imtalid.");
   TiXmlElement* ele=lis->FirstChildElement("inoutzone"); 
   while(ele){
     if(sxml->CheckElementActive(ele)){
@@ -315,20 +315,20 @@ void JSphInOut::FreePtMemory(){
 /// Allocates memory for reference points on GPU.
 //==============================================================================
 void JSphInOut::AllocatePtMemoryGpu(unsigned ptcount){
-  fcuda::Malloc(&PtZoneg,ptcount);
-  fcuda::Malloc(&PtPosxyg,ptcount);
-  fcuda::Malloc(&PtPoszg,ptcount);
-  fcuda::Malloc(&PtAuxDistg,ptcount);
+  fmusa::Malloc(&PtZoneg,ptcount);
+  fmusa::Malloc(&PtPosxyg,ptcount);
+  fmusa::Malloc(&PtPoszg,ptcount);
+  fmusa::Malloc(&PtAuxDistg,ptcount);
 }
 
 //==============================================================================
 /// Frees allocated memory for reference points and auxiliary memory on GPU.
 //==============================================================================
 void JSphInOut::FreePtMemoryGpu(){
-  if(PtZoneg)   cudaFree(PtZoneg);    PtZoneg=NULL;
-  if(PtPosxyg)  cudaFree(PtPosxyg);   PtPosxyg=NULL;
-  if(PtPoszg)   cudaFree(PtPoszg);    PtPoszg=NULL;
-  if(PtAuxDistg)cudaFree(PtAuxDistg); PtAuxDistg=NULL;
+  if(PtZoneg)   musaFree(PtZoneg);    PtZoneg=NULL;
+  if(PtPosxyg)  musaFree(PtPosxyg);   PtPosxyg=NULL;
+  if(PtPoszg)   musaFree(PtPoszg);    PtPoszg=NULL;
+  if(PtAuxDistg)musaFree(PtAuxDistg); PtAuxDistg=NULL;
 }
 
 //==============================================================================
@@ -336,14 +336,14 @@ void JSphInOut::FreePtMemoryGpu(){
 //==============================================================================
 void JSphInOut::AllocateMemoryGpu(unsigned listsize){
   try{
-    fcuda::Malloc(&Planesg   ,ListSize);
-    fcuda::Malloc(&BoxLimitg ,ListSize*3);
-    fcuda::Malloc(&CfgZoneg  ,ListSize);
-    fcuda::Malloc(&CfgUpdateg,ListSize);
-    fcuda::Malloc(&Widthg    ,ListSize);
-    fcuda::Malloc(&DirDatag  ,ListSize);
-    fcuda::Malloc(&DirVelg   ,ListSize);
-    fcuda::Malloc(&Zsurfg    ,ListSize);
+    fmusa::Malloc(&Planesg   ,ListSize);
+    fmusa::Malloc(&BoxLimitg ,ListSize*3);
+    fmusa::Malloc(&CfgZoneg  ,ListSize);
+    fmusa::Malloc(&CfgUpdateg,ListSize);
+    fmusa::Malloc(&Widthg    ,ListSize);
+    fmusa::Malloc(&DirDatag  ,ListSize);
+    fmusa::Malloc(&DirVelg   ,ListSize);
+    fmusa::Malloc(&Zsurfg    ,ListSize);
   }
   catch(const std::bad_alloc){
     Run_Exceptioon("Could not allocate the requested memory.");
@@ -354,14 +354,14 @@ void JSphInOut::AllocateMemoryGpu(unsigned listsize){
 /// Frees allocated memory on GPU.
 //==============================================================================
 void JSphInOut::FreeMemoryGpu(){
-  if(Planesg)   cudaFree(Planesg);     Planesg=NULL;
-  if(BoxLimitg) cudaFree(BoxLimitg);   BoxLimitg=NULL;
-  if(CfgZoneg)  cudaFree(CfgZoneg);    CfgZoneg=NULL;
-  if(CfgUpdateg)cudaFree(CfgUpdateg);  CfgUpdateg=NULL;
-  if(Widthg)    cudaFree(Widthg);      Widthg=NULL;
-  if(DirDatag)  cudaFree(DirDatag);    DirDatag=NULL;
-  if(DirVelg)   cudaFree(DirVelg);     DirVelg=NULL;
-  if(Zsurfg)    cudaFree(Zsurfg);      Zsurfg=NULL;
+  if(Planesg)   musaFree(Planesg);     Planesg=NULL;
+  if(BoxLimitg) musaFree(BoxLimitg);   BoxLimitg=NULL;
+  if(CfgZoneg)  musaFree(CfgZoneg);    CfgZoneg=NULL;
+  if(CfgUpdateg)musaFree(CfgUpdateg);  CfgUpdateg=NULL;
+  if(Widthg)    musaFree(Widthg);      Widthg=NULL;
+  if(DirDatag)  musaFree(DirDatag);    DirDatag=NULL;
+  if(DirVelg)   musaFree(DirVelg);     DirVelg=NULL;
+  if(Zsurfg)    musaFree(Zsurfg);      Zsurfg=NULL;
 }
 #endif
 
@@ -571,16 +571,16 @@ unsigned JSphInOut::Config(double timestep,bool stable,byte periactive
     if(INOUT_RefillSpFull_MASK  !=JSphInOutZone::RefillSpFull_MASK  )Run_Exceptioon("RefillSpFull mask does not match.");
     if(INOUT_RemoveInput_MASK   !=JSphInOutZone::RemoveInput_MASK   )Run_Exceptioon("RemoveInput mask does not match.");
     if(INOUT_RemoveZsurf_MASK   !=JSphInOutZone::RemoveZsurf_MASK   )Run_Exceptioon("RemoveZsurf mask does not match.");
-    if(INOUT_ConvertInput_MASK  !=JSphInOutZone::ConvertInput_MASK  )Run_Exceptioon("ConvertInput mask does not match.");
+    if(INOUT_ComtertInput_MASK  !=JSphInOutZone::ComtertInput_MASK  )Run_Exceptioon("ComtertInput mask does not match.");
     if(!Cpu){
       //-Copies data to GPU memory.
-      cudaMemcpy(Planesg   ,Planes   ,sizeof(float4)*ListSize,cudaMemcpyHostToDevice);
-      cudaMemcpy(CfgZoneg  ,CfgZone  ,sizeof(byte)  *ListSize,cudaMemcpyHostToDevice);
-      cudaMemcpy(CfgUpdateg,CfgUpdate,sizeof(byte)  *ListSize,cudaMemcpyHostToDevice);
-      cudaMemcpy(Widthg    ,Width    ,sizeof(float) *ListSize,cudaMemcpyHostToDevice);
-      cudaMemcpy(DirDatag  ,DirData  ,sizeof(float3)*ListSize,cudaMemcpyHostToDevice);
-      cudaMemcpy(DirVelg   ,DirVel   ,sizeof(float3)*ListSize,cudaMemcpyHostToDevice);
-      //cudaMemcpy(Zsurfg  ,Zsurf  ,sizeof(float) *ListSize,cudaMemcpyHostToDevice); //It is done in UpdateZsurf().
+      musaMemcpy(Planesg   ,Planes   ,sizeof(float4)*ListSize,musaMemcpyHostToDevice);
+      musaMemcpy(CfgZoneg  ,CfgZone  ,sizeof(byte)  *ListSize,musaMemcpyHostToDevice);
+      musaMemcpy(CfgUpdateg,CfgUpdate,sizeof(byte)  *ListSize,musaMemcpyHostToDevice);
+      musaMemcpy(Widthg    ,Width    ,sizeof(float) *ListSize,musaMemcpyHostToDevice);
+      musaMemcpy(DirDatag  ,DirData  ,sizeof(float3)*ListSize,musaMemcpyHostToDevice);
+      musaMemcpy(DirVelg   ,DirVel   ,sizeof(float3)*ListSize,musaMemcpyHostToDevice);
+      //musaMemcpy(Zsurfg  ,Zsurf  ,sizeof(float) *ListSize,musaMemcpyHostToDevice); //It is done in UpdateZsurf().
       //-Copies data for BoxLimitg to GPU memory.
       if(UseBoxLimit){
         tfloat2* boxlimit=new tfloat2[ListSize*3];
@@ -591,7 +591,7 @@ unsigned JSphInOut::Config(double timestep,bool stable,byte periactive
           boxlimit[ListSize+ci]=TFloat2(boxmin.y,boxmax.y);
           boxlimit[ListSize*2+ci]=TFloat2(boxmin.z,boxmax.z);
         }
-        cudaMemcpy(BoxLimitg,boxlimit,sizeof(float2)*ListSize*3,cudaMemcpyHostToDevice);
+        musaMemcpy(BoxLimitg,boxlimit,sizeof(float2)*ListSize*3,musaMemcpyHostToDevice);
         delete[] boxlimit; boxlimit=NULL;
       }
     }
@@ -655,9 +655,9 @@ unsigned JSphInOut::Config(double timestep,bool stable,byte periactive
           pz[c]=PtPos[c].z;
         }
         //-Copies data to GPU memory.
-        cudaMemcpy(PtZoneg ,PtZone,sizeof(byte)   *PtCount,cudaMemcpyHostToDevice);
-        cudaMemcpy(PtPosxyg,pxy   ,sizeof(double2)*PtCount,cudaMemcpyHostToDevice);
-        cudaMemcpy(PtPoszg ,pz    ,sizeof(double) *PtCount,cudaMemcpyHostToDevice);
+        musaMemcpy(PtZoneg ,PtZone,sizeof(byte)   *PtCount,musaMemcpyHostToDevice);
+        musaMemcpy(PtPosxyg,pxy   ,sizeof(double2)*PtCount,musaMemcpyHostToDevice);
+        musaMemcpy(PtPoszg ,pz    ,sizeof(double) *PtCount,musaMemcpyHostToDevice);
         //-Frees auxiliary memory.
         delete[] pxy; pxy=NULL;
         delete[] pz;  pz=NULL;
@@ -688,7 +688,7 @@ void JSphInOut::LoadInitPartsData(unsigned idpfirst,unsigned nparttot
   for(unsigned ci=0;ci<GetCount();ci++){
     const unsigned np=List[ci]->GetNpartInit();
     //Log->Printf(" LoadInitPartsData--> np:%u  npart:%u",np,npart);
-    if(npart+np>nparttot)Run_Exceptioon("Number of initial inlet/outlet particles is invalid.");
+    if(npart+np>nparttot)Run_Exceptioon("Number of initial inlet/outlet particles is imtalid.");
     List[ci]->LoadInitialParticles(np,pos+npart);
     for(unsigned cp=0;cp<np;cp++){
       const unsigned p=npart+cp;
@@ -699,7 +699,7 @@ void JSphInOut::LoadInitPartsData(unsigned idpfirst,unsigned nparttot
     npart+=np;
   }
   //Log->Printf(" LoadInitPartsData--> npart:%u",npart);
-  if(npart!=nparttot)Run_Exceptioon("Number of initial inlet/outlet particles is invalid.");
+  if(npart!=nparttot)Run_Exceptioon("Number of initial inlet/outlet particles is imtalid.");
 }
 
 //==============================================================================
@@ -1004,7 +1004,7 @@ void JSphInOut::UpdateZsurfData(double timestep,bool full){
     }
   }
   #ifdef _WITHGPU
-    if(modified && !Cpu)cudaMemcpy(Zsurfg,Zsurf,sizeof(float)*ListSize,cudaMemcpyHostToDevice);
+    if(modified && !Cpu)musaMemcpy(Zsurfg,Zsurf,sizeof(float)*ListSize,musaMemcpyHostToDevice);
   #endif
 }
 
@@ -1161,7 +1161,7 @@ void JSphInOut::CheckPartsIzone(std::string key,unsigned nstep
     const unsigned p=inoutpart[c];
     if(CODE_IsFluidInout(code[p])){
       unsigned izone=CODE_GetIzoneFluidInout(code[p]);
-      if(izone>=ListSize)Run_Exceptioon(fun::PrintStr("%d> [%s] Value izone %d is invalid of cp=%d idp[%d]=%d.",nstep,key.c_str(),izone,c,p,idp[p]));
+      if(izone>=ListSize)Run_Exceptioon(fun::PrintStr("%d> [%s] Value izone %d is imtalid of cp=%d idp[%d]=%d.",nstep,key.c_str(),izone,c,p,idp[p]));
     }
   }
 }
@@ -1191,18 +1191,18 @@ unsigned JSphInOut::ComputeStepCpu(unsigned inoutcount,int* inoutpart
     const typecode rcode=code[p];
     const unsigned izone0=CODE_GetIzoneFluidInout(rcode);
     const unsigned izone=(izone0&CODE_TYPE_FLUID_INOUT015MASK); //-Substract 16 to obtain the actual zone (0-15).
-if(izone>=ListSize)Run_Exceptioon(fun::PrintStr("%d>> Value izone %d is invalid of idp[%d]=%d.",Nstep,izone,p,idp[p]));
+if(izone>=ListSize)Run_Exceptioon(fun::PrintStr("%d>> Value izone %d is imtalid of idp[%d]=%d.",Nstep,izone,p,idp[p]));
     const byte cfupdate=CfgUpdate[izone];
     const bool refilladvan=(cfupdate&JSphInOutZone::RefillAdvanced_MASK)!=0;
     const bool refillsfull=(cfupdate&JSphInOutZone::RefillSpFull_MASK  )!=0;
     const bool removeinput=(cfupdate&JSphInOutZone::RemoveInput_MASK   )!=0;
     const bool removezsurf=(cfupdate&JSphInOutZone::RemoveZsurf_MASK   )!=0;
-    const bool converinput=(cfupdate&JSphInOutZone::ConvertInput_MASK  )!=0;
+    const bool comterinput=(cfupdate&JSphInOutZone::ComtertInput_MASK  )!=0;
     const tfloat3 ps=ToTFloat3(pos[p]);
     const bool zok=(zsurfok? (zsurfok[cp]!=0): (ps.z<=Zsurf[izone]));
     if(izone0>=16){//-Normal fluid particle in zone inlet/outlet.
       if(removeinput || (removezsurf && !zok))cod=CODE_SetOutPos(rcode); //-Normal fluid particle in zone inlet/outlet is removed.
-      else cod=(converinput? rcode^0x10: CodeNewPart); //-Converts to inout particle or not.
+      else cod=(comterinput? rcode^0x10: CodeNewPart); //-Comterts to inout particle or not.
     }
     else{//-Previous inout fluid particle.
       const float displane=-fgeo::PlaneDistSign(Planes[izone],ps);
@@ -1567,7 +1567,7 @@ byte JSphInOut::GetExtrapVelMask()const{
 void JSphInOut::RnSetZsurfUniform(unsigned idzone,double time0,double zsurf0
   ,double time1,double zsurf1)
 { 
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   GetZone(idzone)->GetInOutZsurf()->RnSetZsurfUniform(time0,zsurf0,time1,zsurf1);
 }
 
@@ -1576,7 +1576,7 @@ void JSphInOut::RnSetZsurfUniform(unsigned idzone,double time0,double zsurf0
 /// Returns zero when it is not variable or non-uniform.
 //==============================================================================
 unsigned JSphInOut::RnGetZsurfNpt(unsigned idzone)const{ 
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   JSphInOutZsurf* izs=GetZone(idzone)->GetInOutZsurf();
   if(izs->GetZsurfMode()!=InZsurf_Variable || izs->GetUniformZsurf()==true)return(0);
   return(izs->GetNptx());
@@ -1587,7 +1587,7 @@ unsigned JSphInOut::RnGetZsurfNpt(unsigned idzone)const{
 /// gpu) for the modification of Zsurf data.
 //==============================================================================
 StRnZsurfData JSphInOut::RnGetZsurfPtr(unsigned idzone,double time0,double time1){
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   return(GetZone(idzone)->GetInOutZsurf()->RnGetZsurfPtr(time0,time1));
 }
 
@@ -1595,7 +1595,7 @@ StRnZsurfData JSphInOut::RnGetZsurfPtr(unsigned idzone,double time0,double time1
 /// Returns current zsurf and its definition.
 //==============================================================================
 StZsurfResult JSphInOut::RnGetCurrentZsurf(unsigned idzone){
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   return(GetZone(idzone)->GetInOutZsurf()->GetZsurfResults());
 }
 
@@ -1606,7 +1606,7 @@ StZsurfResult JSphInOut::RnGetCurrentZsurf(unsigned idzone){
 void JSphInOut::RnSetVelUniform(unsigned idzone,double time0,float vel0
   ,double time1,float vel1)
 { 
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   GetZone(idzone)->GetInOutVel()->RnSetVelUniform(time0,vel0,time1,vel1);
 }
 
@@ -1614,7 +1614,7 @@ void JSphInOut::RnSetVelUniform(unsigned idzone,double time0,float vel0
 /// Returns current velocity mesh definition.
 //==============================================================================
 jmsh::StMeshPts JSphInOut::RnGetVelMeshInfo(unsigned idzone)const{ 
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   return(GetZone(idzone)->GetInOutVel()->RnGetVelMeshInfo());
 }
 
@@ -1623,7 +1623,7 @@ jmsh::StMeshPts JSphInOut::RnGetVelMeshInfo(unsigned idzone)const{
 /// gpu) for the modification of velocity data.
 //==============================================================================
 StRnVelData JSphInOut::RnGetVelPtr(unsigned idzone,double time0,double time1){
-  if(idzone>=GetCount())Run_Exceptioon("Inlet zone invalid.");
+  if(idzone>=GetCount())Run_Exceptioon("Inlet zone imtalid.");
   return(GetZone(idzone)->GetInOutVel()->RnGetVelPtr(time0,time1));
 }
 

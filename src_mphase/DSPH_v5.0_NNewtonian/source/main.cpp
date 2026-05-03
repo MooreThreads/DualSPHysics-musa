@@ -6,7 +6,7 @@
  Dr Renato Vacondio, Dr Corrado Altomare, Dr Angelo Tafuni, 
  Orlando Garcia Feal, Ivan Martinez Estevez
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -26,7 +26,7 @@ DualSPHysics is based on the Smoothed Particle Hydrodynamics <a href="http://www
 The package is a set of C++ and CUDA codes. \n
 DualSPHysics is developed to deal with real-life engineering problems <a href="http://www.youtube.com/user/DualSPHysics">DualSPHysics animations.</a> \n
 
-EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain. \n
+EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain. \n
 School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 \section compile_sec Project files
 Please download source files and documentation from <a href="http://dual.sphysics.org">DualSPHysics website.</a> \n
@@ -70,7 +70,7 @@ std::string getlicense_lgpl(const std::string &name,bool simple){
   tx=tx+"\n Dr Renato Vacondio, Dr Corrado Altomare, Dr Angelo Tafuni,";
   tx=tx+"\n Orlando Garcia Feal, Ivan Martinez Estevez\n";
   if(!simple){
-    tx=tx+"\n EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo";
+    tx=tx+"\n EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo";
     tx=tx+"\n School of Mechanical, Aerospace and Civil Engineering, University of Manchester\n";
     tx=tx+"\n DualSPHysics is free software: you can redistribute it and/or"; 
     tx=tx+"\n modify it under the terms of the GNU Lesser General Public License";

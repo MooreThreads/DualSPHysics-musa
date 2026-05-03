@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -102,7 +102,7 @@ void JDsPartMotionSave::ConfigAddMk(bool floating,word mktype,unsigned begin
   ,unsigned mknp)
 {
   unsigned cmk=MkMovingCount+MkFloatCount;
-  if(cmk>=MkCount)Run_Exceptioon("Number of mk blocks invalid.");
+  if(cmk>=MkCount)Run_Exceptioon("Number of mk blocks imtalid.");
   if(!floating && MkFloatCount)Run_Exceptioon("Adding moving after floating blocks.");
   StMkMotionData& v=MkMotionData[cmk];
   v.mkbound=mktype;
@@ -120,16 +120,16 @@ void JDsPartMotionSave::ConfigMotionRefs(unsigned np,const tdouble3* pos
   ,const unsigned* idp)
 {
   //-Checks configuration.
-  if(MkMovingCount+MkFloatCount!=MkCount || !MkCount)Run_Exceptioon("Number of defined mk blocks is invalid.");
-  if(MkMotionData[0].begin!=CaseNfixed)Run_Exceptioon("Begin of first MK block is invalid.");
-  if(MkFloatCount && MkMotionData[MkMovingCount].begin!=CaseNfixed+CaseNmoving)Run_Exceptioon("Begin of first floating block is invalid.");
+  if(MkMovingCount+MkFloatCount!=MkCount || !MkCount)Run_Exceptioon("Number of defined mk blocks is imtalid.");
+  if(MkMotionData[0].begin!=CaseNfixed)Run_Exceptioon("Begin of first MK block is imtalid.");
+  if(MkFloatCount && MkMotionData[MkMovingCount].begin!=CaseNfixed+CaseNmoving)Run_Exceptioon("Begin of first floating block is imtalid.");
   {
     unsigned nmv=0,nft=0;
     for(unsigned cmk=0;cmk<MkCount;cmk++){
       if(cmk<MkMovingCount)nmv+=MkMotionData[cmk].np;
       else                 nft+=MkMotionData[cmk].np;
     }
-    if(nmv!=CaseNmoving || nft!=CaseNfloat)Run_Exceptioon("Number of moving o floating particles is invalid.");
+    if(nmv!=CaseNmoving || nft!=CaseNfloat)Run_Exceptioon("Number of moving o floating particles is imtalid.");
   }
   //-Confgures range of selected idp values.
   IdpBegin=CaseNfixed;
@@ -198,9 +198,9 @@ void JDsPartMotionSave::LoadPosRefCpu(double timestep,unsigned step,unsigned np
     for(unsigned cp=0;cp<PsCount;cp++){
       const unsigned iref=IdpRef[cp]-CaseNfixed;
       //Log->Printf("  IdpRef[%u]:%u  iref:%u  IdpCount:%u",cp,IdpRef[cp],iref,IdpCount);
-      if(iref>=IdpCount)Run_Exceptioon("Error: IdpRef value is invalid.");
+      if(iref>=IdpCount)Run_Exceptioon("Error: IdpRef value is imtalid.");
       const unsigned p=ridpmot[iref];
-      if(p>=np)Run_Exceptioon("Error: Index of particle is invalid.");
+      if(p>=np)Run_Exceptioon("Error: Index of particle is imtalid.");
       PosRef[cp]=pos[p];
     }
     LastStep=step;
@@ -249,8 +249,8 @@ void JDsPartMotionSave::SaveDataExtra(){
 /// Free GPU memory.
 //==============================================================================
 void JDsPartMotionSave::ResetDataGpu(){
-  if(IdpRefg)cudaFree(IdpRefg); IdpRefg=NULL;
-  if(PosRefg)cudaFree(PosRefg); PosRefg=NULL;
+  if(IdpRefg)musaFree(IdpRefg); IdpRefg=NULL;
+  if(PosRefg)musaFree(PosRefg); PosRefg=NULL;
 }
 //==============================================================================
 /// Configure data for GPU execution.
@@ -259,13 +259,13 @@ void JDsPartMotionSave::ConfigDataGpu(){
   if(IdpRef==NULL)Run_Exceptioon("Error: Object not ready for GPU configuration.");
   if(IdpRefg!=NULL || PosRefg!=NULL)Run_Exceptioon("Error: GPU data is already configured.");
   //-Allocates GPU memory.
-  fcuda::Malloc(&IdpRefg,PsCount);
-  fcuda::Malloc(&PosRefg,PsCount);
-  fcuda::Check_CudaErroorFun("Memory allocation.");
+  fmusa::Malloc(&IdpRefg,PsCount);
+  fmusa::Malloc(&PosRefg,PsCount);
+  fmusa::Check_CudaErroorFun("Memory allocation.");
   //-Copy data to GPU memory.
-  cudaMemcpy(IdpRefg,IdpRef,sizeof(unsigned)*PsCount,cudaMemcpyHostToDevice);
-  cudaMemset(PosRefg,0,sizeof(tdouble3)*PsCount);
-  fcuda::Check_CudaErroorFun("Copy to GPU memory.");
+  musaMemcpy(IdpRefg,IdpRef,sizeof(unsigned)*PsCount,musaMemcpyHostToDevice);
+  musaMemset(PosRefg,0,sizeof(tdouble3)*PsCount);
+  fmusa::Check_CudaErroorFun("Copy to GPU memory.");
 }
 
 //==============================================================================
@@ -277,7 +277,7 @@ void JDsPartMotionSave::LoadPosRefGpu(double timestep,unsigned step,unsigned np
   if(LastStep!=step || LastTimestep!=timestep){
     if(IdpRefg==NULL)ConfigDataGpu();
     cusph::LoadPosRef(PsCount,CaseNfixed,np,posxy,posz,ridpmot,IdpRefg,PosRefg);
-    cudaMemcpy(PosRef,PosRefg,sizeof(tdouble3)*PsCount,cudaMemcpyDeviceToHost);
+    musaMemcpy(PosRef,PosRefg,sizeof(tdouble3)*PsCount,musaMemcpyDeviceToHost);
     LastStep=step;
     LastTimestep=timestep;
   }

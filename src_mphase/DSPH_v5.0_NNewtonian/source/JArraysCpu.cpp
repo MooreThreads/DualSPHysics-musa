@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -85,7 +85,7 @@ void* JArraysCpuSize::AllocPointer(unsigned size)const{
   catch(const std::bad_alloc){
     Run_Exceptioon("Cannot allocate the requested memory.");
   }
-  if(!pointer)Run_Exceptioon("The elementsize value is invalid.");
+  if(!pointer)Run_Exceptioon("The elementsize value is imtalid.");
   return(pointer);
 }
 
@@ -104,7 +104,7 @@ void JArraysCpuSize::FreePointer(void* pointer)const{
     case 24:  delete[] ((double*)pointer);  pointer=NULL;   break;
     case 32:  delete[] ((double*)pointer);  pointer=NULL;   break;
   }
-  if(pointer)Run_Exceptioon("The elementsize value is invalid.");
+  if(pointer)Run_Exceptioon("The elementsize value is imtalid.");
 }
 
 //==============================================================================

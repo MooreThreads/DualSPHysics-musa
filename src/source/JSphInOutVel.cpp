@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -288,7 +288,7 @@ TpInVelMode JSphInOutVel::ReadXml(const JXml* sxml,TiXmlElement* ele
         else if(FlowUnits=="gal/s")FlowRatio=FlowRatio*float(TOGALLON);
         else if(FlowUnits=="gal/min")FlowRatio=FlowRatio*float(TOGALLON*60);
         else sxml->ErrReadElement(xele,"flowvelocity",false
-          ,"The value of units is invalid. Use \'l/s\', \'gal/s\' or \'gal/min\'.");
+          ,"The value of units is imtalid. Use \'l/s\', \'gal/s\' or \'gal/min\'.");
       }
     }
   }
@@ -403,7 +403,7 @@ std::string JSphInOutVel::GetInletBehaviourName()const{
 }
 
 //==============================================================================
-/// Configures the conversion from velocity m/s to flow l/s.
+/// Configures the comtersion from velocity m/s to flow l/s.
 //==============================================================================
 void JSphInOutVel::ConfigFlowToVel(unsigned initnptok){
   FlowPointsOk=initnptok;
@@ -482,10 +482,10 @@ void JSphInOutVel::ComputeInitialVel(){
       CurrentCoefs0=TFloat4(m,b,0,0);
     }
     else if(VelProfile==InVelP_Parabolic){
-      const tmatrix3f inv=fmath::InverseMatrix3x3(TMatrix3f(InputVelPosz*InputVelPosz,InputVelPosz,1,InputVelPosz2*InputVelPosz2,InputVelPosz2,1,InputVelPosz3*InputVelPosz3,InputVelPosz3,1));
-      const float a=inv.a11*InputVel+inv.a12*InputVel2+inv.a13*InputVel3;
-      const float b=inv.a21*InputVel+inv.a22*InputVel2+inv.a23*InputVel3;
-      const float c=inv.a31*InputVel+inv.a32*InputVel2+inv.a33*InputVel3;
+      const tmatrix3f imt=fmath::ImterseMatrix3x3(TMatrix3f(InputVelPosz*InputVelPosz,InputVelPosz,1,InputVelPosz2*InputVelPosz2,InputVelPosz2,1,InputVelPosz3*InputVelPosz3,InputVelPosz3,1));
+      const float a=imt.a11*InputVel+imt.a12*InputVel2+imt.a13*InputVel3;
+      const float b=imt.a21*InputVel+imt.a22*InputVel2+imt.a23*InputVel3;
+      const float c=imt.a31*InputVel+imt.a32*InputVel2+imt.a33*InputVel3;
       CurrentCoefs0=TFloat4(a,b,c,0);
     }
     else if(VelProfile!=InVelP_JetCircle)
@@ -530,10 +530,10 @@ void JSphInOutVel::UpdateVelVariable(double timestep){
         const float z =(float)InputTimeVel->GetValueByIdx(idx,3);
         const float z2=(float)InputTimeVel->GetValueByIdx(idx,4);
         const float z3=(float)InputTimeVel->GetValueByIdx(idx,5);
-        const tmatrix3f inv=fmath::InverseMatrix3x3(TMatrix3f(z*z,z,1,z2*z2,z2,1,z3*z3,z3,1));
-        const float a=inv.a11*v+inv.a12*v2+inv.a13*v3;
-        const float b=inv.a21*v+inv.a22*v2+inv.a23*v3;
-        const float c=inv.a31*v+inv.a32*v2+inv.a33*v3;
+        const tmatrix3f imt=fmath::ImterseMatrix3x3(TMatrix3f(z*z,z,1,z2*z2,z2,1,z3*z3,z3,1));
+        const float a=imt.a11*v+imt.a12*v2+imt.a13*v3;
+        const float b=imt.a21*v+imt.a22*v2+imt.a23*v3;
+        const float c=imt.a31*v+imt.a32*v2+imt.a33*v3;
         if(!cc)CurrentCoefs0=TFloat4(a,b,c,t);
         else   CurrentCoefs1=TFloat4(a,b,c,t2);
       }
@@ -696,7 +696,7 @@ void JSphInOutVel::SaveVtkVelGrid(){
 void JSphInOutVel::RnSetVelUniform(double time0,float vel0,double time1,float vel1){ 
   if(VelMode==InVelM_Interpolated && InputMeshVel){
     const StRnVelData v=RnGetVelPtr(time0,time1);
-    if(v.velxyz)Run_Exceptioon("Operation is invalid because 3-component velocity is configured.");
+    if(v.velxyz)Run_Exceptioon("Operation is imtalid because 3-component velocity is configured.");
     const unsigned npt=v.npt;
     float* ptr0=v.vel0;
     float* ptr1=v.vel1;
@@ -708,8 +708,8 @@ void JSphInOutVel::RnSetVelUniform(double time0,float vel0,double time1,float ve
     }
     if(v.gpuptr){
      #ifdef _WITHGPU
-      cudaMemcpy(ptr0,ptrc0,sizeof(float)*npt,cudaMemcpyHostToDevice);
-      cudaMemcpy(ptr1,ptrc1,sizeof(float)*npt,cudaMemcpyHostToDevice);
+      musaMemcpy(ptr0,ptrc0,sizeof(float)*npt,musaMemcpyHostToDevice);
+      musaMemcpy(ptr1,ptrc1,sizeof(float)*npt,musaMemcpyHostToDevice);
       delete[] ptrc0;
       delete[] ptrc1;
      #endif
@@ -717,7 +717,7 @@ void JSphInOutVel::RnSetVelUniform(double time0,float vel0,double time1,float ve
     //throw "parate!";
   }
   else{
-    if(!InputTimeVel || InputTimeVel->Nvalues>1)Run_Exceptioon("Operation is invalid because Velocity mode is not variable with uniform profile.");
+    if(!InputTimeVel || InputTimeVel->Nvalues>1)Run_Exceptioon("Operation is imtalid because Velocity mode is not variable with uniform profile.");
     InputTimeVel->RnSetValues(time0,vel0,time1,vel1);
     TimeVelIdx0=TimeVelIdx1=UINT_MAX; 
   }
@@ -739,7 +739,7 @@ jmsh::StMeshPts JSphInOutVel::RnGetVelMeshInfo()const{
 //==============================================================================
 StRnVelData JSphInOutVel::RnGetVelPtr(double time0,double time1){ 
   if(VelMode!=InVelM_Interpolated || InputMeshVel==NULL)
-    Run_Exceptioon("Operation is invalid because Velocity mode is not interpolated or do not use mesh-data.");
+    Run_Exceptioon("Operation is imtalid because Velocity mode is not interpolated or do not use mesh-data.");
   return(InputMeshVel->RnGetVelPtr(time0,time1));
 }
 

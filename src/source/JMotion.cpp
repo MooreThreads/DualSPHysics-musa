@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -116,7 +116,7 @@ bool JMotion::ExistsObj(JMotionObj* obj)const{
 //   trata de objetos virtuales.
 //==============================================================================
 void JMotion::ObjAdd(unsigned id,unsigned idparent,int ref){
-  if(Prepared)Run_Exceptioon("Invalid method in execution mode.");
+  if(Prepared)Run_Exceptioon("Imtalid method in execution mode.");
   if(!id)Run_Exceptioon("Cannot add an object with zero id.");
   if(ObjGetPointer(id))Run_Exceptioon(fun::PrintStr("Cannot add an object with an existing id=%u.",id));
   if(ref>=0&&ObjGetPointerByRef(ref))Run_Exceptioon(fun::PrintStr("Cannot add a new object with an existing real reference (ref=%d) (higher than or equal to zero).",ref));
@@ -136,7 +136,7 @@ void JMotion::ObjAdd(unsigned id,unsigned idparent,int ref){
 void JMotion::EventAdd(unsigned objid,unsigned movid,double timestart
   ,double timefinish)
 {
-  if(Prepared)Run_Exceptioon("Invalid method in execution mode.");
+  if(Prepared)Run_Exceptioon("Imtalid method in execution mode.");
   JMotionObj* obj=ObjGetPointer(objid);
   if(!obj)Run_Exceptioon(fun::PrintStr("Missing object with id=%u.",objid));
   JMotionMov* mov=obj->MovGetPointer(movid);
@@ -153,7 +153,7 @@ void JMotion::EventAdd(unsigned objid,unsigned movid,double timestart
 JMotionAxis* JMotion::AxisAdd(unsigned objid,const tdouble3& p1
   ,const tdouble3& p2)
 {
-  if(Prepared)Run_Exceptioon("Invalid method in execution mode.");
+  if(Prepared)Run_Exceptioon("Imtalid method in execution mode.");
   JMotionAxis* axis=NULL;
   JMotionObj* obj=ObjGetPointer(objid);
   if(!obj)Run_Exceptioon(fun::PrintStr("Missing object with id=%u.",objid));
@@ -170,7 +170,7 @@ JMotionAxis* JMotion::AxisAdd(unsigned objid,const tdouble3& p1
 // Incorpora un nuevo movimiento
 //==============================================================================
 void JMotion::MovAdd(unsigned objid,JMotionMov* mov){
-  if(Prepared)Run_Exceptioon("Invalid method in execution mode.");
+  if(Prepared)Run_Exceptioon("Imtalid method in execution mode.");
   if(!mov)Run_Exceptioon("Cannot allocated the requested memory.");
   if(!mov->Id)Run_Exceptioon("The movement id must be greater than zero.");
   JMotionObj* obj=ObjGetPointer(objid);
@@ -267,7 +267,7 @@ void JMotion::MovAddRecSinu(unsigned objid,unsigned id,unsigned nextid
   ,double time,bool angdegrees,const tdouble3& freq,const tdouble3& ampl
   ,tdouble3 phase,bool phaseprev,bool useangdegrees)
 {
-  if(useangdegrees && angdegrees)phase=phase*TDouble3(TORAD); //-Convierte a radianes.
+  if(useangdegrees && angdegrees)phase=phase*TDouble3(TORAD); //-Comtierte a radianes.
   MovAdd(objid,new JMotionMovRectSinu(id,nextid,time,angdegrees,freq,ampl,phase,phaseprev));
 }
 //==============================================================================
@@ -278,7 +278,7 @@ void JMotion::MovAddRotSinu(unsigned objid,unsigned id,unsigned nextid
   ,double freq,double ampl,double phase,bool phaseprev,bool useangdegrees)
 {
   if(useangdegrees && !angdegrees)ampl=ampl*TODEG;
-  if(useangdegrees && angdegrees)phase=phase*TORAD; //-Convierte a radianes.
+  if(useangdegrees && angdegrees)phase=phase*TORAD; //-Comtierte a radianes.
   MovAdd(objid,new JMotionMovRotSinu(id,nextid,time,angdegrees
     ,AxisAdd(objid,axisp1,axisp2),freq,ampl,phase,phaseprev));
 }
@@ -291,7 +291,7 @@ void JMotion::MovAddCirSinu(unsigned objid,unsigned id,unsigned nextid
   ,bool useangdegrees)
 {
   if(useangdegrees && !angdegrees)ampl=ampl*TODEG;
-  if(useangdegrees && angdegrees)phase=phase*TORAD; //-Convierte a radianes.
+  if(useangdegrees && angdegrees)phase=phase*TORAD; //-Comtierte a radianes.
   MovAdd(objid,new JMotionMovCirSinu(id,nextid,time,angdegrees
     ,AxisAdd(objid,axisp1,axisp2),AxisAdd(objid,ref,ref),freq,ampl,phase,phaseprev));
 }
@@ -309,15 +309,15 @@ void JMotion::MovAddRectilinearFile(unsigned objid,unsigned id,unsigned nextid
 {
   if(fieldtime<0)Run_ExceptioonFile("The \'time\' is not defined.",file);
   if(fieldtime>=0 && fieldtime>=fields)
-    Run_ExceptioonFile("the position of field \'time\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'time\' is imtalid.",file);
   if(fieldx<0 && fieldy<0 && fieldz<0)
     Run_ExceptioonFile("You need at least one position field.",file);
   if(fieldx>=0 && fieldx>=fields)
-    Run_ExceptioonFile("the position of field \'x\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'x\' is imtalid.",file);
   if(fieldy>=0 && fieldy>=fields)
-    Run_ExceptioonFile("the position of field \'y\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'y\' is imtalid.",file);
   if(fieldz>=0 && fieldz>=fields)
-    Run_ExceptioonFile("the position of field \'z\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'z\' is imtalid.",file);
   MovAdd(objid,new JMotionMovRectFile(id,nextid,time,&DirData,file
     ,fields,fieldtime,fieldx,fieldy,fieldz));
 }
@@ -348,17 +348,17 @@ void JMotion::MovAddRotationAdvFile(unsigned objid,unsigned id,unsigned nextid
   if(fields<=0)  Run_ExceptioonFile("Fields number is not defined.",file);
   if(fieldtime<0)Run_ExceptioonFile("The \'time\' is not defined.",file);
   if(fieldtime>=0 && fieldtime>=fields)
-    Run_ExceptioonFile("the position of field \'time\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'time\' is imtalid.",file);
   if(fieldang1<0 && fieldang2<0 && fieldang3<0)
     Run_ExceptioonFile("You need at least one angle field.",file);
   if(fieldang1>=0 && fieldang1>=fields)
-    Run_ExceptioonFile("the position of field \'ang1\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang1\' is imtalid.",file);
   if(fieldang2>=0 && fieldang2>=fields)
-    Run_ExceptioonFile("the position of field \'ang2\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang2\' is imtalid.",file);
   if(fieldang3>=0 && fieldang3>=fields)
-    Run_ExceptioonFile("the position of field \'ang3\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang3\' is imtalid.",file);
   if(!JMatrix4d::CheckRotateAxes(axes.c_str()))
-    Run_ExceptioonFile("the definition of axes is invalid, it must be XYZ,ZYZ,etc.",file);
+    Run_ExceptioonFile("the definition of axes is imtalid, it must be XYZ,ZYZ,etc.",file);
   MovAdd(objid,new JMotionMovRotAdvFile(id,nextid,time,angdegrees,&DirData
     ,file,fields,fieldtime,fieldang1,fieldang2,fieldang3,center,intrinsic,axes));
 }
@@ -384,23 +384,23 @@ void JMotion::MovAddPathFile(unsigned objid,unsigned id,unsigned nextid
   if(fields<=0)  Run_ExceptioonFile("Fields number is not defined.",file);
   if(fieldtime<0)Run_ExceptioonFile("The \'time\' is not defined.",file);
   if(fieldtime>=0 && fieldtime>=fields)
-    Run_ExceptioonFile("the position of field \'time\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'time\' is imtalid.",file);
   if(fieldang1<0 && fieldang2<0 && fieldang3<0)
     Run_ExceptioonFile("You need at least one angle field.",file);
   if(fieldx>=0 && fieldx>=fields)
-    Run_ExceptioonFile("the position of field \'x\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'x\' is imtalid.",file);
   if(fieldy>=0 && fieldy>=fields)
-    Run_ExceptioonFile("the position of field \'y\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'y\' is imtalid.",file);
   if(fieldz>=0 && fieldz>=fields)
-    Run_ExceptioonFile("the position of field \'z\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'z\' is imtalid.",file);
   if(fieldang1>=0 && fieldang1>=fields)
-    Run_ExceptioonFile("the position of field \'ang1\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang1\' is imtalid.",file);
   if(fieldang2>=0 && fieldang2>=fields)
-    Run_ExceptioonFile("the position of field \'ang2\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang2\' is imtalid.",file);
   if(fieldang3>=0 && fieldang3>=fields)
-    Run_ExceptioonFile("the position of field \'ang3\' is invalid.",file);
+    Run_ExceptioonFile("the position of field \'ang3\' is imtalid.",file);
   if(!JMatrix4d::CheckRotateAxes(axes.c_str()))
-    Run_ExceptioonFile("the definition of axes is invalid, it must be XYZ,ZYX,etc.",file);
+    Run_ExceptioonFile("the definition of axes is imtalid, it must be XYZ,ZYX,etc.",file);
   MovAdd(objid,new JMotionMovPathFile(id,nextid,time,angdegrees,&DirData
     ,file,fields,fieldtime,fieldx,fieldy,fieldz,fieldang1,fieldang2,fieldang3
     ,center,movecenter,intrinsic,axes));
@@ -425,7 +425,7 @@ void JMotion::CheckLinkMovs()const{
 // Prepara objeto revisando y actualizando vinculos.
 //==============================================================================
 void JMotion::Prepare(){
-  if(Prepared)Run_Exceptioon("Invalid method in execution mode.");
+  if(Prepared)Run_Exceptioon("Imtalid method in execution mode.");
   CheckLinkMovs();
   //-Ordena eventos de ultimo a primero.
   if(Events.size())for(unsigned c=0;c<Events.size()-1;c++)
@@ -474,7 +474,7 @@ bool JMotion::ProcesTimeSimple(double timestep,double dt){
   if(MotList==NULL)CreateMotList();
   MotList->PreMotion();
   bool movs=false;
-  if(MotList->TimeStep>timestep)Run_Exceptioon("The previous timestep+dt is higher than the requested timestep. It is invalid for simple mode.");
+  if(MotList->TimeStep>timestep)Run_Exceptioon("The previous timestep+dt is higher than the requested timestep. It is imtalid for simple mode.");
   //-Procesa primer movimiento de dt.
   if(ProcesTime(timestep,dt)){
     movs=true;
@@ -574,7 +574,7 @@ void JMotion::ResetTime(double timestep){
 //==============================================================================
 bool JMotion::ProcesTime(double timestep,double dt){
   //printf("ProcesTime> timestep:%f dt:%f  \n",timestep,dt);
-  if(!Prepared)Run_Exceptioon("Invalid method in initialization mode.");
+  if(!Prepared)Run_Exceptioon("Imtalid method in initialization mode.");
   //-Comprueba eventos para activar nuevos movimientos.
   bool looking=true;
   if(EventNext>=0)for(int c=EventNext;c>=0&&looking;c--){
@@ -603,7 +603,7 @@ bool JMotion::ProcesTime(double timestep,double dt){
 bool JMotion::GetMov(unsigned pos,unsigned& ref,tdouble3& mvsimple
   ,JMatrix4d& mvmatrix)const
 {
-  if(pos>=LisMovCount)Run_Exceptioon("The requested movement is invalid.");
+  if(pos>=LisMovCount)Run_Exceptioon("The requested movement is imtalid.");
   return(LisMov[pos]->GetMov(ref,mvsimple,mvmatrix));
 }
 
@@ -611,7 +611,7 @@ bool JMotion::GetMov(unsigned pos,unsigned& ref,tdouble3& mvsimple
 // Devuelve la referencia del objeto parado.
 //==============================================================================
 unsigned JMotion::GetStopRef(unsigned pos)const{
-  if(pos>=LisStopCount)Run_Exceptioon("End of invalid requested movement.");
+  if(pos>=LisStopCount)Run_Exceptioon("End of imtalid requested movement.");
   return(LisStop[pos]->Ref);
 }
 
@@ -692,7 +692,7 @@ void JMotion::WriteXml(JXml* jxml,const std::string& path)const{
 void JMotion::ReadXml(const std::string& dirdata,JXml* jxml,TiXmlNode* node
   ,unsigned& id,unsigned idp)
 {
-  const string msgaxiserror="Rotation axis is invalid as axisp1 and axisp2 are equal.";
+  const string msgaxiserror="Rotation axis is imtalid as axisp1 and axisp2 are equal.";
   TiXmlElement* ele=node->FirstChildElement(); 
   while(ele){
     string name=ele->Value();

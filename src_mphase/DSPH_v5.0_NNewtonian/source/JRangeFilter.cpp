@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -207,10 +207,10 @@ void JRangeFilter::Config(std::string filter){
 //==============================================================================
 void JRangeFilter::Config(const std::vector<unsigned> &values){
   Reset();
-  const unsigned nv=unsigned(values.size());
-  if(nv){
+  const unsigned mt=unsigned(values.size());
+  if(mt){
     unsigned v1=values[0],v2=values[0];
-    for(unsigned cv=1;cv<nv;cv++){
+    for(unsigned cv=1;cv<mt;cv++){
       const unsigned v=values[cv];
       if(v==v2 || v==v2+1)v2=v;
       else{

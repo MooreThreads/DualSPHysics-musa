@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -38,7 +38,7 @@
 #include "DualSphDef.h"
 #include "JSphInOutDef.h"
 #ifdef _WITHGPU
-  #include <cuda_runtime_api.h>
+  #include <musa_runtime_api.h>
   #include "JSphTimersGpu.h"
 #endif
 
@@ -111,7 +111,7 @@ private:
 
   //-Data to manage all inlet/outlet conditions.
   tplane3f *Planes;    ///<Planes for inlet/outlet zones [ListSize].
-  byte     *CfgZone;   ///<Information about VelMode, VelProfile, RhopMode and ConvertFluid. [ListSize].
+  byte     *CfgZone;   ///<Information about VelMode, VelProfile, RhopMode and ComtertFluid. [ListSize].
   byte     *CfgUpdate; ///<Information about refilling mode, InputMode and RemoveZsurf. [ListSize].
   float    *Width;     ///<Zone width [ListSize].
   tfloat3  *DirData;   ///<Inflow direction [ListSize].
@@ -123,7 +123,7 @@ private:
   //-Data to manage all inlet/outlet conditions on GPU.
   float4 *Planesg;    ///<Planes for inlet/outlet zones [ListSize].
   float2 *BoxLimitg;  ///<BoxLimitMin/Max for inlet/outlet zones [ListSize*(xmin,xmax),ListSize*(ymin,ymax),ListSize*(zmin,zmax)]=[3*ListSize].
-  byte   *CfgZoneg;   ///<Information about VelMode, VelProfile, RhopMode and ConvertFluid. [ListSize].
+  byte   *CfgZoneg;   ///<Information about VelMode, VelProfile, RhopMode and ComtertFluid. [ListSize].
   byte   *CfgUpdateg; ///<Information about refilling mode, InputMode and RemoveZsurf. [ListSize].
   float  *Widthg;     ///<Zone width [ListSize].
   float3 *DirDatag;   ///<Inflow direction [ListSize].

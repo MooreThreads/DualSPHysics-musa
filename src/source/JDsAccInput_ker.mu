@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -121,7 +121,7 @@ __global__ void KerAddAccInputLin(unsigned n,unsigned pini
 void AddAccInput(unsigned n,unsigned pini,typecode codesel1,typecode codesel2,tdouble3 acclin
   ,tdouble3 accang,tdouble3 centre,tdouble3 velang,tdouble3 vellin,bool setgravity,tfloat3 gravity
   ,const typecode* code,const double2* posxy,const double* posz,const float4* velrho,float3* ace
-  ,cudaStream_t stm)
+  ,musaStream_t stm)
 {
   if(n){
     dim3 sgrid=GetSimpleGridSize(n,SPHBSIZE);

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -27,8 +27,8 @@
 //:#include "JDgKerPrint.h"
 //:#include "JDgKerPrint_ker.h"
 
-#pragma warning(disable : 4267) //Cancels "warning C4267: conversion from 'size_t' to 'int', possible loss of data"
-#pragma warning(disable : 4244) //Cancels "warning C4244: conversion from 'unsigned __int64' to 'unsigned int', possible loss of data"
+#pragma warning(disable : 4267) //Cancels "warning C4267: comtersion from 'size_t' to 'int', possible loss of data"
+#pragma warning(disable : 4244) //Cancels "warning C4244: comtersion from 'unsigned __int64' to 'unsigned int', possible loss of data"
 #pragma warning(disable : 4503) //Cancels "warning C4503: decorated name length exceeded, name was truncated"
 #include <thrust/device_vector.h>
 #include <thrust/sort.h>
@@ -105,8 +105,8 @@ float ReduMaxFloat(unsigned ndata,unsigned inidata,float* data,float* resu){
         dat=res; res=(dat==resu1? resu2: resu1); 
       }
     }
-    if(ndata>1)cudaMemcpy(&resf,res,sizeof(float),cudaMemcpyDeviceToHost);
-    else cudaMemcpy(&resf,data,sizeof(float),cudaMemcpyDeviceToHost);
+    if(ndata>1)musaMemcpy(&resf,res,sizeof(float),musaMemcpyDeviceToHost);
+    else musaMemcpy(&resf,data,sizeof(float),musaMemcpyDeviceToHost);
   }
   //else{//-Using Thrust library is slower than ReduMasFloat() with ndata < 5M.
   //  thrust::device_ptr<float> dev_ptr(data);
@@ -163,10 +163,10 @@ float ReduMaxFloat_w(unsigned ndata,unsigned inidata,float4* data,float* resu){
     }
   }
   float resf;
-  if(ndata>1)cudaMemcpy(&resf,res,sizeof(float),cudaMemcpyDeviceToHost);
+  if(ndata>1)musaMemcpy(&resf,res,sizeof(float),musaMemcpyDeviceToHost);
   else{
     float4 resf4;
-    cudaMemcpy(&resf4,data,sizeof(float4),cudaMemcpyDeviceToHost);
+    musaMemcpy(&resf4,data,sizeof(float4),musaMemcpyDeviceToHost);
     resf=resf4.w;
   }
   return(resf);
@@ -177,7 +177,7 @@ float ReduMaxFloat_w(unsigned ndata,unsigned inidata,float4* data,float* resu){
 /// Graba constantes para la interaccion a la GPU.
 //==============================================================================
 void CteInteractionUp(const StCteInteraction *cte){
-  cudaMemcpyToSymbol(CTE,cte,sizeof(StCteInteraction));
+  musaMemcpyToSymbol(CTE,cte,sizeof(StCteInteraction));
 }
 
 //------------------------------------------------------------------------------
@@ -750,14 +750,14 @@ template<TpKernel tker,TpFtMode ftmode,bool lamsps,TpDensity tdensity,bool shift
 template<TpKernel tker,TpFtMode ftmode,bool lamsps,TpDensity tdensity,bool shift,bool symm> 
   void Interaction_ForcesT_KerInfo(StKerInfo *kerinfo)
 {
- #if CUDART_VERSION >= 6050
+ #if MUSART_VERSION >= 6050
   {
     typedef void (*fun_ptr)(unsigned,unsigned,float,float,int,int4,int3,const int2*,unsigned,const unsigned*,const float*,const float2*,float2*,const float4*,const float4*,const typecode*,const unsigned*,float*,float*,float3*,float*,TpShifting,float4*);
     fun_ptr ptr=&KerInteractionForcesFluid<tker,ftmode,lamsps,tdensity,shift,symm>;
     int qblocksize=0,mingridsize=0;
-    cudaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
-    struct cudaFuncAttributes attr;
-    cudaFuncGetAttributes(&attr,(void*)ptr);
+    musaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
+    struct musaFuncAttributes attr;
+    musaFuncGetAttributes(&attr,(void*)ptr);
     kerinfo->forcesfluid_bs=qblocksize;
     kerinfo->forcesfluid_rg=attr.numRegs;
     kerinfo->forcesfluid_bsmax=attr.maxThreadsPerBlock;
@@ -767,15 +767,15 @@ template<TpKernel tker,TpFtMode ftmode,bool lamsps,TpDensity tdensity,bool shift
     typedef void (*fun_ptr)(unsigned,unsigned,int,int4,int3,const int2*,const unsigned*,const float*,const float4*,const float4*,const typecode*,const unsigned*,float*,float*);
     fun_ptr ptr=&KerInteractionForcesBound<tker,ftmode,symm>;
     int qblocksize=0,mingridsize=0;
-    cudaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
-    struct cudaFuncAttributes attr;
-    cudaFuncGetAttributes(&attr,(void*)ptr);
+    musaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
+    struct musaFuncAttributes attr;
+    musaFuncGetAttributes(&attr,(void*)ptr);
     kerinfo->forcesbound_bs=qblocksize;
     kerinfo->forcesbound_rg=attr.numRegs;
     kerinfo->forcesbound_bsmax=attr.maxThreadsPerBlock;
     //printf(">> KerInteractionForcesBound  blocksize:%u (%u)\n",qblocksize,0);
   }
-  fcuda::Check_CudaErroorFun("Error collecting kernel information.");
+  fmusa::Check_CudaErroorFun("Error collecting kernel information.");
  #endif
 }
 #endif
@@ -912,7 +912,7 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
   ,double3 mapposmin,float poscellsize,const float4 *poscell
   ,int scelldiv,int4 nc,int3 cellzero,const int2 *beginendcellfluid
   ,const double2 *posxy,const double *posz,const typecode *code,const unsigned *idp
-  ,const float3 *boundnormal,const float3 *motionvel,float4 *velrhop)
+  ,const float3 *boundnormal,const float3 *motiomtel,float4 *velrhop)
 {
   const unsigned p1=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p1<n){
@@ -1001,11 +1001,11 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
         if(sim2d){
           const double determ=cumath::Determinant3x3dbl(a_corr2);
           if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-            const tmatrix3f invacorr2=cumath::InverseMatrix3x3dbl(a_corr2,determ);
+            const tmatrix3f imtacorr2=cumath::ImterseMatrix3x3dbl(a_corr2,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr2.a11*rhopp1 + invacorr2.a12*gradrhopp1.x + invacorr2.a13*gradrhopp1.z);
-            const float grx=    -float(invacorr2.a21*rhopp1 + invacorr2.a22*gradrhopp1.x + invacorr2.a23*gradrhopp1.z);
-            const float grz=    -float(invacorr2.a31*rhopp1 + invacorr2.a32*gradrhopp1.x + invacorr2.a33*gradrhopp1.z);
+            const float rhoghost=float(imtacorr2.a11*rhopp1 + imtacorr2.a12*gradrhopp1.x + imtacorr2.a13*gradrhopp1.z);
+            const float grx=    -float(imtacorr2.a21*rhopp1 + imtacorr2.a22*gradrhopp1.x + imtacorr2.a23*gradrhopp1.z);
+            const float grz=    -float(imtacorr2.a31*rhopp1 + imtacorr2.a32*gradrhopp1.x + imtacorr2.a33*gradrhopp1.z);
             rhopfinal=(rhoghost + grx*dpos.x + grz*dpos.z);
           }
           else if(a_corr2.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -1021,12 +1021,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
         else{
           const double determ=cumath::Determinant4x4dbl(a_corr3);
           if(fabs(determ)>=determlimit){
-            const tmatrix4f invacorr3=cumath::InverseMatrix4x4dbl(a_corr3,determ);
+            const tmatrix4f imtacorr3=cumath::ImterseMatrix4x4dbl(a_corr3,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr3.a11*rhopp1 + invacorr3.a12*gradrhopp1.x + invacorr3.a13*gradrhopp1.y + invacorr3.a14*gradrhopp1.z);
-            const float grx=    -float(invacorr3.a21*rhopp1 + invacorr3.a22*gradrhopp1.x + invacorr3.a23*gradrhopp1.y + invacorr3.a24*gradrhopp1.z);
-            const float gry=    -float(invacorr3.a31*rhopp1 + invacorr3.a32*gradrhopp1.x + invacorr3.a33*gradrhopp1.y + invacorr3.a34*gradrhopp1.z);
-            const float grz=    -float(invacorr3.a41*rhopp1 + invacorr3.a42*gradrhopp1.x + invacorr3.a43*gradrhopp1.y + invacorr3.a44*gradrhopp1.z);
+            const float rhoghost=float(imtacorr3.a11*rhopp1 + imtacorr3.a12*gradrhopp1.x + imtacorr3.a13*gradrhopp1.y + imtacorr3.a14*gradrhopp1.z);
+            const float grx=    -float(imtacorr3.a21*rhopp1 + imtacorr3.a22*gradrhopp1.x + imtacorr3.a23*gradrhopp1.y + imtacorr3.a24*gradrhopp1.z);
+            const float gry=    -float(imtacorr3.a31*rhopp1 + imtacorr3.a32*gradrhopp1.x + imtacorr3.a33*gradrhopp1.y + imtacorr3.a34*gradrhopp1.z);
+            const float grz=    -float(imtacorr3.a41*rhopp1 + imtacorr3.a42*gradrhopp1.x + imtacorr3.a43*gradrhopp1.y + imtacorr3.a44*gradrhopp1.z);
             rhopfinal=(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
           }
           else if(a_corr3.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -1045,12 +1045,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
           velrhop[p1].w=rhopfinal;
         }
         if(tslip==SLIP_NoSlip){//-No-Slip
-          const float3 v=motionvel[p1];
+          const float3 v=motiomtel[p1];
           velrhop[p1]=make_float4(v.x+v.x-velrhopfinal.x,v.y+v.y-velrhopfinal.y,v.z+v.z-velrhopfinal.z,rhopfinal);
         }
         if(tslip==SLIP_FreeSlip){//-No-Penetration and free slip    SHABA
           float3 FSVelFinal; // final free slip boundary velocity
-          const float3 v=motionvel[p1];
+          const float3 v=motiomtel[p1];
           float motion=sqrt(v.x*v.x+v.y*v.y+v.z*v.z); // to check if boundary moving
           float norm=sqrt(bnormalp1.x*bnormalp1.x+bnormalp1.y*bnormalp1.y+bnormalp1.z*bnormalp1.z);
           float3 normal; // creating a normailsed boundary normal
@@ -1087,7 +1087,7 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
   (unsigned n,unsigned nbound,float determlimit,float mdbcthreshold
   ,int scelldiv,int4 nc,int3 cellzero,const int2 *beginendcellfluid
   ,const double2 *posxy,const double *posz,const typecode *code,const unsigned *idp
-  ,const float3 *boundnormal,const float3 *motionvel,float4 *velrhop)
+  ,const float3 *boundnormal,const float3 *motiomtel,float4 *velrhop)
 {
   const unsigned p1=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p1<n){
@@ -1174,11 +1174,11 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
         if(sim2d){
           const double determ=cumath::Determinant3x3(a_corr2);
           if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-            const tmatrix3d invacorr2=cumath::InverseMatrix3x3(a_corr2,determ);
+            const tmatrix3d imtacorr2=cumath::ImterseMatrix3x3(a_corr2,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr2.a11*rhopp1 + invacorr2.a12*gradrhopp1.x + invacorr2.a13*gradrhopp1.z);
-            const float grx=    -float(invacorr2.a21*rhopp1 + invacorr2.a22*gradrhopp1.x + invacorr2.a23*gradrhopp1.z);
-            const float grz=    -float(invacorr2.a31*rhopp1 + invacorr2.a32*gradrhopp1.x + invacorr2.a33*gradrhopp1.z);
+            const float rhoghost=float(imtacorr2.a11*rhopp1 + imtacorr2.a12*gradrhopp1.x + imtacorr2.a13*gradrhopp1.z);
+            const float grx=    -float(imtacorr2.a21*rhopp1 + imtacorr2.a22*gradrhopp1.x + imtacorr2.a23*gradrhopp1.z);
+            const float grz=    -float(imtacorr2.a31*rhopp1 + imtacorr2.a32*gradrhopp1.x + imtacorr2.a33*gradrhopp1.z);
             rhopfinal=(rhoghost + grx*dpos.x + grz*dpos.z);
           }
           else if(a_corr2.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -1194,12 +1194,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
         else{
           const double determ=cumath::Determinant4x4(a_corr3);
           if(fabs(determ)>=determlimit){
-            const tmatrix4d invacorr3=cumath::InverseMatrix4x4(a_corr3,determ);
+            const tmatrix4d imtacorr3=cumath::ImterseMatrix4x4(a_corr3,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr3.a11*rhopp1 + invacorr3.a12*gradrhopp1.x + invacorr3.a13*gradrhopp1.y + invacorr3.a14*gradrhopp1.z);
-            const float grx=    -float(invacorr3.a21*rhopp1 + invacorr3.a22*gradrhopp1.x + invacorr3.a23*gradrhopp1.y + invacorr3.a24*gradrhopp1.z);
-            const float gry=    -float(invacorr3.a31*rhopp1 + invacorr3.a32*gradrhopp1.x + invacorr3.a33*gradrhopp1.y + invacorr3.a34*gradrhopp1.z);
-            const float grz=    -float(invacorr3.a41*rhopp1 + invacorr3.a42*gradrhopp1.x + invacorr3.a43*gradrhopp1.y + invacorr3.a44*gradrhopp1.z);
+            const float rhoghost=float(imtacorr3.a11*rhopp1 + imtacorr3.a12*gradrhopp1.x + imtacorr3.a13*gradrhopp1.y + imtacorr3.a14*gradrhopp1.z);
+            const float grx=    -float(imtacorr3.a21*rhopp1 + imtacorr3.a22*gradrhopp1.x + imtacorr3.a23*gradrhopp1.y + imtacorr3.a24*gradrhopp1.z);
+            const float gry=    -float(imtacorr3.a31*rhopp1 + imtacorr3.a32*gradrhopp1.x + imtacorr3.a33*gradrhopp1.y + imtacorr3.a34*gradrhopp1.z);
+            const float grz=    -float(imtacorr3.a41*rhopp1 + imtacorr3.a42*gradrhopp1.x + imtacorr3.a43*gradrhopp1.y + imtacorr3.a44*gradrhopp1.z);
             rhopfinal=(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
           }
           else if(a_corr3.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -1218,12 +1218,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
           velrhop[p1].w=rhopfinal;
         }
         if(tslip==SLIP_NoSlip){//-No-Slip
-          const float3 v=motionvel[p1];
+          const float3 v=motiomtel[p1];
           velrhop[p1]=make_float4(v.x+v.x-velrhopfinal.x,v.y+v.y-velrhopfinal.y,v.z+v.z-velrhopfinal.z,rhopfinal);
         }
         if(tslip==SLIP_FreeSlip){//-No-Penetration and free slip    SHABA
           float3 FSVelFinal; // final free slip boundary velocity
-          const float3 v=motionvel[p1];
+          const float3 v=motiomtel[p1];
           float motion=sqrt(v.x*v.x+v.y*v.y+v.z*v.z); // to check if boundary moving
           float norm=sqrt(bnormalp1.x*bnormalp1.x+bnormalp1.y*bnormalp1.y+bnormalp1.z*bnormalp1.z);
           float3 normal; // creating a normailsed boundary normal
@@ -1261,7 +1261,7 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> __global__ void KerInteracti
 template<TpKernel tker,bool sim2d,TpSlipMode tslip> void Interaction_MdbcCorrectionT2(
   bool fastsingle,unsigned n,unsigned nbound,float mdbcthreshold,const StDivDataGpu &dvd
   ,const tdouble3 &mapposmin,const double2 *posxy,const double *posz,const float4 *poscell
-  ,const typecode *code,const unsigned *idp,const float3 *boundnormal,const float3 *motionvel
+  ,const typecode *code,const unsigned *idp,const float3 *boundnormal,const float3 *motiomtel
   ,float4 *velrhop)
 {
   const int2* beginendcellfluid=dvd.beginendcell+dvd.cellfluid;
@@ -1274,12 +1274,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void Interaction_MdbcCorrect
       KerInteractionMdbcCorrection_Fast <tker,sim2d,tslip> <<<sgridb,bsbound>>> (n,nbound
         ,determlimit,mdbcthreshold,Double3(mapposmin),dvd.poscellsize,poscell
         ,dvd.scelldiv,dvd.nc,dvd.cellzero,beginendcellfluid
-        ,posxy,posz,code,idp,boundnormal,motionvel,velrhop);
+        ,posxy,posz,code,idp,boundnormal,motiomtel,velrhop);
     }
     else{//-mDBC_v0
       KerInteractionMdbcCorrection_Dbl <tker,sim2d,tslip> <<<sgridb,bsbound>>> (n,nbound
         ,determlimit,mdbcthreshold,dvd.scelldiv,dvd.nc,dvd.cellzero,beginendcellfluid
-        ,posxy,posz,code,idp,boundnormal,motionvel,velrhop);
+        ,posxy,posz,code,idp,boundnormal,motiomtel,velrhop);
     }
   }
 }
@@ -1288,21 +1288,21 @@ template<TpKernel tker> void Interaction_MdbcCorrectionT(bool simulate2d
   ,TpSlipMode slipmode,bool fastsingle,unsigned n,unsigned nbound
   ,float mdbcthreshold,const StDivDataGpu &dvd,const tdouble3 &mapposmin
   ,const double2 *posxy,const double *posz,const float4 *poscell,const typecode *code
-  ,const unsigned *idp,const float3 *boundnormal,const float3 *motionvel,float4 *velrhop)
+  ,const unsigned *idp,const float3 *boundnormal,const float3 *motiomtel,float4 *velrhop)
 {
   switch(slipmode){
     case SLIP_Vel0:{ const TpSlipMode tslip=SLIP_Vel0;
-      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
-      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
+      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
+      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
     }break;
 #ifndef DISABLE_MDBC_EXTRAMODES
     case SLIP_NoSlip:{ const TpSlipMode tslip=SLIP_NoSlip;
-      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
-      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
+      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
+      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
     }break;
     case SLIP_FreeSlip:{ const TpSlipMode tslip=SLIP_FreeSlip;
-      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
-      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
+      if(simulate2d)Interaction_MdbcCorrectionT2 <tker,true ,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
+      else          Interaction_MdbcCorrectionT2 <tker,false,tslip> (fastsingle,n,nbound,mdbcthreshold,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
     }break;
 #endif
     default: throw "SlipMode unknown at Interaction_MdbcCorrectionT().";
@@ -1316,17 +1316,17 @@ void Interaction_MdbcCorrection(TpKernel tkernel,bool simulate2d,TpSlipMode slip
   ,bool fastsingle,unsigned n,unsigned nbound,float mdbcthreshold
   ,const StDivDataGpu &dvd,const tdouble3 &mapposmin
   ,const double2 *posxy,const double *posz,const float4 *poscell,const typecode *code
-  ,const unsigned *idp,const float3 *boundnormal,const float3 *motionvel,float4 *velrhop)
+  ,const unsigned *idp,const float3 *boundnormal,const float3 *motiomtel,float4 *velrhop)
 {
   switch(tkernel){
     case KERNEL_Wendland:{ const TpKernel tker=KERNEL_Wendland;
       Interaction_MdbcCorrectionT <tker> (simulate2d,slipmode,fastsingle,n,nbound,mdbcthreshold
-        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
+        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
     }break;
 #ifndef DISABLE_KERNELS_EXTRA
     case KERNEL_Cubic:{ const TpKernel tker=KERNEL_Cubic;
       Interaction_MdbcCorrectionT <tker> (simulate2d,slipmode,fastsingle,n,nbound,mdbcthreshold
-        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motionvel,velrhop);
+        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnormal,motiomtel,velrhop);
     }break;
 #endif
     default: throw "Kernel unknown at Interaction_MdbcCorrection().";
@@ -1459,20 +1459,20 @@ __global__ void KerInteractionForcesDem(unsigned nfloat
 //==============================================================================
 void Interaction_ForcesDemT_KerInfo(StKerInfo *kerinfo)
 {
-#if CUDART_VERSION >= 6050
+#if MUSART_VERSION >= 6050
   {
     typedef void (*fun_ptr)(unsigned,int,int4,int3,const int2*,unsigned,const unsigned*,const unsigned*,const float4*,const float*,float,const float4*,const float4*,const typecode*,const unsigned*,float*,float3*);
     fun_ptr ptr=&KerInteractionForcesDem;
     int qblocksize=0,mingridsize=0;
-    cudaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
-    struct cudaFuncAttributes attr;
-    cudaFuncGetAttributes(&attr,(void*)ptr);
+    musaOccupancyMaxPotentialBlockSize(&mingridsize,&qblocksize,(void*)ptr,0,0);
+    struct musaFuncAttributes attr;
+    musaFuncGetAttributes(&attr,(void*)ptr);
     kerinfo->forcesdem_bs=qblocksize;
     kerinfo->forcesdem_rg=attr.numRegs;
     kerinfo->forcesdem_bsmax=attr.maxThreadsPerBlock;
     //printf(">> KerInteractionForcesDem  blocksize:%u (%u)\n",qblocksize,0);
   }
-  fcuda::Check_CudaErroorFun("Error collecting kernel information.");
+  fmusa::Check_CudaErroorFun("Error collecting kernel information.");
 #endif
 }
 #endif
@@ -1546,7 +1546,7 @@ __global__ void KerComputeSpsTau(unsigned n,unsigned pini,float smag,float blin
 /// Computes sub-particle stress tensor (Tau) for SPS turbulence model.
 //==============================================================================
 void ComputeSpsTau(unsigned np,unsigned npb,float smag,float blin
-  ,const float4 *velrhop,const tsymatrix3f *gradvelg,tsymatrix3f *tau,cudaStream_t stm)
+  ,const float4 *velrhop,const tsymatrix3f *gradvelg,tsymatrix3f *tau,musaStream_t stm)
 {
   const unsigned npf=np-npb;
   if(npf){
@@ -1577,7 +1577,7 @@ __global__ void KerAddDelta(unsigned n,const float *delta,float *ar)
 /// Adds value of delta[] to ar[] provided it is not FLT_MAX.
 /// Anhade valor de delta[] a ar[] siempre que no sea FLT_MAX.
 //==============================================================================
-void AddDelta(unsigned n,const float *delta,float *ar,cudaStream_t stm){
+void AddDelta(unsigned n,const float *delta,float *ar,musaStream_t stm){
   if(n){
     dim3 sgrid=GetSimpleGridSize(n,SPHBSIZE);
     KerAddDelta <<<sgrid,SPHBSIZE,0,stm>>> (n,delta,ar);
@@ -1731,7 +1731,7 @@ __global__ void KerCalcRidp(unsigned n,unsigned ini,unsigned idini,unsigned idfi
 void CalcRidp(bool periactive,unsigned np,unsigned pini,unsigned idini,unsigned idfin,const typecode *code,const unsigned *idp,unsigned *ridp){
   //-Assigns values UINT_MAX
   const unsigned nsel=idfin-idini;
-  cudaMemset(ridp,255,sizeof(unsigned)*nsel); 
+  musaMemset(ridp,255,sizeof(unsigned)*nsel); 
   //-Computes position according to id. | Calcula posicion segun id.
   if(np){
     dim3 sgrid=GetSimpleGridSize(np,SPHBSIZE);
@@ -1835,7 +1835,7 @@ void MoveMatBound(byte periactive,bool simulate2d,unsigned np,unsigned ini,tmatr
 /// Copia velocidad de movimiento a MotionVel[].
 //------------------------------------------------------------------------------
 template<bool periactive> __global__ void KerCopyMotionVel(unsigned n
-  ,const unsigned *ridpmv,const float4 *velrhop,float3 *motionvel)
+  ,const unsigned *ridpmv,const float4 *velrhop,float3 *motiomtel)
 {
   unsigned p=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p<n){
@@ -1843,7 +1843,7 @@ template<bool periactive> __global__ void KerCopyMotionVel(unsigned n
     if(pid>=0){
       //-Computes velocity.
       const float4 v=velrhop[pid];
-      motionvel[pid]=make_float3(v.x,v.y,v.z);
+      motiomtel[pid]=make_float3(v.x,v.y,v.z);
     }
   }
 }
@@ -1852,10 +1852,10 @@ template<bool periactive> __global__ void KerCopyMotionVel(unsigned n
 /// Copy motion velocity to MotionVel[].
 /// Copia velocidad de movimiento a MotionVel[].
 //==============================================================================
-void CopyMotionVel(unsigned nmoving,const unsigned *ridp,const float4 *velrhop,float3 *motionvel)
+void CopyMotionVel(unsigned nmoving,const unsigned *ridp,const float4 *velrhop,float3 *motiomtel)
 {
   dim3 sgrid=GetSimpleGridSize(nmoving,SPHBSIZE);
-  KerCopyMotionVel<true>  <<<sgrid,SPHBSIZE>>> (nmoving,ridp,velrhop,motionvel);
+  KerCopyMotionVel<true>  <<<sgrid,SPHBSIZE>>> (nmoving,ridp,velrhop,motiomtel);
 }
 
 
@@ -2110,8 +2110,8 @@ __global__ void KerFtCalcForces(unsigned ftcount,float3 gravity
     const tmatrix3f frot=cumath::RotMatrix3x3(fang);
     //-Compute the intertia tensor by rotating the initial tensor to the curent orientation I=(R*I_0)*R^T.
     inert=cumath::MulMatrix3x3(cumath::MulMatrix3x3(frot,inert),cumath::TrasMatrix3x3(frot));
-    //-Calculates the inverse of the intertia matrix to compute the I^-1 * L= W
-    const tmatrix3f invinert=cumath::InverseMatrix3x3(inert);
+    //-Calculates the imterse of the intertia matrix to compute the I^-1 * L= W
+    const tmatrix3f imtinert=cumath::ImterseMatrix3x3(inert);
 
     //-Loads traslational and rotational velocities.
     const unsigned cf2=cf*2;
@@ -2132,12 +2132,12 @@ __global__ void KerFtCalcForces(unsigned ftcount,float3 gravity
       fomegaace.z=fomegaace.z+rfang.z; 
     }
 
-    //-Calculate omega starting from fomegaace & invinert. | Calcula omega a partir de fomegaace y invinert.
+    //-Calculate omega starting from fomegaace & imtinert. | Calcula omega a partir de fomegaace y imtinert.
     {
       float3 omegaace;
-      omegaace.x=(fomegaace.x*invinert.a11+fomegaace.y*invinert.a12+fomegaace.z*invinert.a13);
-      omegaace.y=(fomegaace.x*invinert.a21+fomegaace.y*invinert.a22+fomegaace.z*invinert.a23);
-      omegaace.z=(fomegaace.x*invinert.a31+fomegaace.y*invinert.a32+fomegaace.z*invinert.a33);
+      omegaace.x=(fomegaace.x*imtinert.a11+fomegaace.y*imtinert.a12+fomegaace.z*imtinert.a13);
+      omegaace.y=(fomegaace.x*imtinert.a21+fomegaace.y*imtinert.a22+fomegaace.z*imtinert.a23);
+      omegaace.z=(fomegaace.x*imtinert.a31+fomegaace.y*imtinert.a32+fomegaace.z*imtinert.a33);
       fomegaace=omegaace;
     }
     //-Add gravity force and divide by mass. | Suma fuerza de gravedad y divide por la masa.
@@ -2502,11 +2502,11 @@ unsigned PeriodicMakeList(unsigned n,unsigned pini,bool stable,unsigned nmax
   if(n){
     //-lspg size list initialized to zero.
     //-Inicializa tamanho de lista lspg a cero.
-    cudaMemset(listp+nmax,0,sizeof(unsigned));
+    musaMemset(listp+nmax,0,sizeof(unsigned));
     dim3 sgrid=GetSimpleGridSize(n,SPHBSIZE);
     const unsigned smem=(SPHBSIZE*2+1)*sizeof(unsigned); //-Each particle can leave two new periodic over the counter position. | De cada particula pueden salir 2 nuevas periodicas mas la posicion del contador.
     KerPeriodicMakeList <<<sgrid,SPHBSIZE,smem>>> (n,pini,nmax,Double3(mapposmin),Double3(mapposmax),Double3(perinc),posxy,posz,code,listp);
-    cudaMemcpy(&count,listp+nmax,sizeof(unsigned),cudaMemcpyDeviceToHost);
+    musaMemcpy(&count,listp+nmax,sizeof(unsigned),musaMemcpyDeviceToHost);
     //-Reorders list if it is valid and stable has been activated.
     //-Reordena lista si es valida y stable esta activado.
     if(stable && count && count<=nmax){
@@ -2533,7 +2533,7 @@ unsigned PeriodicMakeList(unsigned n,unsigned pini,bool stable,unsigned nmax
 /// Se controla que las coordendas de celda no sobrepasen el maximo.
 //------------------------------------------------------------------------------
 __device__ void KerPeriodicDuplicatePos(unsigned pnew,unsigned pcopy
-  ,bool inverse,double dx,double dy,double dz,uint3 cellmax
+  ,bool imterse,double dx,double dy,double dz,uint3 cellmax
   ,double2 *posxy,double *posz,unsigned *dcell)
 {
   //-Obtains position of the particle to be duplicated.
@@ -2541,9 +2541,9 @@ __device__ void KerPeriodicDuplicatePos(unsigned pnew,unsigned pcopy
   double2 rxy=posxy[pcopy];
   double rz=posz[pcopy];
   //-Applies displacement.
-  rxy.x+=(inverse? -dx: dx);
-  rxy.y+=(inverse? -dy: dy);
-  rz+=(inverse? -dz: dz);
+  rxy.x+=(imterse? -dx: dx);
+  rxy.y+=(imterse? -dy: dy);
+  rz+=(imterse? -dz: dz);
   //-Computes cell coordinates within the domain.
   //-Calcula coordendas de celda dentro de dominio.
   unsigned cx=unsigned((rxy.x-CTE.domposminx)/CTE.scell);
@@ -2667,7 +2667,7 @@ void PeriodicDuplicateSymplectic(unsigned n,unsigned pini
 /// Se presupone que todas las particulas son validas.
 /// Este kernel vale para single-gpu y multi-gpu porque usa domposmin. 
 //------------------------------------------------------------------------------
-__global__ void KerPeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motionvel)
+__global__ void KerPeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motiomtel)
 {
   const unsigned p=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p<n){
@@ -2675,7 +2675,7 @@ __global__ void KerPeriodicDuplicateNormals(unsigned n,unsigned pini,const unsig
     const unsigned rp=listp[p];
     const unsigned pcopy=(rp&0x7FFFFFFF);
     normals[pnew]=normals[pcopy];
-    if(motionvel)motionvel[pnew]=motionvel[pcopy];
+    if(motiomtel)motiomtel[pnew]=motiomtel[pcopy];
   }
 }
 
@@ -2683,11 +2683,11 @@ __global__ void KerPeriodicDuplicateNormals(unsigned n,unsigned pini,const unsig
 /// Creates periodic particles from a list of particles to duplicate.
 /// Crea particulas periodicas a partir de una lista con las particulas a duplicar.
 //==============================================================================
-void PeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motionvel)
+void PeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motiomtel)
 {
   if(n){
     dim3 sgrid=GetSimpleGridSize(n,SPHBSIZE);
-    KerPeriodicDuplicateNormals <<<sgrid,SPHBSIZE>>> (n,pini,listp,normals,motionvel);
+    KerPeriodicDuplicateNormals <<<sgrid,SPHBSIZE>>> (n,pini,listp,normals,motiomtel);
   }
 }
 
@@ -2836,11 +2836,11 @@ void ComputeDampingPla(double dt,tdouble4 plane,float dist,float over,tfloat3 fa
 //# Kernels for InOut (JSphInOut) and BoundCorr (JSphBoundCorr).
 //# Kernels para InOut (JSphInOut) y BoundCorr (JSphBoundCorr).
 //##############################################################################
-#include "JSphGpu_InOut_iker.cu"
+#include "JSphGpu_InOut_iker.mu"
 
 //<vs_non-Newtonian>
 //##############################################################################
 //# Kernels for NN (JSphGp_NN).
 //##############################################################################
-#include "JSphGpu_NN_ker.cu"
+#include "JSphGpu_NN_ker.mu"
 //<vs_non-Newtonian>

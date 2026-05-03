@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -128,7 +128,7 @@ void JBoxDef::SetPos(const tdouble3& pmin,const tdouble3& pmax){
   Vz=TDouble3(0,0,PosMax.z-PosMin.z);
   if(!(PosMin<=PosMax))Run_Exceptioon("Minimum limit is higher than the maximum limit.");
   if(Is2D && (PosMin.y!=Posy2D || PosMax.y!=Posy2D))
-    Run_Exceptioon("Y value is invalid for current 2D configuration.");
+    Run_Exceptioon("Y value is imtalid for current 2D configuration.");
 }
 
 //==============================================================================
@@ -144,17 +144,17 @@ void JBoxDef::SetPos(const tdouble3& pmin,const tdouble3& vx,const tdouble3& vy
   Vz=vz;
   PosMax=PosMin + (vx + vy + vz);
   if(Is2D && (PosMin.y!=Posy2D || PosMax.y!=Posy2D))
-    Run_Exceptioon("Y value is invalid for current 2D configuration.");
+    Run_Exceptioon("Y value is imtalid for current 2D configuration.");
 }
 
 //==============================================================================
-/// Applies translation and rotation and converts to non-simple mode.
+/// Applies translation and rotation and comterts to non-simple mode.
 //==============================================================================
 void JBoxDef::MovRotate(const tdouble3& mov,const tdouble3& rot
   ,const tdouble3& cen)
 {
   if(mov!=TDouble3(0) || rot!=TDouble3(0)){
-    //-Converts to non-simple mode.
+    //-Comterts to non-simple mode.
     Simple=false;
     //-Computes transformation matrix.
     JMatrix4d mat;
@@ -166,7 +166,7 @@ void JBoxDef::MovRotate(const tdouble3& mov,const tdouble3& rot
     }
     //-Checks 2D limitations.
     if(Is2D && mov.y)
-      Run_Exceptioon("Y-translation is invalid for current 2D configuration.");
+      Run_Exceptioon("Y-translation is imtalid for current 2D configuration.");
     if(Is2D && (rot.x || rot.z))
       Run_Exceptioon("Only Y-rotation is valid for current 2D configuration.");
     //-Applies transformation matrix.
@@ -179,11 +179,11 @@ void JBoxDef::MovRotate(const tdouble3& mov,const tdouble3& rot
 }
 
 //==============================================================================
-/// Applies matrix transformation and converts to non-simple mode.
+/// Applies matrix transformation and comterts to non-simple mode.
 //==============================================================================
 void JBoxDef::MovRotate(const tmatrix4d& mat){
   if(mat!=TMatrix4d()){
-    //-Converts to non-simple mode.
+    //-Comterts to non-simple mode.
     Simple=false;
     //-Applies transformation matrix.
     JMatrix4d jmat(mat);
@@ -192,9 +192,9 @@ void JBoxDef::MovRotate(const tmatrix4d& mat){
     Vx=jmat.MulNormal(Vx);
     Vy=jmat.MulNormal(Vy);
     Vz=jmat.MulNormal(Vz);
-    //-Checks invalid tranformations.
+    //-Checks imtalid tranformations.
     if(Is2D && (PosMin.y!=PosMax.y || PosMin.y!=Posy2D))
-      Run_Exceptioon("Y translation or rotation is invalid for current 2D configuration.");
+      Run_Exceptioon("Y translation or rotation is imtalid for current 2D configuration.");
   }
 }
 

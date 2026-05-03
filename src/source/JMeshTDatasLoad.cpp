@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -165,7 +165,7 @@ void JMeshTDatasLoad::LoadFileBin(std::vector<JMeshData*>& vdata
             case TypeDouble:   ite->CopyArrayData(d.name,d.size,mdat->CreateArrayPtrDouble (d.name,d.tag,d.size));   break;
             case TypeFloat3:   ite->CopyArrayData(d.name,d.size,mdat->CreateArrayPtrFloat3 (d.name,d.tag,d.size));   break;
             case TypeDouble3:  ite->CopyArrayData(d.name,d.size,mdat->CreateArrayPtrDouble3(d.name,d.tag,d.size));   break;
-            default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is invalid.",TypeToStr(d.type)),FileIn);
+            default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is imtalid.",TypeToStr(d.type)),FileIn);
           }
         }
         vdata.push_back(mdat);
@@ -220,7 +220,7 @@ void JMeshTDatasLoad::LoadFileBin(std::vector<JMeshData*>& vdata
                 tdouble3* vdst=mdat->CreateArrayPtrDouble3(d.name,d.tag,d.size);
                 memcpy(vdst,vsrc+(d.size*ct2),sizeof(tdouble3)*d.size);
               }break;
-              default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is invalid.",TypeToStr(d.type)),FileIn);
+              default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is imtalid.",TypeToStr(d.type)),FileIn);
             }
           }
           vdata.push_back(mdat);
@@ -283,7 +283,7 @@ void JMeshTDatasLoad::LoadFileCsv(std::vector<JMeshData*>& vdata){
   else if(dattypex==TypeToStr(TypeFloat3 ))dattype=TypeFloat3;
   else if(dattypex==TypeToStr(TypeDouble ))dattype=TypeDouble;
   else if(dattypex==TypeToStr(TypeDouble3))dattype=TypeDouble3;
-  else Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is invalid.",dattypex.c_str()),FileIn);
+  else Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is imtalid.",dattypex.c_str()),FileIn);
   //-Loads mesh definition.
   StMeshPts m;
   memset(&m,0,sizeof(StMeshPts));
@@ -334,7 +334,7 @@ void JMeshTDatasLoad::LoadFileCsv(std::vector<JMeshData*>& vdata){
           tdouble3* ptr=mdat->CreateArrayPtrDouble3(datname,dattag,datsize);
           for(unsigned c=0;c<datsize;c++)*(ptr++)=rdat.ReadNextDouble3(true);
         }break;
-        default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is invalid.",dattypex.c_str()),FileIn);
+        default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is imtalid.",dattypex.c_str()),FileIn);
       }
       vdata.push_back(mdat);
       //-Configuration for loop mode.
@@ -483,7 +483,7 @@ void JMeshTDatasLoad::RunFilterPos(std::vector<JMeshData*>& vdata)const{
                 *(pdat2++)=pdat1[(c1+c1ini) + (c2+c2ini)*n1 + (c3+c3ini)*n12];
               }
             }break;
-            default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is invalid.",ar1.keyname.c_str()),FileIn);
+            default: Run_ExceptioonFile(fun::PrintStr("Type of data \'%s\' is imtalid.",ar1.keyname.c_str()),FileIn);
           }
         }
         vdata[cd]=mdat2;
@@ -522,7 +522,7 @@ void JMeshTDatasLoad::LoadFile(const std::string file
   const string fext=fun::StrLower(fun::GetExtension(FileIn));
   if(fext=="mbi4")LoadFileBin(vdata,varlist);
   else if(fext=="csv")LoadFileCsv(vdata);
-  else Run_ExceptioonFile("File extension is invalid. Only CSV and MBI4 files are supported.",FileIn);
+  else Run_ExceptioonFile("File extension is imtalid. Only CSV and MBI4 files are supported.",FileIn);
   //-Applies OnlyPos filter.
   if(FilterPos)RunFilterPos(vdata);
   //-Applies time and position modifications.

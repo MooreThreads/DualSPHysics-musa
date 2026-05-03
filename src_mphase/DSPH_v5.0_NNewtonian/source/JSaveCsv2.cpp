@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -154,8 +154,8 @@ void JSaveCsv2::AddHead3(std::string headtx){
   if(!DataSelected){
     const string mark=(fun::StrSplitCount(";",headtx)>=fun::StrSplitCount(",",headtx)? ";": ",");
     vector<string> vec;
-    const unsigned nv=fun::VectorSplitStr(mark,headtx,vec);
-    for(unsigned cv=0;cv<nv;cv++)if(!vec[cv].empty()){
+    const unsigned mt=fun::VectorSplitStr(mark,headtx,vec);
+    for(unsigned cv=0;cv<mt;cv++)if(!vec[cv].empty()){
       string txend=vec[cv];
       string txini=fun::StrSplit(" ",txend);
       if(!txini.empty()){

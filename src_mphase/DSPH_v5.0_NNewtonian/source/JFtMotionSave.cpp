@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -76,8 +76,8 @@ void JFtMotionSave::Reset(){
   delete[] PosRef; PosRef=NULL;
 #ifdef _WITHGPU
   //-Free GPU memory.
-  if(IdpRefg)cudaFree(IdpRefg); IdpRefg=NULL;
-  if(PosRefg)cudaFree(PosRefg); PosRefg=NULL;
+  if(IdpRefg)musaFree(IdpRefg); IdpRefg=NULL;
+  if(PosRefg)musaFree(PosRefg); PosRefg=NULL;
 #endif
 }
 
@@ -202,13 +202,13 @@ void JFtMotionSave::SaveFtDataGpu(double timestep,unsigned nstep,const StFloatin
 {
   //-Allocates GPU memory when it is necessary (first time).
   if(IdpRefg==NULL){
-    cudaMalloc((void**)&IdpRefg,sizeof(unsigned)*FtCount*3);
-    cudaMalloc((void**)&PosRefg,sizeof(double)  *FtCount*9);
-    cudaMemcpy(IdpRefg,IdpRef,sizeof(unsigned)*FtCount*3,cudaMemcpyHostToDevice);
+    musaMalloc((void**)&IdpRefg,sizeof(unsigned)*FtCount*3);
+    musaMalloc((void**)&PosRefg,sizeof(double)  *FtCount*9);
+    musaMemcpy(IdpRefg,IdpRef,sizeof(unsigned)*FtCount*3,musaMemcpyHostToDevice);
   }
   //-Gets position data.
   cusph::FtGetPosRef(FtCount*3,IdpRefg,ftridpg,posxyg,poszg,PosRefg);
-  cudaMemcpy(PosRef,PosRefg,sizeof(double)*FtCount*9,cudaMemcpyDeviceToHost);
+  musaMemcpy(PosRef,PosRefg,sizeof(double)*FtCount*9,musaMemcpyDeviceToHost);
   //-Saves data.
   SaveFtData(timestep,nstep,ftobjs);
 }

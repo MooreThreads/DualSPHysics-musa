@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -24,7 +24,7 @@
 #include "DualSphDef.h"
 #include "JCellDivDataGpu.h"
 #include "JMeshDataDef.h"  //<vs_meeshdat>
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 /// Implements a set of functions and CUDA kernels for classes that manage gauges.
 namespace cugauge{

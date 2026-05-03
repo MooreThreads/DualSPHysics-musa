@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -115,13 +115,13 @@ void JCaseEParms::SetPosmin(std::string x,std::string y,std::string z
   const bool isposmin=true;
   JCaseEParmsPos ps;
   if(CheckPosValue(x,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmin.x=\"%s\" is invalid.",x.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmin.x=\"%s\" is imtalid.",x.c_str()),filerow);
   Posminx=ps.textmod;
   if(CheckPosValue(y,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmin.y=\"%s\" is invalid.",y.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmin.y=\"%s\" is imtalid.",y.c_str()),filerow);
   Posminy=ps.textmod;
   if(CheckPosValue(z,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmin.z=\"%s\" is invalid.",z.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmin.z=\"%s\" is imtalid.",z.c_str()),filerow);
   Posminz=ps.textmod;
 }
 
@@ -134,13 +134,13 @@ void JCaseEParms::SetPosmax(std::string x,std::string y,std::string z
   const bool isposmin=false;
   JCaseEParmsPos ps;
   if(CheckPosValue(x,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmax.x=\"%s\" is invalid.",x.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmax.x=\"%s\" is imtalid.",x.c_str()),filerow);
   Posmaxx=ps.textmod;
   if(CheckPosValue(y,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmax.y=\"%s\" is invalid.",y.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmax.y=\"%s\" is imtalid.",y.c_str()),filerow);
   Posmaxy=ps.textmod;
   if(CheckPosValue(z,isposmin,ps))
-    Run_ExceptioonFile(fun::PrintStr("The value posmax.z=\"%s\" is invalid.",z.c_str()),filerow);
+    Run_ExceptioonFile(fun::PrintStr("The value posmax.z=\"%s\" is imtalid.",z.c_str()),filerow);
   Posmaxz=ps.textmod;
 }
 
@@ -152,15 +152,15 @@ JCaseEParms::JCaseEParmsPos JCaseEParms::GetPosminValue(char key)const{
   JCaseEParmsPos ps;
   switch(key){
     case 'x':  if(CheckPosValue(Posminx,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmin.x=\"%s\" is invalid.",Posminx.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmin.x=\"%s\" is imtalid.",Posminx.c_str()));
     break;
     case 'y':  if(CheckPosValue(Posminy,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmin.y=\"%s\" is invalid.",Posminy.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmin.y=\"%s\" is imtalid.",Posminy.c_str()));
     break;
     case 'z':  if(CheckPosValue(Posminz,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmin.z=\"%s\" is invalid.",Posminz.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmin.z=\"%s\" is imtalid.",Posminz.c_str()));
     break;
-    default:   Run_Exceptioon(fun::PrintStr("Key value \'%c\' is invalid.",key));
+    default:   Run_Exceptioon(fun::PrintStr("Key value \'%c\' is imtalid.",key));
   }
   return(ps);
 }
@@ -173,15 +173,15 @@ JCaseEParms::JCaseEParmsPos JCaseEParms::GetPosmaxValue(char key)const{
   JCaseEParmsPos ps;
   switch(key){
     case 'x':  if(CheckPosValue(Posmaxx,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmax.x=\"%s\" is invalid.",Posminx.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmax.x=\"%s\" is imtalid.",Posminx.c_str()));
     break;
     case 'y':  if(CheckPosValue(Posmaxy,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmax.y=\"%s\" is invalid.",Posminy.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmax.y=\"%s\" is imtalid.",Posminy.c_str()));
     break;
     case 'z':  if(CheckPosValue(Posmaxz,isposmin,ps))
-      Run_Exceptioon(fun::PrintStr("The value posmax.z=\"%s\" is invalid.",Posminz.c_str()));
+      Run_Exceptioon(fun::PrintStr("The value posmax.z=\"%s\" is imtalid.",Posminz.c_str()));
     break;
-    default:   Run_Exceptioon(fun::PrintStr("Key value \'%c\' is invalid.",key));
+    default:   Run_Exceptioon(fun::PrintStr("Key value \'%c\' is imtalid.",key));
   }
   return(ps);
 }
@@ -406,7 +406,7 @@ int JCaseEParms::CheckPosValue(const std::string& value,bool isposmin
         ps.value=atof(v.c_str());
         ps.textmod=v;
       }
-      if(!fun::StrIsRealNumber(v))error=3;  //-Invalid number.
+      if(!fun::StrIsRealNumber(v))error=3;  //-Imtalid number.
     }
   }
   //printf("--------- [%s] --> [%s] --> [%s]\n",value.c_str(),v.c_str(),value2.c_str());
@@ -424,7 +424,7 @@ std::string JCaseEParms::ReadPosValue(const JXml* sxml,TiXmlElement* ele
   JCaseEParmsPos ps;
   int error=CheckPosValue(value,isposmin,ps);
   if(error){
-    const string errtext=fun::PrintStr("is invalid in %s=\"%s\"",(name+"."+subname).c_str(),value.c_str());
+    const string errtext=fun::PrintStr("is imtalid in %s=\"%s\"",(name+"."+subname).c_str(),value.c_str());
     const string errfile=sxml->ErrGetFileRow(ele);
     if(error==1)Run_ExceptioonFile(fun::PrintStr("The use of default %s",errtext.c_str()),errfile);
     else if(error==2)Run_ExceptioonFile(fun::PrintStr("The use of %% %s",errtext.c_str()),errfile);

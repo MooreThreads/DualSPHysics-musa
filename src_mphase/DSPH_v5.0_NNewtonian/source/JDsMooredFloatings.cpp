@@ -4,7 +4,7 @@
  All rights reserved.
 
  DualSPHysics is an international collaboration between:
- - EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ - EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  - School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  Redistribution and use in source and binary forms, with or without modification, are permitted provided that 
@@ -104,7 +104,7 @@ void JDsMooredFloating::VisuConfig()const{
 /// Returns the requested fairlead data.
 //==============================================================================
 JDsMooredFloating::StLinkData JDsMooredFloating::GetFairlead(unsigned fairnum)const{
-  if(fairnum>=Count())Run_Exceptioon("The requested fairlead is invalid.");
+  if(fairnum>=Count())Run_Exceptioon("The requested fairlead is imtalid.");
   return(Fairleads[fairnum]);
 }
 

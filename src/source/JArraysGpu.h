@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -221,7 +221,7 @@ protected:
   void ClearReserve();
   void PSwapPtr(JArrayGpu* ar);
   void PMemsetOffset(void* ptr_offset,unsigned offset,byte value,size_t size);
-  void PMemsetAsyncOffset(void* ptr_offset,unsigned offset,byte value,size_t size,cudaStream_t stm);
+  void PMemsetAsyncOffset(void* ptr_offset,unsigned offset,byte value,size_t size,musaStream_t stm);
 
   void PCopyFrom(const JArrayGpu* src,size_t size);
   void PCopyFromOffset(void* dst_ptr,unsigned dst_offset,const JArrayGpu* src
@@ -272,7 +272,7 @@ public:
   void UnlockPtr();
   
   void CuMemset(byte value,size_t size);
-  void CuMemsetAsync(byte value,size_t size,cudaStream_t stm);
+  void CuMemsetAsync(byte value,size_t size,musaStream_t stm);
 
   //-For data on CPU.
   void DataAlloc();
@@ -309,7 +309,7 @@ public:
       ,offset,value,size);
   }
   //----------------------------------------------------------------------------
-  void CuMemsetAsyncOffset(unsigned offset,byte value,size_t size,cudaStream_t stm){
+  void CuMemsetAsyncOffset(unsigned offset,byte value,size_t size,musaStream_t stm){
     PMemsetAsyncOffset(
       (void*)(ptr()? ptr()+offset: NULL)
       ,offset,value,size,stm);

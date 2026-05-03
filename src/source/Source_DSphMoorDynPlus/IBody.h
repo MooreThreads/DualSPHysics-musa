@@ -35,7 +35,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 
 #include "JXml.h"
 #include "ILine.h"
-#include "IEnvironment.h"
+#include "IEmtironment.h"
 #include "IConnection.h"
 #include "JObject.h"
 #include "TypesMoorDynPlus.h"
@@ -52,7 +52,7 @@ private:
 
 	std::vector<ILine*>Lines;       ///<Vector of pointers to lines of this IBody
 	std::vector<IConnection*>Fairs; ///<Vector of pointers to Fairs of its lines
-	IEnvironment* Env;              ///<Pointer to environmental settings
+	IEmtironment* Emt;              ///<Pointer to emtironmental settings
 
 	void Reset(); 
 	void ReadXml(JXml* sxml
@@ -65,7 +65,7 @@ public:
 	
 	void LoadXml(JXml* sxml,const std::string& place
 	  ,TiXmlElement* eleb,const unsigned num_tag);
-	void Setup(std::string& dir,IEnvironment* env_in
+	void Setup(std::string& dir,IEmtironment* emt_in
 	  ,std::vector<ILine*> lines); 
 
 	ILine* GetLine(unsigned idl)const;

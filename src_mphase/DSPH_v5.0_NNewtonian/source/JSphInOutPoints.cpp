@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -133,7 +133,7 @@ std::string JSphInOutPoints::CheckParticlesDirection(const JSphMkBlock *pmk,cons
   const unsigned ndir=(dir.z!=0? 1: 0)+(dir.y!=0? 1: 0)+(dir.x!=0? 1: 0);
   if(!ndir)error="The direction is null.";
   else if(ndir>1)error="The direction is not parallel to the axes.";
-  else if(dir.y!=0 && Simulate2D)error="The direction in Y is invalid for simulations 2D.";
+  else if(dir.y!=0 && Simulate2D)error="The direction in Y is imtalid for simulations 2D.";
   else if(dir.z!=0 && size.z!=0)error="Domain size of particles in direction Z is not zero.";
   else if(dir.y!=0 && size.y!=0)error="Domain size of particles in direction Y is not zero.";
   else if(dir.x!=0 && size.x!=0)error="Domain size of particles in direction X is not zero.";
@@ -344,7 +344,7 @@ void JSphInOutPoints::Create3d_Box(const JXml *sxml,TiXmlElement* ele){
       if(npz==1){      vxx=vx*(npx); vyy=vy*(npy); } //-Adds one dp.
       else if(npy==1){ vxx=vx*(npx); vyy=vz*(npz); } //-Adds one dp.
       else if(npx==1){ vxx=vy*(npy); vyy=vz*(npz); } //-Adds one dp.
-      else Run_Exceptioon("Configuration is invalid to calculate domain.");
+      else Run_Exceptioon("Configuration is imtalid to calculate domain.");
       const tdouble3 dir1=Direction*(Dp/2);
       const unsigned nfar=2*(Layers)+1;
       PtDom[0]=pt0+dir1-(fgeo::VecUnitary(vxx)*(Dp/2))-(fgeo::VecUnitary(vyy)*(Dp/2));
@@ -534,7 +534,7 @@ void JSphInOutPoints::ComputeDomainFromPoints(){
     else if(Direction.x>Direction.y && Direction.x>Direction.z)dir=4;//-Right.
     else if(Direction.y<Direction.x && Direction.y<Direction.z)dir=5;//-Front.
     else if(Direction.y>Direction.x && Direction.y>Direction.z)dir=6;//-Back.
-    else Run_Exceptioon("The direction is invalid.");
+    else Run_Exceptioon("The direction is imtalid.");
     const double dph=Dp/2;
     tdouble3 p0=TDouble3(pmin.x-dph,pmin.y-dph,pmin.z-dph);
     double sx=pmax.x-pmin.x+Dp;
@@ -624,7 +624,7 @@ void JSphInOutPoints::CheckPoints(const std::string &xmlrow){
     if(layer)  arrays.AddArray("Layer"  ,np,layer  ,false);
     const string file=AppInfo.GetDirOut()+"ErrorInOut_InoutPoints.vtk";
     JVtkLib::SaveVtkData(file,arrays,"Pos");
-    Log->AddFileInfo(file,"Saves invalid InOut points (outside the domain).");
+    Log->AddFileInfo(file,"Saves imtalid InOut points (outside the domain).");
     //-Frees memory.
     delete[] pos;     pos=NULL;
     delete[] layer;   layer=NULL;

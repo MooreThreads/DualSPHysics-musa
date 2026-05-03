@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -339,7 +339,7 @@ void JSphGpuSingle::RunPeriodic(){
             }
             if(TStep==STEP_Symplectic){
               if(PosxyPre_g->Active()!=PoszPre_g->Active() || PoszPre_g->Active()!=VelrhoPre_g->Active())
-                Run_Exceptioon("Symplectic data is invalid.");
+                Run_Exceptioon("Symplectic data is imtalid.");
               cusph::PeriodicDuplicateSymplectic(count,Np,DomCells,perinc,listpg.cptr()
                 ,Idp_g->ptr(),Code_g->ptr(),Dcell_g->ptr(),Posxy_g->ptr(),Posz_g->ptr()
                 ,Velrho_g->ptr(),AG_PTR(SpsTauRho2_g),PosxyPre_g->ptr(),PoszPre_g->ptr(),VelrhoPre_g->ptr());
@@ -412,7 +412,7 @@ void JSphGpuSingle::RunCellDivide(bool updateperiodic){
   }
   else if(TStep==STEP_Symplectic && (PosxyPre_g->Active() || PoszPre_g->Active() || VelrhoPre_g->Active())){ //-In reality, only necessary in the corrector not the predictor step??? | En realidad solo es necesario en el divide del corrector, no en el predictor??? 
     if(!PosxyPre_g->Active() || !PoszPre_g->Active() || !VelrhoPre_g->Active())
-      Run_Exceptioon("Symplectic data is invalid.") ;
+      Run_Exceptioon("Symplectic data is imtalid.") ;
     agdouble2 posxyg ("-",Arrays_Gpu,true);
     agdouble  poszg  ("-",Arrays_Gpu,true);
     agfloat4  velrhog("-",Arrays_Gpu,true);
@@ -652,7 +652,7 @@ void JSphGpuSingle::Interaction_Forces(TpInterStep interstep){
   //-Add Delta-SPH correction to Ar_g[].
   if(AG_CPTR(Delta_g))cusph::AddDelta(Np-Npb,Delta_g->cptr()+Npb,Ar_g->ptr()+Npb);
 
-  cudaDeviceSynchronize();
+  musaDeviceSynchronize();
   Check_CudaErroor("Failed while executing kernels of interaction.");
 
   //-Calculates maximum value of ViscDt.
@@ -706,7 +706,7 @@ void JSphGpuSingle::MdbcBoundCorrection(TpInterStep interstep){
         ,MotionVel_g->cptr(),MotionAce_g->cptr(),Velrho_g->ptr()
         ,BoundMode_g->ptr(),TangenVel_g->ptr());
     } //<vs_m2dbc_end>
-    //else Run_Exceptioon("Error: SlipMode is invalid.");
+    //else Run_Exceptioon("Error: SlipMode is imtalid.");
     Timersg->TmStop(TMG_CfPreMDBC,true);
   }
 }
@@ -767,7 +767,7 @@ double JSphGpuSingle::ComputeStep_Ver(){
   if(CaseNmoving)CalcMotion(dt);         //-Calculate motion for moving bodies.
   DemDtForce=dt;                         //-For DEM interaction.
   if(Shifting)RunShifting(dt);           //-Shifting.
-  ComputeVerlet(dt);                     //-Update particles using Verlet (periodic particles become invalid).
+  ComputeVerlet(dt);                     //-Update particles using Verlet (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);   //-Control of floating bodies.
   PosInteraction_Forces();               //-Free memory used for interaction.
   if(Damping)RunDamping(dt);             //-Aplies Damping.
@@ -795,7 +795,7 @@ double JSphGpuSingle::ComputeStep_Sym(){
   Interaction_Forces(InterStep);          //-Interaction.
   const double dt_p=DtVariable(false);    //-Calculate dt of predictor step.
   if(Shifting)RunShifting(dt*.5);         //-Standard shifting.
-  ComputeSymplecticPre(dt);               //-Apply Symplectic-Predictor to particles (periodic particles become invalid).
+  ComputeSymplecticPre(dt);               //-Apply Symplectic-Predictor to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt*.5,true);  //-Control of floating bodies.
   PosInteraction_Forces();                //-Free memory used for interaction.
   //-Corrector
@@ -810,7 +810,7 @@ double JSphGpuSingle::ComputeStep_Sym(){
   Interaction_Forces(InterStep);          //-Interaction.
   const double dt_c=DtVariable(true);     //-Calculate dt of corrector step.
   if(Shifting)RunShifting(dt);            //-Shifting.
-  ComputeSymplecticCorr(dt);              //-Apply Symplectic-Corrector to particles (periodic particles become invalid).
+  ComputeSymplecticCorr(dt);              //-Apply Symplectic-Corrector to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);    //-Control of floating bodies.
   PosInteraction_Forces();                //-Free memory used for interaction.
   if(Damping)RunDamping(dt);              //-Aplies Damping.
@@ -834,7 +834,7 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
     //-Computes sum of linear and angular acceleration of floating particles.
     cusph::FtPartsSumAce(PeriActive!=0,FtCount,FtoDatpg,FtoCenterg,RidpMotg
       ,Posxy_g->cptr(),Posz_g->cptr(),Ace_g->cptr(),FtoAceg);
-    cudaMemcpy(Fto_AceLinAng,FtoAceg,sizeof(tfloat6)*FtCount,cudaMemcpyDeviceToHost);
+    musaMemcpy(Fto_AceLinAng,FtoAceg,sizeof(tfloat6)*FtCount,musaMemcpyDeviceToHost);
     //-Compute new linear and angular acceleration, velocity and center to update floatings.
     FtComputeAceVel(dt,predictor,saveftvalues,Fto_AceLinAng,Fto_VelLinAng,Fto_Center);
   }
@@ -872,21 +872,21 @@ void JSphGpuSingle::RunFloating(double dt,bool predictor){
         matc=mat.GetMatrix();
       }
       //-Run CUDA kernel.
-      cudaStream_t stm=(NStmFloatings? StmFloatings[cf%NStmFloatings]: NULL);
+      musaStream_t stm=(NStmFloatings? StmFloatings[cf%NStmFloatings]: NULL);
       cusph::FtPartsUpdate(PeriActive!=0,dt,updatenormals
         ,fnp,fpini,fradius,matc,fvel,fomega,fcenter
         ,RidpMotg,Posxy_g->ptr(),Posz_g->ptr(),Velrho_g->ptr()
         ,Dcell_g->ptr(),Code_g->ptr(),AG_PTR(BoundNor_g)
         ,AG_PTR(MotionVel_g),AG_PTR(MotionAce_g),stm);
     }
-    if(NStmFloatings)cudaDeviceSynchronize();
+    if(NStmFloatings)musaDeviceSynchronize();
 
     //-Update floating data (FtObjs[]) for next step.
     if(!predictor){
       FtUpdateFloatings(dt,Fto_VelLinAng,Fto_Center);
       //-Update center in GPU memory (FtoCenterg[]).
       for(unsigned cf=0;cf<FtCount;cf++)FtoCenterc[cf]=FtObjs[cf].center;
-      cudaMemcpy(FtoCenterg,FtoCenterc,sizeof(tdouble3)*FtCount,cudaMemcpyHostToDevice);
+      musaMemcpy(FtoCenterg,FtoCenterc,sizeof(tdouble3)*FtCount,musaMemcpyHostToDevice);
     }
   }
 
@@ -1071,7 +1071,7 @@ void JSphGpuSingle::SaveData(){
     unsigned npfilterdel=0;
     const unsigned npsel=ParticlesDataDown(Np,0,false,PeriActive!=0
       ,filterg.ptr(),npfilterdel);
-    if(npsel+npfilterdel!=npnormal)Run_Exceptioon("The number of particles is invalid.");
+    if(npsel+npfilterdel!=npnormal)Run_Exceptioon("The number of particles is imtalid.");
     npsave=npsel;
     Timersg->TmStop(TMG_SuDownData,true);
   }
@@ -1169,7 +1169,7 @@ void JSphGpuSingle::FlexStrucInit(){
   Log->Print("\nInitialising Flexible Structures...");
   //-Allocate array.
   size_t m=0;
-  m=sizeof(StFlexStrucData)*FlexStrucCount; cudaMalloc((void**)&FlexStrucDatag,m); MemGpuFixed+=m;
+  m=sizeof(StFlexStrucData)*FlexStrucCount; musaMalloc((void**)&FlexStrucDatag,m); MemGpuFixed+=m;
   //-Get flexible structure data for each body and copy to GPU
   vector<StFlexStrucData> flexstrucdata(FlexStrucCount);
   for(unsigned c=0;c<FlexStrucCount;c++){
@@ -1183,24 +1183,24 @@ void JSphGpuSingle::FlexStrucInit(){
     flexstrucdata[c].hgfactor=FlexStruc->GetBody(c)->GetHgFactor();
     flexstrucdata[c].cmat=FlexStruc->GetBody(c)->GetConstitMatrix();
   }
-  cudaMemcpy(FlexStrucDatag,flexstrucdata.data(),sizeof(StFlexStrucData)*FlexStrucCount,cudaMemcpyHostToDevice);
+  musaMemcpy(FlexStrucDatag,flexstrucdata.data(),sizeof(StFlexStrucData)*FlexStrucCount,musaMemcpyHostToDevice);
   //-Configure code for flexible structures.
-  cudaMemcpy(Code_c->ptr(),Code_g->ptr(),sizeof(typecode)*Npb,cudaMemcpyDeviceToHost);
+  musaMemcpy(Code_c->ptr(),Code_g->ptr(),sizeof(typecode)*Npb,musaMemcpyDeviceToHost);
   FlexStruc->ConfigCode(Npb,Code_c->ptr());
-  cudaMemcpy(Code_g->ptr(),Code_c->ptr(),sizeof(typecode)*Npb,cudaMemcpyHostToDevice);
+  musaMemcpy(Code_g->ptr(),Code_c->ptr(),sizeof(typecode)*Npb,musaMemcpyHostToDevice);
   cusph::SetFlexStrucClampCodes(Npb,PosCell_g->cptr(),FlexStrucDatag,Code_g->ptr());
-  cudaMemcpy(Code_c->ptr(),Code_g->cptr(),sizeof(typecode)*Npb,cudaMemcpyDeviceToHost);
+  musaMemcpy(Code_c->ptr(),Code_g->cptr(),sizeof(typecode)*Npb,musaMemcpyDeviceToHost);
   //-Count number of flexible structure particles.
   CaseNflexstruc=cusph::CountFlexStrucParts(Npb,Code_g->cptr());
   //-Allocate arrays.
-  m=sizeof(unsigned)*CaseNflexstruc;              cudaMalloc((void**)&FlexStrucRidpg,   m);  MemGpuFixed+=m;
-  m=sizeof(float4)*CaseNflexstruc;                cudaMalloc((void**)&PosCell0g,        m);  MemGpuFixed+=m;
-  m=sizeof(unsigned)*CaseNflexstruc;              cudaMalloc((void**)&NumPairsg,        m);  MemGpuFixed+=m;
-  m=sizeof(unsigned*)*CaseNflexstruc;             cudaMalloc((void**)&PairIdxg,         m);  MemGpuFixed+=m;
-  m=sizeof(tmatrix3f)*CaseNflexstruc;             cudaMalloc((void**)&KerCorrg,         m);  MemGpuFixed+=m;
-  m=sizeof(tmatrix3f)*CaseNflexstruc;             cudaMalloc((void**)&DefGradg,         m);  MemGpuFixed+=m;
-  if(UseNormals)m=sizeof(float3)*CaseNflexstruc;  cudaMalloc((void**)&BoundNor0g,       m);  MemGpuFixed+=m;
-  m=sizeof(float)*CaseNflexstruc;                 cudaMalloc((void**)&FlexStrucDtg,     m);  MemGpuFixed+=m;
+  m=sizeof(unsigned)*CaseNflexstruc;              musaMalloc((void**)&FlexStrucRidpg,   m);  MemGpuFixed+=m;
+  m=sizeof(float4)*CaseNflexstruc;                musaMalloc((void**)&PosCell0g,        m);  MemGpuFixed+=m;
+  m=sizeof(unsigned)*CaseNflexstruc;              musaMalloc((void**)&NumPairsg,        m);  MemGpuFixed+=m;
+  m=sizeof(unsigned*)*CaseNflexstruc;             musaMalloc((void**)&PairIdxg,         m);  MemGpuFixed+=m;
+  m=sizeof(tmatrix3f)*CaseNflexstruc;             musaMalloc((void**)&KerCorrg,         m);  MemGpuFixed+=m;
+  m=sizeof(tmatrix3f)*CaseNflexstruc;             musaMalloc((void**)&DefGradg,         m);  MemGpuFixed+=m;
+  if(UseNormals)m=sizeof(float3)*CaseNflexstruc;  musaMalloc((void**)&BoundNor0g,       m);  MemGpuFixed+=m;
+  m=sizeof(float)*CaseNflexstruc;                 musaMalloc((void**)&FlexStrucDtg,     m);  MemGpuFixed+=m;
   //-Calculate array for indexing into flexible structure particles.
   cusph::CalcFlexStrucRidp(Npb,Code_g->cptr(),FlexStrucRidpg);
   //-Copy current position and normals into initial position and normals.
@@ -1210,16 +1210,16 @@ void JSphGpuSingle::FlexStrucInit(){
   const unsigned numpairstot=cusph::CountFlexStrucPairs(CaseNflexstruc,PosCell0g,NumPairsg);
   //-Download number of pairs for each particle.
   vector<unsigned> numpairs(CaseNflexstruc);
-  cudaMemcpy(numpairs.data(),NumPairsg,sizeof(unsigned)*CaseNflexstruc,cudaMemcpyDeviceToHost);
+  musaMemcpy(numpairs.data(),NumPairsg,sizeof(unsigned)*CaseNflexstruc,musaMemcpyDeviceToHost);
   //-Allocate memory for raw buffer for storing pair indices and set the pointers to the indices.
-  m=sizeof(unsigned)*numpairstot; cudaMalloc((void**)&PairIdxBufferg,m);  MemGpuFixed+=m;
+  m=sizeof(unsigned)*numpairstot; musaMalloc((void**)&PairIdxBufferg,m);  MemGpuFixed+=m;
   unsigned* offset=PairIdxBufferg;
   vector<unsigned*> pairidx(CaseNflexstruc);
   for(unsigned p=0;p<CaseNflexstruc;p++){
     pairidx[p]=offset;
     offset+=numpairs[p];
   }
-  cudaMemcpy(PairIdxg,pairidx.data(),sizeof(unsigned*)*CaseNflexstruc,cudaMemcpyHostToDevice);
+  musaMemcpy(PairIdxg,pairidx.data(),sizeof(unsigned*)*CaseNflexstruc,musaMemcpyHostToDevice);
   //-Set the indices for each particle pair.
   cusph::SetFlexStrucPairs(CaseNflexstruc,PosCell0g,PairIdxg);
   //-Interaction parameters.

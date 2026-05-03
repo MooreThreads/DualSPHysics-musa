@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -36,7 +36,7 @@
 #include "DualSphDef.h"
 #include "JMatrix4.h"
 #ifdef _WITHGPU
-  #include <cuda_runtime_api.h>
+  #include <musa_runtime_api.h>
 #endif
 
 #include <string>
@@ -152,8 +152,8 @@ public:
   void RunCpu(unsigned n,unsigned pini,double dt,const tfloat4* velrhop,tfloat4* shiftposfs)const;
 
 #ifdef _WITHGPU
-  void InitGpu(unsigned n,unsigned pini,const double2* posxy,const double* posz,float4* shiftposfs,cudaStream_t stm=NULL)const;
-  void RunGpu(unsigned n,unsigned pini,double dt,const float4* velrhop,float4* shiftposfs,cudaStream_t stm=NULL)const;
+  void InitGpu(unsigned n,unsigned pini,const double2* posxy,const double* posz,float4* shiftposfs,musaStream_t stm=NULL)const;
+  void RunGpu(unsigned n,unsigned pini,double dt,const float4* velrhop,float4* shiftposfs,musaStream_t stm=NULL)const;
 #endif
 
 };

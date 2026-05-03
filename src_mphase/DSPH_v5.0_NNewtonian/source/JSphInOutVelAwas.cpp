@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -112,7 +112,7 @@ void JSphInOutVelAwas::ReadXml(const JXml *sxml,TiXmlElement* ele
     StepData=new tfloat4[SizeStepData];
   }
   //-Defines gauge to compute water level.
-  if(!InletDir.x || InletDir.y!=0 || InletDir.z!=0)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is invalid for AWAS. Only X-direction is valid.",IdZone));
+  if(!InletDir.x || InletDir.y!=0 || InletDir.z!=0)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is imtalid for AWAS. Only X-direction is valid.",IdZone));
   if(GaugeX==DBL_MAX){
     if(GaugeX==DBL_MAX)GaugeX=gaugesystem->GetDp()*5;
     if(GaugeXdp!=DBL_MAX)GaugeX=GaugeXdp*gaugesystem->GetDp();

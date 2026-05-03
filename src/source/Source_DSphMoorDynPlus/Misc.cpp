@@ -33,7 +33,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 
 namespace misc{
 //======================================================================
-/// simple convenience function for identity matrix
+/// simple comtenience function for identity matrix
 //======================================================================
 double eye(int I,int J) {
   if(I == J) { return 1.0; }
@@ -66,25 +66,25 @@ void unitvector(tdouble3& u,tdouble3& r1,tdouble3& r2) {
 }
 
 //======================================================================
-/// Computes the inverse of a matrix m
+/// Computes the imterse of a matrix m
 //======================================================================
-void inverse3by3(std::vector<std::vector<double>> & minv,std::vector<std::vector<double>> & m) {
-  // computes the inverse of a matrix m
+void imterse3by3(std::vector<std::vector<double>> & mimt,std::vector<std::vector<double>> & m) {
+  // computes the imterse of a matrix m
   double det=m[0][0]*(m[1][1]*m[2][2]-m[2][1]*m[1][2]) -
     m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0]) +
     m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
 
-  double invdet=1/det;
-  //cout << endl << "inverted matrix: ";
-  minv[0][0]=(m[1][1]*m[2][2]-m[2][1]*m[1][2])*invdet; //cout << minv[0][0];
-  minv[0][1]=(m[0][2]*m[2][1]-m[0][1]*m[2][2])*invdet; //cout << minv[0][1];
-  minv[0][2]=(m[0][1]*m[1][2]-m[0][2]*m[1][1])*invdet; //cout << minv[0][2];
-  minv[1][0]=(m[1][2]*m[2][0]-m[1][0]*m[2][2])*invdet; //cout << minv[1][0];
-  minv[1][1]=(m[0][0]*m[2][2]-m[0][2]*m[2][0])*invdet; //cout << minv[1][1];
-  minv[1][2]=(m[1][0]*m[0][2]-m[0][0]*m[1][2])*invdet; //cout << minv[1][2];
-  minv[2][0]=(m[1][0]*m[2][1]-m[2][0]*m[1][1])*invdet; //cout << minv[2][0];
-  minv[2][1]=(m[2][0]*m[0][1]-m[0][0]*m[2][1])*invdet; //cout << minv[2][1];
-  minv[2][2]=(m[0][0]*m[1][1]-m[1][0]*m[0][1])*invdet; //cout << minv[2][2] << endl;
+  double imtdet=1/det;
+  //cout << endl << "imterted matrix: ";
+  mimt[0][0]=(m[1][1]*m[2][2]-m[2][1]*m[1][2])*imtdet; //cout << mimt[0][0];
+  mimt[0][1]=(m[0][2]*m[2][1]-m[0][1]*m[2][2])*imtdet; //cout << mimt[0][1];
+  mimt[0][2]=(m[0][1]*m[1][2]-m[0][2]*m[1][1])*imtdet; //cout << mimt[0][2];
+  mimt[1][0]=(m[1][2]*m[2][0]-m[1][0]*m[2][2])*imtdet; //cout << mimt[1][0];
+  mimt[1][1]=(m[0][0]*m[2][2]-m[0][2]*m[2][0])*imtdet; //cout << mimt[1][1];
+  mimt[1][2]=(m[1][0]*m[0][2]-m[0][0]*m[1][2])*imtdet; //cout << mimt[1][2];
+  mimt[2][0]=(m[1][0]*m[2][1]-m[2][0]*m[1][1])*imtdet; //cout << mimt[2][0];
+  mimt[2][1]=(m[2][0]*m[0][1]-m[0][0]*m[2][1])*imtdet; //cout << mimt[2][1];
+  mimt[2][2]=(m[0][0]*m[1][1]-m[1][0]*m[0][1])*imtdet; //cout << mimt[2][2] << endl;
 
 }
 
@@ -92,7 +92,7 @@ void inverse3by3(std::vector<std::vector<double>> & minv,std::vector<std::vector
 /// Creates rotation matrix  (row major order?)
 //======================================================================
 void RotMat(double x2,double x1,double x3,tmatrix3d& transMat) {
-  // note above swapping of x1 and x2 to deal with weird coordinate system from FAST convention
+  // note above swapping of x1 and x2 to deal with weird coordinate system from FAST comtention
   // ( x2 is roll,x1 is pitch,x3 is yaw )
 
   const float s1=float(sin(x1));
@@ -328,7 +328,7 @@ void doIIR(double* in,double* out,int dataSize,double* a,double* b,int kernelSiz
 }
 
 //======================================================================
-/// State Space filter function-a good reference is https://ccrma.stanford.edu/~jos/fp/Converting_State_Space_Form_Hand.html
+/// State Space filter function-a good reference is https://ccrma.stanford.edu/~jos/fp/Comterting_State_Space_Form_Hand.html
 //=====================================================================
 void doSSfilter(double* in,double* out,int dataSize,double* a,double* beta,double b0,int kernelSize) {
   // kernelSize is size of vectors a and beta (excluding 0th entry!),which contain the coefficients.

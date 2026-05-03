@@ -28,10 +28,10 @@ You should have received a copy of the GNU General Public License along with
 MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 ===================================================================================*/
 
-///<\file IEnvironment.h \brief Defines the class \ref IEnvironment.
+///<\file IEmtironment.h \brief Defines the class \ref IEmtironment.
 
-#ifndef _Environment_
-#define _Environment_
+#ifndef _Emtironment_
+#define _Emtironment_
 
 #include "JXml.h"
 #include "TypesDef.h"
@@ -41,7 +41,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 #include <cmath>
 #include <iostream>
 
-class IEnvironment : protected JObject
+class IEmtironment : protected JObject
 {
 private:
 	JLog2* Log;
@@ -59,17 +59,17 @@ private:
 	double FricDamp;         ///<Damping coefficient used to model the friction at speeds near zero
 	double StatDynFricScale; ///<Ratio of static to dynamic friction (=mu_static/mu_dynamic)
 	double ICDfac;           ///<Factor by which to boost drag coefficients during dynamic relaxation IC generation
-	double ICdt;             ///<Convergence analysis time step for IC generation
+	double ICdt;             ///<Comtergence analysis time step for IC generation
 	double ICTmax;           ///<Max time for IC generation
-	double ICthresh;         ///<Threshold for relative change in tensions to call it converged
+	double ICthresh;         ///<Threshold for relative change in tensions to call it comterged
 	double DtM0;             ///<Default value for desired mooring model time step
 	double FreeSurface;      ///<Z position of water free surface	
 	
 	void ReadXml(JXml* sxml,TiXmlElement* lis); ///<Reads the Xml file
 
 public:
-	IEnvironment(JLog2* log); 
-	virtual ~IEnvironment(); 
+	IEmtironment(JLog2* log); 
+	virtual ~IEmtironment(); 
 	
 	void Reset();
 	void LoadXml(JXml* sxml,const std::string& place);
@@ -88,9 +88,9 @@ public:
 	double GetFricCoeff()const { return FricCoeff;       }; ///<Returns the General bottom friction coefficient
 	double GetFricDamp() const { return FricDamp;        }; ///<Returns the Damping coefficient 
 	double GetICDfac()   const { return ICDfac;          }; ///<Returns the factor by which to boost drag coefficients during dynamic relaxation IC generation
-	double GetICdt()     const { return ICdt;            }; ///<Returns the Convergence analysis time step for IC generation
+	double GetICdt()     const { return ICdt;            }; ///<Returns the Comtergence analysis time step for IC generation
 	double GetICTmax()   const { return ICTmax;          }; ///<Returns the Max time for IC generation
-	double GetICthresh() const { return ICthresh;        }; ///<Returns the Threshold for relative change in tensions to call it converged
+	double GetICthresh() const { return ICthresh;        }; ///<Returns the Threshold for relative change in tensions to call it comterged
 	double GetDtM0()     const { return DtM0;            }; ///<Returns the Default value for desired mooring model time step	
 	double GetFreeSurface()const { return FreeSurface;   }; ///<Returns the Z position of water free surface	
 	double GetStatDynFricScale()const { return StatDynFricScale; }; ///<Returns the Ratio of static to dynamic friction 

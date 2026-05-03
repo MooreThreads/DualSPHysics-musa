@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -358,7 +358,7 @@ void JSph::ConfigDomainFixedValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainFixedMax.x=v;
   else if(keyend=="Ymax")CfgDomainFixedMax.y=v;
   else if(keyend=="Zmax")CfgDomainFixedMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -379,7 +379,7 @@ void JSph::ConfigDomainParticlesValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainParticlesMax.x=v;
   else if(keyend=="Ymax")CfgDomainParticlesMax.y=v;
   else if(keyend=="Zmax")CfgDomainParticlesMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -400,7 +400,7 @@ void JSph::ConfigDomainParticlesPrcValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainParticlesPrcMax.x=v;
   else if(keyend=="Ymax")CfgDomainParticlesPrcMax.y=v;
   else if(keyend=="Zmax")CfgDomainParticlesPrcMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -408,8 +408,8 @@ void JSph::ConfigDomainParticlesPrcValue(std::string key,double v){
 //==============================================================================
 void JSph::ConfigDomainResize(std::string key,const JCaseEParms *eparms){
   const char axis=fun::StrLower(key)[0];
-  if(axis!='x' && axis!='y' && axis!='z')Run_Exceptioon("Axis value is invalid.");
-  if(key.substr(1,3)!="min" && key.substr(1,3)!="max")Run_Exceptioon("Key value is invalid.");
+  if(axis!='x' && axis!='y' && axis!='z')Run_Exceptioon("Axis value is imtalid.");
+  if(key.substr(1,3)!="min" && key.substr(1,3)!="max")Run_Exceptioon("Key value is imtalid.");
   if(key.substr(1,3)=="min"){
     JCaseEParms::JCaseEParmsPos ps=eparms->GetPosminValue(axis);
     switch(ps.mode){
@@ -917,14 +917,14 @@ void JSph::LoadConfigVars(const JXml *xml){
 //==============================================================================
 void JSph::LoadConfigVarsExec(){
   if(NuxLib){
-    const unsigned nv=NuxLib->CountVars();
+    const unsigned mt=NuxLib->CountVars();
     bool rep=false;
     rep|=NuxLib->CreateVar("TimeMax",true,true,TimeMax);
     rep|=NuxLib->CreateVar("TimeOut",true,true,TimePart);
     if(rep)Log->PrintWarning("Some user-defined variable from XML was replaced by values of parameters.");
     //-Shows list of available variables.
     //Log->Printf("List of available variables for user expressions: %s\n",NuxLib->ListVarsToStr().c_str());
-    Log->Printf("XML-Vars (parameters): %s",NuxLib->ListVarsToStr(nv).c_str());
+    Log->Printf("XML-Vars (parameters): %s",NuxLib->ListVarsToStr(mt).c_str());
   }
 }
 
@@ -1178,7 +1178,7 @@ void JSph::LoadCaseConfig(const JSphCfgRun *cfg){
     else Log->PrintWarning("The use of impossed force to floatings was disabled because there are no floating objects...");
   }
 
-  //-Checks invalid options for symmetry. //<vs_syymmetry_ini>
+  //-Checks imtalid options for symmetry. //<vs_syymmetry_ini>
   if(Symmetry){
     if(Simulate2D)  Run_Exceptioon("Symmetry is not allowed with 2-D simulations.");
     if(PeriY)       Run_Exceptioon("Symmetry is not allowed with periodic conditions in axis Y.");
@@ -1216,11 +1216,11 @@ StDemData JSph::LoadDemData(bool checkdata,const JCasePartBlock* block)const{
   //-Checks necessary values for collisions using DEM or Chrono.
   if(checkdata){
     const string objdesc=fun::PrintStr("Object mk=%u (mkbound=%u)",mk,mkbound);
-    if(!block->ExistsSubValue("Kfric","value"))Run_Exceptioon(objdesc+" - Value of Kfric is invalid.");
-    //if(!block->ExistsSubValue("Sfric","value"))Run_Exceptioon(objdesc+" - Value of Sfric is invalid.");
-    if(!block->ExistsSubValue("Restitution_Coefficient","value"))Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is invalid.");
-    if(!block->ExistsSubValue("Young_Modulus","value"))Run_Exceptioon(objdesc+" - Value of Young_Modulus is invalid.");
-    if(!block->ExistsSubValue("PoissonRatio","value"))Run_Exceptioon(objdesc+" - Value of PoissonRatio is invalid.");
+    if(!block->ExistsSubValue("Kfric","value"))Run_Exceptioon(objdesc+" - Value of Kfric is imtalid.");
+    //if(!block->ExistsSubValue("Sfric","value"))Run_Exceptioon(objdesc+" - Value of Sfric is imtalid.");
+    if(!block->ExistsSubValue("Restitution_Coefficient","value"))Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is imtalid.");
+    if(!block->ExistsSubValue("Young_Modulus","value"))Run_Exceptioon(objdesc+" - Value of Young_Modulus is imtalid.");
+    if(!block->ExistsSubValue("PoissonRatio","value"))Run_Exceptioon(objdesc+" - Value of PoissonRatio is imtalid.");
   }
   //-Loads necessary values for collisions using DEM or Chrono.
   data.kfric=block->GetSubValueFloat("Kfric","value",true,FLT_MAX);
@@ -1527,7 +1527,7 @@ void JSph::VisuConfig(){
   //-StepAlgorithm. 
   Log->Print(fun::VarStr("StepAlgorithm",GetStepName(TStep)));
   ConfigInfo=ConfigInfo+sep+GetStepName(TStep);
-  if(TStep==STEP_None)Run_Exceptioon("StepAlgorithm value is invalid.");
+  if(TStep==STEP_None)Run_Exceptioon("StepAlgorithm value is imtalid.");
   if(TStep==STEP_Verlet){
     Log->Print(fun::VarStr("  VerletSteps",VerletSteps));
     ConfigInfo=ConfigInfo+sep+fun::PrintStr("(%d)",VerletSteps);
@@ -1730,7 +1730,7 @@ void JSph::FreePartsInit(){
 /// Configures cell division.
 //==============================================================================
 void JSph::ConfigCellDivision(){
-  if(CellMode!=CELLMODE_Full && CellMode!=CELLMODE_Half)Run_Exceptioon("The CellMode is invalid.");
+  if(CellMode!=CELLMODE_Full && CellMode!=CELLMODE_Half)Run_Exceptioon("The CellMode is imtalid.");
   ScellDiv=(CellMode==CELLMODE_Full? 1: 2);
   Scell=KernelSize/ScellDiv;
   MovLimit=Scell*0.9f;
@@ -1752,9 +1752,9 @@ void JSph::SelecDomain(tuint3 celini,tuint3 celfin){
   DomCelIni=celini;
   DomCelFin=celfin;
   DomCells=DomCelFin-DomCelIni;
-  if(DomCelIni.x>=Map_Cells.x || DomCelIni.y>=Map_Cells.y || DomCelIni.z>=Map_Cells.z )Run_Exceptioon("DomCelIni is invalid.");
-  if(DomCelFin.x>Map_Cells.x || DomCelFin.y>Map_Cells.y || DomCelFin.z>Map_Cells.z )Run_Exceptioon("DomCelFin is invalid.");
-  if(DomCells.x<1 || DomCells.y<1 || DomCells.z<1 )Run_Exceptioon("The domain of cells is invalid.");
+  if(DomCelIni.x>=Map_Cells.x || DomCelIni.y>=Map_Cells.y || DomCelIni.z>=Map_Cells.z )Run_Exceptioon("DomCelIni is imtalid.");
+  if(DomCelFin.x>Map_Cells.x || DomCelFin.y>Map_Cells.y || DomCelFin.z>Map_Cells.z )Run_Exceptioon("DomCelFin is imtalid.");
+  if(DomCells.x<1 || DomCells.y<1 || DomCells.z<1 )Run_Exceptioon("The domain of cells is imtalid.");
   //-Computes local domain limits.
   DomPosMin.x=Map_PosMin.x+(DomCelIni.x*Scell);
   DomPosMin.y=Map_PosMin.y+(DomCelIni.y*Scell);
@@ -1859,7 +1859,7 @@ void JSph::ConfigPosCellGpu(){
   //-Checks PosCellCode is enough for current simulation.
   if(nposcells.x>nx || nposcells.y>ny || nposcells.z>nz){
     Log->Printf("\n*** Attention ***");
-    string tx1="The static cell configuration for PosCell on GPU approach is invalid for the current domain";
+    string tx1="The static cell configuration for PosCell on GPU approach is imtalid for the current domain";
     string tx2="since the maximum number of cells for each axis is";
     Log->Printf("%s (%u x %u x %u cells), %s %u x %u x %u cells.",tx1.c_str()
       ,Map_Cells.x,Map_Cells.y,Map_Cells.z,tx2.c_str(),nx,ny,nz);
@@ -1887,7 +1887,7 @@ void JSph::ConfigPosCellGpu(){
     Log->Printf("    #define CEL1_MOVX %7u  //-Displacement to obaint X cell.",scells.y+scells.z);
     Log->Printf("    #define CEL1_MOVY %7u  //-Displacement to obaint Y cell.",scells.z);
     Log->Printf("  #else\n");
-    Run_Exceptioon("Current configuration for PosCell on GPU is invalid. More information above.");
+    Run_Exceptioon("Current configuration for PosCell on GPU is imtalid. More information above.");
   }
 }
 
@@ -1991,7 +1991,7 @@ void JSph::RestartCheckData(){
     const string filehead=fun::GetDirWithSlash(PartBeginDir)+parthead.GetFileName();
     //-Checks particle blocks information.
     const unsigned nmk=MkInfo->Size();
-    if(nmk!=parthead.MkBlockCount())Run_ExceptioonFile("Number of Mk blocks is invalid.",filehead);
+    if(nmk!=parthead.MkBlockCount())Run_ExceptioonFile("Number of Mk blocks is imtalid.",filehead);
     for(unsigned c=0;c<nmk;c++){
       const JSphMkBlock* pmk=MkInfo->Mkblock(c);
       const JPartDataHeadMkBlock& mbk=parthead.Mkblock(c);
@@ -2310,7 +2310,7 @@ void JSph::ConfigSaveData(unsigned piece,unsigned pieces,std::string div){
     else if(div=="X")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_X);
     else if(div=="Y")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_Y);
     else if(div=="Z")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_Z);
-    else Run_Exceptioon("The division configuration is invalid.");
+    else Run_Exceptioon("The division configuration is imtalid.");
     if(SvData&SDAT_Binx)Log->AddFileInfo(DirDataOut+"Part_????.bi4","Binary file with particle data in different instants.");
     if(SvData&SDAT_Info)Log->AddFileInfo(DirDataOut+"PartInfo.ibi4","Binary file with execution information for each instant (input for PartInfo program).");
   }
@@ -3144,7 +3144,7 @@ void JSph::InitMultiPhase(const JXml *sxml,std::string xmlpath) {
   Log->Printf("==: PhaseCount:%d",PhaseCount);
   PhaseCte=new StPhaseCte[PhaseCount]; 	memset(PhaseCte,0,sizeof(StPhaseCte)*PhaseCount);
   PhaseArray=new StPhaseArray[PhaseCount]; memset(PhaseArray,0,sizeof(StPhaseArray)*PhaseCount);
-  if(PhaseCount<1)Run_Exceptioon("The number of phases is invalid.");
+  if(PhaseCount<1)Run_Exceptioon("The number of phases is imtalid.");
   TiXmlElement* ele=node->FirstChildElement("phase");
   for(unsigned c=0; ele; c++) {
     sxml->CheckElementNames(ele,true,"rhop csound gamma visco tau_yield tau_max Bi_multi HBP_n HBP_m cohesion phi phasetype");

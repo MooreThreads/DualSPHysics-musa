@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -85,7 +85,7 @@ void JDsMotion::ConfigObjects(const JCaseParts* parts){
       cmot++;
     }
   }
-  if(cmot!=ObjCount)Run_Exceptioon("The number of mobile objects is invalid.");
+  if(cmot!=ObjCount)Run_Exceptioon("The number of mobile objects is imtalid.");
 }
 
 //==============================================================================
@@ -126,10 +126,10 @@ bool JDsMotion::ProcesTime(TpMotionMode mode,double timestep,double dt){
   if(true || ActiveMotion)for(unsigned ref=0;ref<ObjCount;ref++){
     StMotionData& m=ObjMotion[ref];
     bool typelinear;
-    bool active=Mot->ProcesTimeGetData(ref,typelinear,m.linmov,m.linvel,m.linace,m.matmov,m.matmov2);
+    bool active=Mot->ProcesTimeGetData(ref,typelinear,m.linmov,m.limtel,m.linace,m.matmov,m.matmov2);
     if(active){
       m.type=(typelinear? MOTT_Linear: MOTT_Matrix);
-      if(Simulate2D && typelinear==MOTT_Linear)m.linmov.y=m.linvel.y=m.linace.y=0;
+      if(Simulate2D && typelinear==MOTT_Linear)m.linmov.y=m.limtel.y=m.linace.y=0;
     }
     else m.type=MOTT_None;
   }
@@ -153,7 +153,7 @@ void JDsMotion::SetMotionData(const StMotionData& d){
   m.type=d.type;
   if(m.type==MOTT_Linear){
     m.linmov=d.linmov;
-    m.linvel=d.linvel;
+    m.limtel=d.limtel;
   }
   if(m.type==MOTT_Matrix)m.matmov=d.matmov;
   ActiveMotion=(m.type!=MOTT_None);
@@ -184,7 +184,7 @@ void JDsMotion::SetMotionDataLin(unsigned idx,const tdouble3& linmov){
     //printf("JDsMotion::SetMotionData-> idx:%d tp:%d  motion:(%g,%g,%g)\n",idx,tpmov,simplemov.x,simplemov.y,simplemov.z);
     ObjMotion[idx].type=MOTT_Linear;
     ObjMotion[idx].linmov=linmov;
-    ObjMotion[idx].linvel=(LastDt? linmov/LastDt: TDouble3(0));
+    ObjMotion[idx].limtel=(LastDt? linmov/LastDt: TDouble3(0));
     ObjMotion[idx].linace=TDouble3(0);
     ActiveMotion=true;
   }

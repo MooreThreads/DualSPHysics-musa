@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -197,18 +197,18 @@ JCasePartBlock_Floating::JCasePartBlock_Floating(const JCaseProperties* properti
   ,word mktype,unsigned begin,unsigned count,double massbody,double masspart
   ,const tdouble3& center,const tmatrix3d& inertia
   ,const tint3 &translationfree,const tint3 &rotationfree
-  ,const tdouble3 &linvelini,const tdouble3 &angvelini
-  ,const JLinearValue *linvel  ,const JLinearValue *angvel
+  ,const tdouble3 &limtelini,const tdouble3 &angvelini
+  ,const JLinearValue *limtel  ,const JLinearValue *angvel
   ,const JLinearValue *linforce,const JLinearValue *angforce)
   :JCasePartBlock(properties,TpPartFloating,"Floating",mktype,begin,count)
   ,Massbody(massbody),Masspart(masspart),Center(center),Inertia(inertia)
   ,TranslationFree(translationfree),RotationFree(rotationfree)
-  ,LinearVelini(linvelini),AngularVelini(angvelini)
+  ,LinearVelini(limtelini),AngularVelini(angvelini)
 {
    TranslationFree=TInt3((!TranslationFree.x? 0: 1),(!TranslationFree.y? 0: 1),(!TranslationFree.z? 0: 1));
    RotationFree   =TInt3((!RotationFree.x? 0: 1),(!RotationFree.y? 0: 1),(!RotationFree.z? 0: 1));
   #ifdef JCaseParts_UseLinearv
-   LinearVel =(linvel? new JLinearValue(*linvel): NULL); 
+   LinearVel =(limtel? new JLinearValue(*limtel): NULL); 
    AngularVel=(angvel? new JLinearValue(*angvel): NULL); 
    LinearForce =(linforce? new JLinearValue(*linforce): NULL); 
    AngularForce=(angforce? new JLinearValue(*angforce): NULL); 
@@ -435,7 +435,7 @@ bool JCaseParts::CheckNparticles(ullong casenfixed,ullong casenmoving,ullong cas
 //==============================================================================
 void JCaseParts::Add(JCasePartBlock* block){
   if(GetByMkType(block->Bound,block->GetMkType()))Run_Exceptioon("Cannot add a block with a existing mk.");
-  if(block->Type<LastType)Run_Exceptioon("The block type is invalid after the last type added.");
+  if(block->Type<LastType)Run_Exceptioon("The block type is imtalid after the last type added.");
   block->ConfigMk(block->Bound? MkBoundFirst: MkFluidFirst);
   Blocks.push_back(block);
   Begin+=block->GetCount();

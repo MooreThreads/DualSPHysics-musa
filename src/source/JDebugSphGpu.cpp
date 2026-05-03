@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -49,9 +49,9 @@ void JDebugSphGpu::RunExceptioonStatic(const std::string& srcfile,int srcline
 //==============================================================================
 void JDebugSphGpu::RunExceptioonCudaStatic(const std::string& srcfile,int srcline
   ,const std::string& method
-  ,cudaError_t cuerr,std::string msg)
+  ,musaError_t cuerr,std::string msg)
 {
-  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
   throw JException(srcfile,srcline,"JDebugSphGpu",method,msg,"");
 }
 //==============================================================================
@@ -60,8 +60,8 @@ void JDebugSphGpu::RunExceptioonCudaStatic(const std::string& srcfile,int srclin
 void JDebugSphGpu::CheckCudaErroorStatic(const std::string& srcfile,int srcline
   ,const std::string& method,std::string msg)
 {
-  cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
+  musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
 }
 
 //==============================================================================
@@ -169,7 +169,7 @@ std::string JDebugSphGpu::PrepareVars(const std::string& vlist){
 //==============================================================================
 std::string JDebugSphGpu::CheckVars(std::string vlist){
   string allvars= ",all,idp,gid,seq,cell,code,vel,rho,ace,ar,viscdt,poscell";
-  allvars=allvars+",boundnor,motionvel,motionace,spstaurho2,sps2strain,";
+  allvars=allvars+",boundnor,motiomtel,motionace,spstaurho2,sps2strain,";
   vlist=fun::StrLower(vlist);
   while(!vlist.empty()){
     string var=fun::StrSplit(",",vlist);
@@ -204,7 +204,7 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
 {
   //const bool DG=(file.find("_FcHaloRig")>=0);
   //if(DG)AppInfo.LogPtr()->Printf("file [%s]",file.c_str());
-  if(pini>=pfin)Run_ExceptioonFileSta(fun::PrintStr("Invalid data (pini:%u >= pfin:%u)."
+  if(pini>=pfin)Run_ExceptioonFileSta(fun::PrintStr("Imtalid data (pini:%u >= pfin:%u)."
     ,pini,pfin),file);
   const unsigned n=pfin-pini;
   //-Checks list of variables.
@@ -215,7 +215,7 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   //-Loads data in arrays object.
   arrays->Reset();
   if(all || FindVar("idp",vars)){
-    const unsigned* idp=fcuda::ToHostUint(pini,n,gp->Idp_g->cptr());
+    const unsigned* idp=fmusa::ToHostUint(pini,n,gp->Idp_g->cptr());
     arrays->AddArray("Idp",n,idp,true);
   }
   if(all || FindVar("seq",vars)){
@@ -223,13 +223,13 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   }
   //-Loads dcell.
   if(all || FindVar("cell",vars)){
-    const unsigned* dcell=fcuda::ToHostUint(pini,n,gp->Dcell_g->cptr());
+    const unsigned* dcell=fmusa::ToHostUint(pini,n,gp->Dcell_g->cptr());
     arrays->AddArray("Cell",n,GetCell3(n,dcell,gp->DomCellCode),true);
     delete[] dcell; dcell=NULL;
   }
   //-Loads vel and rhop.
   if(all || FindVar("vel",vars) || FindVar("rho",vars)){
-    const tfloat4* velrho=fcuda::ToHostFloat4(pini,n,gp->Velrho_g->cptr());
+    const tfloat4* velrho=fmusa::ToHostFloat4(pini,n,gp->Velrho_g->cptr());
     if(all || FindVar("vel",vars)) arrays->AddArray("Vel",n,JDataArrays::NewArrayFloat3xyz(n,velrho),true);
     if(all || FindVar("rho",vars))arrays->AddArray("Rho",n,JDataArrays::NewArrayFloat1w(n,velrho),true);
     delete[] velrho; velrho=NULL;
@@ -237,9 +237,9 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   //-Loads code.
   if(all || FindVar("code",vars)){
     #ifdef CODE_SIZE4
-      const typecode* code=fcuda::ToHostUint(pini,n,gp->Code_g->cptr());
+      const typecode* code=fmusa::ToHostUint(pini,n,gp->Code_g->cptr());
     #else
-      const typecode* code=fcuda::ToHostWord(pini,n,gp->Code_g->cptr());
+      const typecode* code=fmusa::ToHostWord(pini,n,gp->Code_g->cptr());
     #endif
     arrays->AddArray("Code",n,code,true);
     arrays->AddArray("Type",n,GetCodeType(n,code),true);
@@ -250,8 +250,8 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   }
   //-Loads pos.
   {
-    const tdouble2* posxy=fcuda::ToHostDouble2(pini,n,gp->Posxy_g->cptr());
-    const double*   posz =fcuda::ToHostDouble (pini,n,gp->Posz_g->cptr());
+    const tdouble2* posxy=fmusa::ToHostDouble2(pini,n,gp->Posxy_g->cptr());
+    const double*   posz =fmusa::ToHostDouble (pini,n,gp->Posz_g->cptr());
     if(FindVar("posd",vars))arrays->AddArray("Pos",n,GetPosd3(n,posxy,posz),true);
     else                    arrays->AddArray("Pos",n,GetPosf3(n,posxy,posz),true);
     delete[] posxy; posxy=NULL;
@@ -261,7 +261,7 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   if(all || FindVar("poscell",vars)){
     const float4* ptrg=gp->PosCell_g->cptr();
     if(ptrg){
-      const tfloat4* poscell=fcuda::ToHostFloat4(pini,n,ptrg);
+      const tfloat4* poscell=fmusa::ToHostFloat4(pini,n,ptrg);
       arrays->AddArray("poscell_Pos" ,n,GetPosCell_Pos (n,poscell),true);
       arrays->AddArray("poscell_Cell",n,GetPosCell_Cell(n,poscell),true);
       delete[] poscell; poscell=NULL;
@@ -271,37 +271,37 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
   //-Loads boundnor.
   if(all || FindVar("boundnor",vars)){
     const float3* ptrg=AG_CPTR(gp->BoundNor_g);
-    if(ptrg)arrays->AddArray("BoundNor",n,fcuda::ToHostFloat3(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("BoundNor",n,fmusa::ToHostFloat3(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable BoundNorg is NULL.",file);
   }
-  //-Loads motionvel.
-  if(all || FindVar("motionvel",vars)){
+  //-Loads motiomtel.
+  if(all || FindVar("motiomtel",vars)){
     const float3* ptrg=AG_CPTR(gp->MotionVel_g);
-    if(ptrg)arrays->AddArray("MotionVel",n,fcuda::ToHostFloat3(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("MotionVel",n,fmusa::ToHostFloat3(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable MotionVelg is NULL.",file);
   }
   //-Loads motionace.
   if(all || FindVar("motionace",vars)){
     const float3* ptrg=AG_CPTR(gp->MotionAce_g);
-    if(ptrg)arrays->AddArray("MotionAce",n,fcuda::ToHostFloat3(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("MotionAce",n,fmusa::ToHostFloat3(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable MotionAceg is NULL.",file);
   }
   //-Loads ace.
   if(all || FindVar("ace",vars)){
     const float3* ptrg=gp->Ace_g->cptr();
-    if(ptrg)arrays->AddArray("Ace",n,fcuda::ToHostFloat3(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("Ace",n,fmusa::ToHostFloat3(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable Aceg is NULL.",file);
   }
   //-Loads ar.
   if(all || FindVar("ar",vars)){
     const float* ptrg=gp->Ar_g->cptr();
-    if(ptrg)arrays->AddArray("Ar",n,fcuda::ToHostFloat(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("Ar",n,fmusa::ToHostFloat(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable Arg is NULL.",file);
   }
   //-Loads viscdt.
   if(all || FindVar("viscdt",vars)){
     const float* ptrg=AG_CPTR(gp->ViscDt_g);
-    if(ptrg)arrays->AddArray("ViscDt",n,fcuda::ToHostFloat(pini,n,ptrg),true);
+    if(ptrg)arrays->AddArray("ViscDt",n,fmusa::ToHostFloat(pini,n,ptrg),true);
     else if(!all)Run_ExceptioonFileSta("The variable ViscDtg is NULL.",file);
   }
   //-Loads spstau.
@@ -309,7 +309,7 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
     const float* ptrg=(float*)AG_CPTR(gp->SpsTauRho2_g);
     if(ptrg){
       const unsigned* idpc=arrays->GetArrayUint("Idp",n);
-      const tsymatrix3f* spstauc=(const tsymatrix3f*)fcuda::ToHostFloat(pini,n*6,(float*)ptrg);
+      const tsymatrix3f* spstauc=(const tsymatrix3f*)fmusa::ToHostFloat(pini,n*6,(float*)ptrg);
       float* ptr_xx=arrays->CreateArrayPtrFloat("SpsTauRho2_xx",n);
       float* ptr_xy=arrays->CreateArrayPtrFloat("SpsTauRho2_xy",n);
       float* ptr_xz=arrays->CreateArrayPtrFloat("SpsTauRho2_xz",n);
@@ -337,7 +337,7 @@ void JDebugSphGpu::LoadParticlesData(const JSphGpuSingle* gp,unsigned pini
     const float* ptrg=(float*)AG_CPTR(gp->Sps2Strain_g);
     if(ptrg){
       const unsigned* idpc=arrays->GetArrayUint("Idp",n);
-      const tsymatrix3f* spsgradc=(const tsymatrix3f*)fcuda::ToHostFloat(pini,n*6,(float*)ptrg);
+      const tsymatrix3f* spsgradc=(const tsymatrix3f*)fmusa::ToHostFloat(pini,n*6,(float*)ptrg);
       float* ptr_xx=arrays->CreateArrayPtrFloat("Sps2Strain_xx",n);
       float* ptr_xy=arrays->CreateArrayPtrFloat("Sps2Strain_xy",n);
       float* ptr_xz=arrays->CreateArrayPtrFloat("Sps2Strain_xz",n);

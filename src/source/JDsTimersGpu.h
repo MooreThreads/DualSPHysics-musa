@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -22,7 +22,7 @@
 #define _JDsTimersGpu_
 
 #include "JDsTimers.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 /// List of possible timers to define for single GPU executions.
 typedef enum{
@@ -108,7 +108,7 @@ public:
   //==============================================================================
   inline void TmStart(TpTimersGPU ct,bool synchronize){
     if(List[ct].active){
-      if(synchronize)cudaDeviceSynchronize();
+      if(synchronize)musaDeviceSynchronize();
       List[ct].timer.Start();
     }
   }
@@ -119,7 +119,7 @@ public:
   inline void TmStop(TpTimersGPU ct,bool synchronize){ 
     StDsTimer* t=List+unsigned(ct);
     if(t->active){
-      if(synchronize)cudaDeviceSynchronize();
+      if(synchronize)musaDeviceSynchronize();
       t->timer.Stop();
       t->time+=t->timer.GetElapsedTimeD();
     }

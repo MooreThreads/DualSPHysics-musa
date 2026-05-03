@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -24,7 +24,7 @@
 
 #pragma warning(disable : 4996) //Cancels sprintf() deprecated.
 
-namespace fcuda{
+namespace fmusa{
 
 //==============================================================================
 /// Checks error and throws exception.
@@ -32,9 +32,9 @@ namespace fcuda{
 void CheckCudaErroorFun(const char* const file,int const line
   ,const char* const fun,std::string msg)
 {
-  const cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess){
-    msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr)); 
+  const musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess){
+    msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr)); 
     fun::RunExceptioonFun(file,line,fun,msg);
   }
 }
@@ -42,7 +42,7 @@ void CheckCudaErroorFun(const char* const file,int const line
 //==============================================================================
 /// Returns information about selected GPU (code from deviceQuery example).
 //==============================================================================
-inline bool IsGPUCapableP2P(const cudaDeviceProp* pProp){
+inline bool IsGPUCapableP2P(const musaDeviceProp* pProp){
 #ifdef _WIN32
     return(pProp->major>=2 && pProp->tccDriver? true: false);
 #else
@@ -54,10 +54,10 @@ inline bool IsGPUCapableP2P(const cudaDeviceProp* pProp){
 /// Returns name about selected GPU.
 //==============================================================================
 std::string GetCudaDeviceName(int gid){
-  cudaSetDevice(gid);
+  musaSetDevice(gid);
   Check_CudaErroorFun("Failed selecting device.");
-  cudaDeviceProp deviceProp;
-  cudaGetDeviceProperties(&deviceProp,gid);
+  musaDeviceProp deviceProp;
+  musaGetDeviceProperties(&deviceProp,gid);
   Check_CudaErroorFun("Failed getting selected device info.");
   return(deviceProp.name);
 }
@@ -66,10 +66,10 @@ std::string GetCudaDeviceName(int gid){
 /// Returns information about selected GPU (code from deviceQuery example).
 //==============================================================================
 StGpuInfo GetCudaDeviceInfo(int gid){
-  cudaSetDevice(gid);
+  musaSetDevice(gid);
   Check_CudaErroorFun("Failed selecting device.");
-  cudaDeviceProp deviceProp;
-  cudaGetDeviceProperties(&deviceProp,gid);
+  musaDeviceProp deviceProp;
+  musaGetDeviceProperties(&deviceProp,gid);
   Check_CudaErroorFun("Failed getting selected device info.");
   StGpuInfo g;
   g.id=gid;
@@ -78,10 +78,10 @@ StGpuInfo GetCudaDeviceInfo(int gid){
   g.ccminor=deviceProp.minor;
   g.globalmem=deviceProp.totalGlobalMem;
   g.mp=deviceProp.multiProcessorCount;
-  g.coresmp=_ConvertSMVer2Cores(deviceProp.major,deviceProp.minor);
+  g.coresmp=_ComtertSMVer2Cores(deviceProp.major,deviceProp.minor);
   g.cores=g.coresmp*g.mp;
   g.clockrate=deviceProp.clockRate;
-#if CUDART_VERSION >= 5000
+#if MUSART_VERSION >= 5000
   g.clockratemem=deviceProp.memoryClockRate;
   g.busmem=deviceProp.memoryBusWidth;
   g.cachelv2=deviceProp.l2CacheSize;
@@ -113,12 +113,12 @@ StGpuInfo GetCudaDeviceInfo(int gid){
   //:printf("------->Check possibility for peer access.\n");
   if(g.rdma){
     int deviceCount=0;
-    cudaGetDeviceCount(&deviceCount);
+    musaGetDeviceCount(&deviceCount);
     Check_CudaErroorFun("Failed getting devices info.");
     g.countp2pto=0;
     for(int cg=0;cg<deviceCount;cg++)if(cg!=gid){
       int can_access_peer;
-      cudaDeviceCanAccessPeer(&can_access_peer,gid,cg);
+      musaDeviceCanAccessPeer(&can_access_peer,gid,cg);
       if(can_access_peer){
         if(g.countp2pto>=g.sizep2pto)fun::Run_ExceptioonFun("StGpuInfo.sizep2pto is not enough.");
         g.p2pto[g.countp2pto++]=cg;
@@ -127,7 +127,7 @@ StGpuInfo GetCudaDeviceInfo(int gid){
     int count2=0;
     for(int cg=0;cg<deviceCount;cg++)if(cg!=gid){
       int can_access_peer;
-      cudaDeviceCanAccessPeer(&can_access_peer,cg,gid);
+      musaDeviceCanAccessPeer(&can_access_peer,cg,gid);
       if(can_access_peer && (count2>=g.sizep2pto || g.p2pto[count2++]!=cg))
         fun::Run_ExceptioonFun("There is no agreement between to and from peer access.");
     }
@@ -143,17 +143,17 @@ int GetCudaDevicesInfo(std::vector<std::string>* gpuinfo
 {
   if(gpuinfo)gpuinfo->push_back("[CUDA Capable device(s)]");
   int deviceCount=0;
-  cudaGetDeviceCount(&deviceCount);
+  musaGetDeviceCount(&deviceCount);
   Check_CudaErroorFun("Failed getting devices info.");
   if(gpuinfo){
     if(!deviceCount)gpuinfo->push_back("  There are no available device(s) that support CUDA");
     else gpuinfo->push_back(fun::PrintStr("  Detected %d CUDA Capable device(s)",deviceCount));
   }
-  int gid0=-10; cudaGetDevice(&gid0);
+  int gid0=-10; musaGetDevice(&gid0);
   //-Driver information.
   int driverVersion=0,runtimeVersion=0;
-  cudaDriverGetVersion(&driverVersion);
-  cudaRuntimeGetVersion(&runtimeVersion);
+  musaDriverGetVersion(&driverVersion);
+  musaRuntimeGetVersion(&runtimeVersion);
   if(gpuinfo)gpuinfo->push_back(fun::PrintStr("  CUDA Driver Version / Runtime Version: %d.%d / %d.%d"
     ,driverVersion/1000,(driverVersion%100)/10,runtimeVersion/1000,(runtimeVersion%100)/10));
   //-Devices information.
@@ -166,7 +166,7 @@ int GetCudaDevicesInfo(std::vector<std::string>* gpuinfo
       gpuinfo->push_back(fun::PrintStr("  Global memory............: %.0f MiB",double(g.globalmem)/MEBIBYTE));
       gpuinfo->push_back(fun::PrintStr("  CUDA Cores...............: %d (%2d Multiprocessors, %3d CUDA Cores/MP)",g.cores,g.mp,g.coresmp));
       gpuinfo->push_back(fun::PrintStr("  GPU Max Clock rate.......: %.0f MHz (%0.2f GHz)",1e-3f*g.clockrate,1e-6f*g.clockrate));
-#if CUDART_VERSION >= 5000
+#if MUSART_VERSION >= 5000
       gpuinfo->push_back(fun::PrintStr("  Memory Clock rate........: %.0f Mhz",1e-3f*g.clockratemem));
       gpuinfo->push_back(fun::PrintStr("  Memory Bus Width.........: %d-bit",g.busmem));
       gpuinfo->push_back(fun::PrintStr("  L2 Cache Size............: %.0f KiB",double(g.cachelv2)/1024));
@@ -195,21 +195,21 @@ int GetCudaDevicesInfo(std::vector<std::string>* gpuinfo
     }
     if(gpuprops)gpuprops->push_back(g);
   }
-  int gid1=-10; cudaGetDevice(&gid1);
-  if(gid0>=0 && gid0!=gid1)cudaSetDevice(gid0);
+  int gid1=-10; musaGetDevice(&gid1);
+  if(gid0>=0 && gid0!=gid1)musaSetDevice(gid0);
   return(deviceCount);
 }
 
 //==============================================================================
-/// Returns cores per multiprocessor (code from helper_cuda.h).
-/// https://github.com/NVIDIA/cuda-samples/blob/master/Common/helper_cuda.h
+/// Returns cores per multiprocessor (code from helper_musa.h).
+/// https://github.com/NVIDIA/musa-samples/blob/master/Common/helper_musa.h
 /// https://en.wikipedia.org/wiki/List_of_Nvidia_graphics_processing_units
-/// https://developer.nvidia.com/cuda-gpus
+/// https://developer.mtidia.com/musa-gpus
 /// https://en.wikipedia.org/wiki/GeForce_20_series
 /// https://en.wikipedia.org/wiki/GeForce_30_series
 /// https://en.wikipedia.org/wiki/Quadro
 //==============================================================================
-int _ConvertSMVer2Cores(int major, int minor){
+int _ComtertSMVer2Cores(int major, int minor){
   /// Defines for GPU Architecture types (using the SM version to determine the # of cores per SM).
   typedef struct
   {
@@ -261,7 +261,7 @@ int _ConvertSMVer2Cores(int major, int minor){
 //==============================================================================
 size_t Malloc(byte** ptr,unsigned count){
   const size_t size=sizeof(byte)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -270,7 +270,7 @@ size_t Malloc(byte** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(word** ptr,unsigned count){
   const size_t size=sizeof(word)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -279,7 +279,7 @@ size_t Malloc(word** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(ushort2** ptr,unsigned count){
   const size_t size=sizeof(ushort2)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -288,7 +288,7 @@ size_t Malloc(ushort2** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(unsigned** ptr,unsigned count){
   const size_t size=sizeof(unsigned)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -297,7 +297,7 @@ size_t Malloc(unsigned** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(uint4** ptr,unsigned count){
   const size_t size=sizeof(uint4)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -306,7 +306,7 @@ size_t Malloc(uint4** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(int** ptr,unsigned count){
   const size_t size=sizeof(int)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -315,7 +315,7 @@ size_t Malloc(int** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(int2** ptr,unsigned count){
   const size_t size=sizeof(int2)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -324,7 +324,7 @@ size_t Malloc(int2** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(int3** ptr,unsigned count){
   const size_t size=sizeof(int3)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -333,7 +333,7 @@ size_t Malloc(int3** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(float** ptr,unsigned count){
   const size_t size=sizeof(float)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -342,7 +342,7 @@ size_t Malloc(float** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(float2** ptr,unsigned count){
   const size_t size=sizeof(float2)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -351,7 +351,7 @@ size_t Malloc(float2** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(float3** ptr,unsigned count){
   const size_t size=sizeof(float3)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -360,7 +360,7 @@ size_t Malloc(float3** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(float4** ptr,unsigned count){
   const size_t size=sizeof(float4)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -369,7 +369,7 @@ size_t Malloc(float4** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(double** ptr,unsigned count){
   const size_t size=sizeof(double)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -378,7 +378,7 @@ size_t Malloc(double** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(double2** ptr,unsigned count){
   const size_t size=sizeof(double2)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -387,7 +387,7 @@ size_t Malloc(double2** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(double3** ptr,unsigned count){
   const size_t size=sizeof(double3)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -397,7 +397,7 @@ size_t Malloc(double3** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(bool** ptr,unsigned count){
   const size_t size=sizeof(bool)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 
@@ -406,7 +406,7 @@ size_t Malloc(bool** ptr,unsigned count){
 //==============================================================================
 size_t Malloc(tmatrix4f** ptr,unsigned count){
   const size_t size=sizeof(tmatrix4f)*count;
-  cudaMalloc((void**)ptr,size);
+  musaMalloc((void**)ptr,size);
   return(size);
 }
 //<vs_vrres_end>
@@ -421,8 +421,8 @@ size_t Malloc(tmatrix4f** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(byte** ptr,unsigned count){
   const size_t size=sizeof(byte)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -431,8 +431,8 @@ size_t HostAlloc(byte** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(word** ptr,unsigned count){
   const size_t size=sizeof(word)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -441,8 +441,8 @@ size_t HostAlloc(word** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(unsigned** ptr,unsigned count){
   const size_t size=sizeof(unsigned)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocDefault_cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocDefault_musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -451,8 +451,8 @@ size_t HostAlloc(unsigned** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(int** ptr,unsigned count){
   const size_t size=sizeof(int)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -461,8 +461,8 @@ size_t HostAlloc(int** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(int2** ptr,unsigned count){
   const size_t size=sizeof(int2)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -471,8 +471,8 @@ size_t HostAlloc(int2** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(float** ptr,unsigned count){
   const size_t size=sizeof(float)*count; 
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -481,8 +481,8 @@ size_t HostAlloc(float** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(tfloat4** ptr,unsigned count){
   const size_t size=sizeof(tfloat4)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -491,8 +491,8 @@ size_t HostAlloc(tfloat4** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(double** ptr,unsigned count){
   const size_t size=sizeof(double)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -501,8 +501,8 @@ size_t HostAlloc(double** ptr,unsigned count){
 //==============================================================================
 size_t HostAlloc(tdouble2** ptr,unsigned count){
   const size_t size=sizeof(tdouble2)*count;
-  //cudaHostAlloc((void**)ptr,size,cudaHostAllocPortable);
-  cudaMallocHost((void**)ptr,size);
+  //musaHostAlloc((void**)ptr,size,musaHostAllocPortable);
+  musaMallocHost((void**)ptr,size);
   return(size);
 }
 
@@ -518,8 +518,8 @@ byte* ToHostByte(unsigned pini,unsigned n,const byte* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     byte* v=new byte[n];
-    cudaMemcpy(v,vg+pini,sizeof(byte)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(byte)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -535,8 +535,8 @@ word* ToHostWord(unsigned pini,unsigned n,const word* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     word* v=new word[n];
-    cudaMemcpy(v,vg+pini,sizeof(word)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(word)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -552,8 +552,8 @@ ushort2* ToHostWord2(unsigned pini,unsigned n,const ushort2* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     ushort2* v=new ushort2[n];
-    cudaMemcpy(v,vg+pini,sizeof(ushort2)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(ushort2)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -569,8 +569,8 @@ ushort4* ToHostWord4(unsigned pini,unsigned n,const ushort4* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     ushort4* v=new ushort4[n];
-    cudaMemcpy(v,vg+pini,sizeof(ushort4)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(ushort4)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -586,8 +586,8 @@ int* ToHostInt(unsigned pini,unsigned n,const int* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     int* v=new int[n];
-    cudaMemcpy(v,vg+pini,sizeof(int)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(int)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -603,8 +603,8 @@ unsigned* ToHostUint(unsigned pini,unsigned n,const unsigned* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     unsigned* v=new unsigned[n];
-    cudaMemcpy(v,vg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -620,8 +620,8 @@ tint2* ToHostInt2(unsigned pini,unsigned n,const int2* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     tint2* v=new tint2[n];
-    cudaMemcpy(v,vg+pini,sizeof(tint2)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(tint2)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -637,8 +637,8 @@ tint3* ToHostInt3(unsigned pini,unsigned n,const int3* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     tint3* v=new tint3[n];
-    cudaMemcpy(v,vg+pini,sizeof(tint3)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(tint3)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -654,8 +654,8 @@ float* ToHostFloat(unsigned pini,unsigned n,const float* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     float* v=new float[n];
-    cudaMemcpy(v,vg+pini,sizeof(float)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(float)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -671,8 +671,8 @@ tfloat3* ToHostFloat3(unsigned pini,unsigned n,const float3* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     tfloat3* v=new tfloat3[n];
-    cudaMemcpy(v,vg+pini,sizeof(tfloat3)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(tfloat3)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -688,8 +688,8 @@ tfloat4* ToHostFloat4(unsigned pini,unsigned n,const float4* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     tfloat4* v=new tfloat4[n];
-    cudaMemcpy(v,vg+pini,sizeof(tfloat4)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(tfloat4)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -705,8 +705,8 @@ double* ToHostDouble(unsigned pini,unsigned n,const double* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     double* v=new double[n];
-    cudaMemcpy(v,vg+pini,sizeof(double)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(double)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){
@@ -722,8 +722,8 @@ tdouble2* ToHostDouble2(unsigned pini,unsigned n,const double2* vg){
   Check_CudaErroorFun("At the beginning.");
   try{
     tdouble2* v=new tdouble2[n];
-    cudaMemcpy(v,vg+pini,sizeof(tdouble2)*n,cudaMemcpyDeviceToHost);
-    Check_CudaErroorFun("After cudaMemcpy().");
+    musaMemcpy(v,vg+pini,sizeof(tdouble2)*n,musaMemcpyDeviceToHost);
+    Check_CudaErroorFun("After musaMemcpy().");
     return(v);
   }
   catch(const std::bad_alloc){

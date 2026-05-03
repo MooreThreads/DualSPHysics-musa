@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -240,8 +240,8 @@ public:
     ,word mktype,ullong begin,ullong count,double massbody,double masspart
     ,const tdouble3& center,const tmatrix3d& inertia
     ,const tint3& translationfree,const tint3& rotationfree
-    ,const tdouble3& linvelini,const tdouble3& angvelini
-    ,const JLinearValue* linvel  ,const JLinearValue* angvel
+    ,const tdouble3& limtelini,const tdouble3& angvelini
+    ,const JLinearValue* limtel  ,const JLinearValue* angvel
     ,const JLinearValue* linforce,const JLinearValue* angforce);
   JCasePartBlock_Floating(const JCaseProperties* properties
     ,const JXml* sxml,TiXmlElement* ele);
@@ -354,13 +354,13 @@ public:
   void AddFloating(word mktype,ullong count,double massbody,double masspart
     ,const tdouble3& center,const tmatrix3d& inertia
     ,const tint3& translationfree,const tint3& rotationfree
-    ,const tdouble3& linvelini,const tdouble3& angvelini
-    ,const JLinearValue* linvel,const JLinearValue* angvel
+    ,const tdouble3& limtelini,const tdouble3& angvelini
+    ,const JLinearValue* limtel,const JLinearValue* angvel
     ,const JLinearValue* linforce,const JLinearValue* angforce)
   { 
     Add(new JCasePartBlock_Floating(Properties,mktype,GetBegin(),count
       ,massbody,masspart,center,inertia,translationfree,rotationfree
-      ,linvelini,angvelini,linvel,angvel,linforce,angforce)); 
+      ,limtelini,angvelini,limtel,angvel,linforce,angforce)); 
   }
 
   void AddFluid(word mktype,ullong count){ 

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -149,7 +149,7 @@ template<TpKernel tker> __global__ void KerComputeNormals(unsigned n,unsigned pi
     unsigned neigh=0;                                 //-Number of neighbours.
       
     tmatrix3f lcorr; cumath::Tmatrix3fReset(lcorr);             //-Correction matrix.
-    tmatrix3f lcorr_inv; cumath::Tmatrix3fReset(lcorr_inv);     //-Inverse of the correction matrix.
+    tmatrix3f lcorr_imt; cumath::Tmatrix3fReset(lcorr_imt);     //-Imterse of the correction matrix.
 
     //-Calculate approx. number of neighbours when uniform distribution (in the future on the constant memory?)
     float Nzero=0;
@@ -197,28 +197,28 @@ template<TpKernel tker> __global__ void KerComputeNormals(unsigned n,unsigned pi
     //-Add the contribution of the particle itself
     pou+=cufsph::GetKernel_Wab<tker>(0.f)*CTE.massf/velrhop1.w;
 
-    //-Calculation of the inverse of the correction matrix (Don't think there is a better way, create function for Determinant2x2 for clarity?).
+    //-Calculation of the imterse of the correction matrix (Don't think there is a better way, create function for Determinant2x2 for clarity?).
     if(simulate2d){
       tmatrix2f lcorr2d;
-      tmatrix2f lcorr2d_inv;
+      tmatrix2f lcorr2d_imt;
       lcorr2d.a11=lcorr.a11; lcorr2d.a12=lcorr.a13;
       lcorr2d.a21=lcorr.a31; lcorr2d.a22=lcorr.a33;
       float lcorr_det=(lcorr2d.a11*lcorr2d.a22-lcorr2d.a12*lcorr2d.a21);
-      lcorr2d_inv.a11=lcorr2d.a22/lcorr_det; lcorr2d_inv.a12=-lcorr2d.a12/lcorr_det;
-      lcorr2d_inv.a22=lcorr2d.a11/lcorr_det; lcorr2d_inv.a21=-lcorr2d.a21/lcorr_det;
-      lcorr_inv.a11=lcorr2d_inv.a11;  lcorr_inv.a13=lcorr2d_inv.a12;
-      lcorr_inv.a31=lcorr2d_inv.a21;  lcorr_inv.a33=lcorr2d_inv.a22;
+      lcorr2d_imt.a11=lcorr2d.a22/lcorr_det; lcorr2d_imt.a12=-lcorr2d.a12/lcorr_det;
+      lcorr2d_imt.a22=lcorr2d.a11/lcorr_det; lcorr2d_imt.a21=-lcorr2d.a21/lcorr_det;
+      lcorr_imt.a11=lcorr2d_imt.a11;  lcorr_imt.a13=lcorr2d_imt.a12;
+      lcorr_imt.a31=lcorr2d_imt.a21;  lcorr_imt.a33=lcorr2d_imt.a22;
     }
     else{
       const float determ=cumath::Determinant3x3(lcorr);
-      lcorr_inv=cumath::InverseMatrix3x3(lcorr,determ);
+      lcorr_imt=cumath::ImterseMatrix3x3(lcorr,determ);
     }
 
     //-Correction of the gradient of concentration.
     float3 gradc1=make_float3(0,0,0);    
-    gradc1.x=gradc.x*lcorr_inv.a11+gradc.y*lcorr_inv.a12+gradc.z*lcorr_inv.a13;
-    gradc1.y=gradc.x*lcorr_inv.a21+gradc.y*lcorr_inv.a22+gradc.z*lcorr_inv.a23;
-    gradc1.z=gradc.x*lcorr_inv.a31+gradc.y*lcorr_inv.a32+gradc.z*lcorr_inv.a33;    
+    gradc1.x=gradc.x*lcorr_imt.a11+gradc.y*lcorr_imt.a12+gradc.z*lcorr_imt.a13;
+    gradc1.y=gradc.x*lcorr_imt.a21+gradc.y*lcorr_imt.a22+gradc.z*lcorr_imt.a23;
+    gradc1.z=gradc.x*lcorr_imt.a31+gradc.y*lcorr_imt.a32+gradc.z*lcorr_imt.a33;    
     float gradc_norm=sqrt(gradc1.x*gradc1.x+gradc1.y*gradc1.y+gradc1.z*gradc1.z);
     //-Set normal.
     fsnormal[p1].x=-gradc1.x/gradc_norm;
@@ -261,18 +261,18 @@ void ComputeFSNormals(TpKernel tkernel,bool simulate2d,unsigned bsfluid
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const float4* velrho,const typecode* code,const float* ftomassp
   ,float4* shiftvel,unsigned* fstype,float3* fsnormal,unsigned* listp
-  ,cudaStream_t stm)
+  ,musaStream_t stm)
 {
   //-Creates list with free-surface particle (normal and periodic).
   unsigned count=0;
   if(fluidnum){
-    cudaMemset(listp+fluidnum,0,sizeof(unsigned));
+    musaMemset(listp+fluidnum,0,sizeof(unsigned));
     dim3 sgridf=GetSimpleGridSize(fluidnum,bsfluid);
     const unsigned smem=(bsfluid+1)*sizeof(unsigned); 
     KerCountFreeSurface <<<sgridf,bsfluid,smem,stm>>> (fluidnum,fluidini,fstype,listp);
   }
-  cudaMemcpy(&count,listp+fluidnum,sizeof(unsigned),cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  musaMemcpy(&count,listp+fluidnum,sizeof(unsigned),musaMemcpyDeviceToHost);
+  musaDeviceSynchronize();
 
   if(count){
     dim3 sgridf=GetSimpleGridSize(count,bsfluid);
@@ -292,7 +292,7 @@ void ComputeFSNormals(TpKernel tkernel,bool simulate2d,unsigned bsfluid
       default: throw "Kernel unknown at ComputeFSNormals().";
     }
   }
-  cudaDeviceSynchronize();
+  musaDeviceSynchronize();
 }
 
 //------------------------------------------------------------------------------
@@ -386,18 +386,18 @@ __global__ void KerScanUmbrellaRegion(unsigned n,unsigned pinit
 void ComputeUmbrellaRegion(TpKernel tkernel,bool simulate2d
   ,unsigned bsfluid,unsigned fluidini,unsigned fluidnum,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const typecode* code
-  ,const float3* fsnormal,unsigned* listp,unsigned* fstype,cudaStream_t stm)
+  ,const float3* fsnormal,unsigned* listp,unsigned* fstype,musaStream_t stm)
 {
   //-Obtain the list of particle that are probably on the free-surface (in ComputeUmbrellaRegion maybe is unnecessary).
   unsigned count=0;
   if(fluidnum){
-    cudaMemset(listp+fluidnum,0,sizeof(unsigned));
+    musaMemset(listp+fluidnum,0,sizeof(unsigned));
     dim3 sgridf=GetSimpleGridSize(fluidnum,bsfluid);
     const unsigned smem=(bsfluid+1)*sizeof(unsigned); 
     KerCountFreeSurface <<<sgridf,bsfluid,smem,stm>>> (fluidnum,fluidini,fstype,listp);
   }
-  cudaMemcpy(&count,listp+fluidnum,sizeof(unsigned),cudaMemcpyDeviceToHost);
-  cudaDeviceSynchronize();
+  musaMemcpy(&count,listp+fluidnum,sizeof(unsigned),musaMemcpyDeviceToHost);
+  musaDeviceSynchronize();
   //-Scan Umbrella region on selected free-surface particles.
   if(count){
     dim3 sgridf=GetSimpleGridSize(count,bsfluid);
@@ -405,7 +405,7 @@ void ComputeUmbrellaRegion(TpKernel tkernel,bool simulate2d
       ,dvd.scelldiv,dvd.nc,dvd.cellzero,dvd.beginendcell,dvd.cellfluid
       ,dcell,poscell,code,simulate2d,fsnormal,listp,fstype);
   }
-  cudaDeviceSynchronize();
+  musaDeviceSynchronize();
 }
 
 //==============================================================================
@@ -552,7 +552,7 @@ template<TpKernel tker,bool simulate2d,bool shiftadv> void PreLoopInteractionT3
   (unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const float4* velrho
   ,const typecode* code,const float* ftomassp,float4* shiftvel,unsigned* fstype
-  ,float3* fsnormal,float* fsmindist,cudaStream_t stm)
+  ,float3* fsnormal,float* fsmindist,musaStream_t stm)
 {
   if(fluidnum){
     dim3 sgridf=GetSimpleGridSize(fluidnum,bsfluid);
@@ -566,7 +566,7 @@ template<TpKernel tker,bool simulate2d> void PreLoopInteractionT2(bool shiftadv
   ,unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const float4* velrho
   ,const typecode* code,const float* ftomassp,float4* shiftvel,unsigned* fstype
-  ,float3* fsnormal,float* fsmindist,cudaStream_t stm)
+  ,float3* fsnormal,float* fsmindist,musaStream_t stm)
 {
   if(shiftadv){
     PreLoopInteractionT3 <tker,simulate2d,true > (bsfluid
@@ -584,7 +584,7 @@ template<TpKernel tker> void PreLoopInteractionT(bool simulate2d,bool shiftadv
   ,unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const float4* velrho
   ,const typecode* code,const float* ftomassp,float4* shiftvel,unsigned* fstype
-  ,float3* fsnormal,float* fsmindist,cudaStream_t stm)
+  ,float3* fsnormal,float* fsmindist,musaStream_t stm)
 {
   if(simulate2d){
     PreLoopInteractionT2 <tker,true > (shiftadv,bsfluid
@@ -602,7 +602,7 @@ void PreLoopInteraction(TpKernel tkernel,bool simulate2d,bool shiftadv
   ,unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const float4* velrho
   ,const typecode* code,const float* ftomassp,float4* shiftvel,unsigned* fstype
-  ,float3* fsnormal,float* fsmindist,cudaStream_t stm)
+  ,float3* fsnormal,float* fsmindist,musaStream_t stm)
 {
   switch(tkernel){
     case KERNEL_Wendland:{ const TpKernel tker=KERNEL_Wendland;
@@ -619,7 +619,7 @@ void PreLoopInteraction(TpKernel tkernel,bool simulate2d,bool shiftadv
    #endif
     default: throw "Kernel unknown at PreLoopInteraction().";
   }
-  cudaDeviceSynchronize();
+  musaDeviceSynchronize();
 }
 
 //------------------------------------------------------------------------------
@@ -682,7 +682,7 @@ __global__ void KerComputeShiftingVel(unsigned n,unsigned pinit,bool sim2d
 void ComputeShiftingVel(unsigned bsfluid,unsigned fluidnum,unsigned fluidini
   ,bool sim2d,float shiftcoef,bool ale,float dt,const unsigned* fstype
   ,const float3* fsnormal,const float* fsmindist,float4* shiftvel
-  ,cudaStream_t stm)
+  ,musaStream_t stm)
 {
   if(fluidnum){
     dim3 sgridf=GetSimpleGridSize(fluidnum,bsfluid);

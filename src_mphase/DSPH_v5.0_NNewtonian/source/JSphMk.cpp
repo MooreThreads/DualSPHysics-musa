@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -195,7 +195,7 @@ unsigned JSphMk::GetMkBlockByMkFluid(word mkfluid)const{
 
 //==============================================================================
 /// Returns the block in MkList according to a given Code.
-/// Returns UINT_MAX if number of block is invalid.
+/// Returns UINT_MAX if number of block is imtalid.
 //==============================================================================
 unsigned JSphMk::GetMkBlockByCode(typecode code)const{
   unsigned ret=UINT_MAX;
@@ -206,7 +206,7 @@ unsigned JSphMk::GetMkBlockByCode(typecode code)const{
     case CODE_TYPE_MOVING:   if(cblock<MkListMoving)ret=cblock+MkListFixed;               break;
     case CODE_TYPE_FLOATING: if(cblock<MkListFloat) ret=cblock+MkListFixed+MkListMoving;  break;
     case CODE_TYPE_FLUID:    if(cblock<MkListFluid) ret=cblock+MkListBound;               break;
-    default: Run_Exceptioon("Type of particle is invalid.");
+    default: Run_Exceptioon("Type of particle is imtalid.");
   }
   return(ret);
 }
@@ -221,10 +221,10 @@ typecode JSphMk::CodeSetType(typecode code,TpParticles type,unsigned value)const
   else if(type==TpPartMoving)tp=CODE_TYPE_MOVING;
   else if(type==TpPartFloating)tp=CODE_TYPE_FLOATING;
   else if(type==TpPartFluid)tp=CODE_TYPE_FLUID;
-  else Run_Exceptioon("Type of particle is invalid.");
+  else Run_Exceptioon("Type of particle is imtalid.");
   //-Checks the value.
   typecode v=typecode(value&CODE_MASKVALUE);
-  if(unsigned(v)!=value)Run_Exceptioon("The value is invalid.");
+  if(unsigned(v)!=value)Run_Exceptioon("The value is imtalid.");
   //-Returns the new code.
   return(code&(~CODE_MASKTYPEVALUE)|tp|v);
 }
@@ -295,7 +295,7 @@ void JSphMk::ConfigPartDataHead(JPartDataHead *parthead)const{
       case CODE_TYPE_MOVING:    type=TpPartMoving;    break;
       case CODE_TYPE_FLOATING:  type=TpPartFloating;  break;
       case CODE_TYPE_FLUID:     type=TpPartFluid;     break;
-      default: Run_Exceptioon("Type of particle block is invalid.");
+      default: Run_Exceptioon("Type of particle block is imtalid.");
     }
     parthead->ConfigParticles(type,pmbk->Mk,pmbk->MkType,pmbk->Begin,pmbk->Count);
   }

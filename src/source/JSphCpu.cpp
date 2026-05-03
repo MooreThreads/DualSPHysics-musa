@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -738,7 +738,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
   ,const tsymatrix3f* tau,tsymatrix3f* two_strain
   ,const tdouble3* pos,const tfloat4* velrho,const typecode* code
   ,const unsigned* idp,const float* press,const tfloat3* dengradcorr
-  ,const byte* boundmode,const tfloat3* tangenvel,const tfloat3* motionvel //<vs_m2dbc>
+  ,const byte* boundmode,const tfloat3* tangemtel,const tfloat3* motiomtel //<vs_m2dbc>
   ,const tfloat3* boundnorm //<vs_m2dbcNP> SHABA
   ,float& viscdt,float* ar,tfloat3* ace,float* delta
   ,TpShifting shiftmode,tfloat4* shiftposfs
@@ -877,7 +877,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
           float dvx=velp1.x-velrhop2.x, dvy=velp1.y-velrhop2.y, dvz=velp1.z-velrhop2.z;
           #ifndef MDBC2_KEEPVEL
             if(mdbc2>=MDBC2_Std && boundp2 && !ftp2){ //<vs_m2dbc_ini>
-              const tfloat3 movvelp2=motionvel[p2];
+              const tfloat3 movvelp2=motiomtel[p2];
               dvx=velp1.x-movvelp2.x; //-mDBC2 no slip.
               dvy=velp1.y-movvelp2.y;
               dvz=velp1.z-movvelp2.z;
@@ -957,7 +957,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
               const float normx=boundnorm[p2].x/norm; float normy=boundnorm[p2].y/norm; float normz=boundnorm[p2].z/norm;
               const float normdist=(normx*drx+normy*dry+normz*drz);
               if(normdist<0.75f*norm && norm<1.75f*float(Dp)){//-if normal distance is less than 0.75 boundary normal size and only first layer of bound
-                const tfloat3 movvelp2=motionvel[p2];
+                const tfloat3 movvelp2=motiomtel[p2];
                 float absx=abs(normx);
                 float absy=abs(normy);
                 float absz=abs(normz);
@@ -988,7 +988,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
           //===== Viscosity ===== 
           if(compute){
             if(mdbc2>=MDBC2_Std && boundp2 && !ftp2){ //<vs_m2dbc_ini>
-              const tfloat3 tangentvelp2=tangenvel[p2];
+              const tfloat3 tangentvelp2=tangemtel[p2];
               dvx=velp1.x-tangentvelp2.x;
               dvy=velp1.y-tangentvelp2.y;
               dvz=velp1.z-tangentvelp2.z;
@@ -1053,24 +1053,24 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
     if(ncpress && boundp2){
       poup1+=fsph::GetKernel_Wab<tker>(CSP,0)*MassFluid/rhop1;
       if(fstype[p1]==0 && poup1>0.95){
-        tmatrix3d LCorr_inv=TMatrix3d(0);
+        tmatrix3d LCorr_imt=TMatrix3d(0);
         if(Simulate2D){
           tmatrix2d Lcorr2D;
-          tmatrix2d Lcorr2D_inv;
+          tmatrix2d Lcorr2D_imt;
           Lcorr2D.a11=lcorrp1.a11; Lcorr2D.a12=lcorrp1.a13;
           Lcorr2D.a21=lcorrp1.a31; Lcorr2D.a22=lcorrp1.a33;
           float lcorr_det=float(Lcorr2D.a11*Lcorr2D.a22-Lcorr2D.a12*Lcorr2D.a21);
-          Lcorr2D_inv.a11=Lcorr2D.a22/lcorr_det; Lcorr2D_inv.a12=-Lcorr2D.a12/lcorr_det; Lcorr2D_inv.a22=Lcorr2D.a11/lcorr_det; Lcorr2D_inv.a21=-Lcorr2D.a21/lcorr_det;
-          LCorr_inv.a11=Lcorr2D_inv.a11;  LCorr_inv.a13=Lcorr2D_inv.a12;
-          LCorr_inv.a31=Lcorr2D_inv.a21;  LCorr_inv.a33=Lcorr2D_inv.a22;
+          Lcorr2D_imt.a11=Lcorr2D.a22/lcorr_det; Lcorr2D_imt.a12=-Lcorr2D.a12/lcorr_det; Lcorr2D_imt.a22=Lcorr2D.a11/lcorr_det; Lcorr2D_imt.a21=-Lcorr2D.a21/lcorr_det;
+          LCorr_imt.a11=Lcorr2D_imt.a11;  LCorr_imt.a13=Lcorr2D_imt.a12;
+          LCorr_imt.a31=Lcorr2D_imt.a21;  LCorr_imt.a33=Lcorr2D_imt.a22;
         }
         else{
           const float determ=(float)fmath::Determinant3x3(lcorrp1);
-          LCorr_inv = fmath::InverseMatrix3x3(lcorrp1, determ);
+          LCorr_imt = fmath::ImterseMatrix3x3(lcorrp1, determ);
         }
-        acep1.x+=float(pressasymp1.x*LCorr_inv.a11 + pressasymp1.y*LCorr_inv.a12 + pressasymp1.z*LCorr_inv.a13);
-        acep1.y+=float(pressasymp1.x*LCorr_inv.a21 + pressasymp1.y*LCorr_inv.a22 + pressasymp1.z*LCorr_inv.a23);
-        acep1.z+=float(pressasymp1.x*LCorr_inv.a31 + pressasymp1.y*LCorr_inv.a32 + pressasymp1.z*LCorr_inv.a33);
+        acep1.x+=float(pressasymp1.x*LCorr_imt.a11 + pressasymp1.y*LCorr_imt.a12 + pressasymp1.z*LCorr_imt.a13);
+        acep1.y+=float(pressasymp1.x*LCorr_imt.a21 + pressasymp1.y*LCorr_imt.a22 + pressasymp1.z*LCorr_imt.a23);
+        acep1.z+=float(pressasymp1.x*LCorr_imt.a31 + pressasymp1.y*LCorr_imt.a32 + pressasymp1.z*LCorr_imt.a33);
       }
       else{
         acep1.x+=presssymp1.x; acep1.y+=presssymp1.y; acep1.z+=presssymp1.z;
@@ -1332,7 +1332,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
     InteractionForcesFluid<tker,ftmode,tvisco,tdensity,shift,mdbc2,shiftadv,aleform,ncpress,divclean> 
       (t.npf,t.npb,false,Visco,t.divdata,t.dcell,t.spstaurho2,t.sps2strain
       ,t.pos,t.velrho,t.code,t.idp,t.press,t.dengradcorr
-      ,t.boundmode,t.tangenvel,t.motionvel,t.boundnormal //<vs_m2dbc>
+      ,t.boundmode,t.tangemtel,t.motiomtel,t.boundnormal //<vs_m2dbc>
       ,viscdt,t.ar,t.ace,t.delta,t.shiftmode,t.shiftposfs,t.nopenshift
       ,t.fstype,t.shiftvel,lcorr.ptr(),fstresh.ptr()  //<vs_advshift>
       ,presssym.ptr(),pressasym.ptr(),pou.ptr()       //<vs_advshift>
@@ -1342,7 +1342,7 @@ template<TpKernel tker,TpFtMode ftmode,TpVisco tvisco,TpDensity tdensity
     InteractionForcesFluid<tker,ftmode,tvisco,tdensity,shift,mdbc2,shiftadv,aleform,ncpress,divclean>
       (t.npf,t.npb,true ,viscb,t.divdata,t.dcell,t.spstaurho2,t.sps2strain
       ,t.pos,t.velrho,t.code,t.idp,t.press,NULL
-      ,t.boundmode,t.tangenvel,t.motionvel,t.boundnormal //<vs_m2dbc>
+      ,t.boundmode,t.tangemtel,t.motiomtel,t.boundnormal //<vs_m2dbc>
       ,viscdt,t.ar,t.ace,t.delta,t.shiftmode,t.shiftposfs,t.nopenshift
       ,t.fstype,t.shiftvel,lcorr.ptr(),fstresh.ptr()  //<vs_advshift>
       ,presssym.ptr(),pressasym.ptr(),pou.ptr()       //<vs_advshift>
@@ -2198,7 +2198,7 @@ void JSphCpu::RunMotion(double stepdt){
     for(unsigned ref=0;ref<nref;ref++){
       const StMotionData& m=DsMotion->GetMotionData(ref);
       if(m.type==MOTT_Linear){//-Linear movement.
-        MoveLinBound(m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.linvel)
+        MoveLinBound(m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.limtel)
           ,RidpMot,Pos_c->ptr(),Dcell_c->ptr(),Velrho_c->ptr(),Code_c->ptr());
       }
       if(m.type==MOTT_Matrix){//-Matrix movement (for rotations).
@@ -2511,7 +2511,7 @@ template<TpKernel tker,bool simulate2d> void JSphCpu::CalcFlexStrucKerCorr(unsig
         kercorrp1.a12=kercorrp1.a21=kercorrp1.a23=kercorrp1.a32=0.0;
         kercorrp1.a22=1.0;
       }
-      kercorr[pfs1]=fmath::InverseMatrix3x3(kercorrp1);
+      kercorr[pfs1]=fmath::ImterseMatrix3x3(kercorrp1);
     }
   }
 }
@@ -2637,7 +2637,7 @@ void JSphCpu::CalcFlexStrucNormals()const
   for(int p=0;p<nflex;p++){
     const tfloat3 boundnor0=BoundNor0c[p];
     if(boundnor0.x!=0 || boundnor0.y!=0 || boundnor0.z!=0){
-      const tmatrix3f rot=fmath::InverseMatrix3x3(fmath::TrasMatrix3x3(DefGradc[p]));
+      const tmatrix3f rot=fmath::ImterseMatrix3x3(fmath::TrasMatrix3x3(DefGradc[p]));
       tfloat3 boundnornew;
       boundnornew.x=rot.a11*boundnor0.x+rot.a12*boundnor0.y+rot.a13*boundnor0.z;
       boundnornew.y=rot.a21*boundnor0.x+rot.a22*boundnor0.y+rot.a23*boundnor0.z;
@@ -2671,7 +2671,7 @@ inline tmatrix3f JSphCpu::CalcFlexStrucPK1Stress(const tmatrix3f& defgrad,const 
   gl.a11*=0.5f; gl.a12*=0.5f; gl.a13*=0.5f;
   gl.a21*=0.5f; gl.a22*=0.5f; gl.a23*=0.5f;
   gl.a31*=0.5f; gl.a32*=0.5f; gl.a33*=0.5f;
-  //-Convert to Voigt notation.
+  //-Comtert to Voigt notation.
   const float gl_1=gl.a11;
   const float gl_2=gl.a22;
   const float gl_3=gl.a33;
@@ -2685,9 +2685,9 @@ inline tmatrix3f JSphCpu::CalcFlexStrucPK1Stress(const tmatrix3f& defgrad,const 
   const float pk2_4=cmat.a41*gl_1+cmat.a42*gl_2+cmat.a43*gl_3+cmat.a44*gl_4+cmat.a45*gl_5+cmat.a46*gl_6;
   const float pk2_5=cmat.a51*gl_1+cmat.a52*gl_2+cmat.a53*gl_3+cmat.a54*gl_4+cmat.a55*gl_5+cmat.a56*gl_6;
   const float pk2_6=cmat.a61*gl_1+cmat.a62*gl_2+cmat.a63*gl_3+cmat.a64*gl_4+cmat.a65*gl_5+cmat.a66*gl_6;
-  //-Convert PK2 stress back to normal notation.
+  //-Comtert PK2 stress back to normal notation.
   const tmatrix3f pk2={pk2_1,pk2_6,pk2_5,pk2_6,pk2_2,pk2_4,pk2_5,pk2_4,pk2_3};
-  //-Convert PK2 to PK1 and return.
+  //-Comtert PK2 to PK1 and return.
   return fmath::MulMatrix3x3(defgrad,pk2);
 }
 
@@ -2698,7 +2698,7 @@ inline tmatrix3f JSphCpu::CalcFlexStrucPK1Stress(const tmatrix3f& defgrad,const 
 template<TpKernel tker,TpVisco tvisco,TpMdbc2Mode mdbc2> void JSphCpu::InteractionForcesFlexStruc(unsigned np,float visco
     ,StDivDataCpu divdata,const unsigned* dcell
     ,const tdouble3* pos,const tfloat4* velrhop,const float* press,const typecode* code
-    ,const byte* boundmode,const tfloat3* tangenvel
+    ,const byte* boundmode,const tfloat3* tangemtel
     ,const StFlexStrucData* flexstrucdata,const unsigned* flexstrucridp
     ,const tdouble3* pos0,const unsigned* numpairs,const unsigned* const* pairidx,const tmatrix3f* kercorr,const tmatrix3f* defgrad
     ,float& flexstrucdt,tfloat3* ace)const{
@@ -2748,7 +2748,7 @@ template<TpKernel tker,TpVisco tvisco,TpMdbc2Mode mdbc2> void JSphCpu::Interacti
       float massp2=MassFluid;
       if(mdbc2>=MDBC2_Std){
         if(boundmode[p1]==BMODE_MDBC2OFF)massp2=0;
-        const tfloat3 tangentvelp1=tangenvel[p1];
+        const tfloat3 tangentvelp1=tangemtel[p1];
         velrhop1.x=tangentvelp1.x;
         velrhop1.y=tangentvelp1.y;
         velrhop1.z=tangentvelp1.z;

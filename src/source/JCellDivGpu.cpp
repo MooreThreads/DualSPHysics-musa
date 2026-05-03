@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -91,7 +91,7 @@ void JCellDivGpu::Reset(){
 /// Libera memoria reservada para celdas.
 //==============================================================================
 void JCellDivGpu::FreeMemoryNct(){
-  cudaFree(BeginEndCell); BeginEndCell=NULL;
+  musaFree(BeginEndCell); BeginEndCell=NULL;
   MemAllocGpuNct=0;
   BoundDivideOk=false;
 }
@@ -102,11 +102,11 @@ void JCellDivGpu::FreeMemoryNct(){
 //==============================================================================
 void JCellDivGpu::FreeMemoryAll(){
   FreeMemoryNct();
-  cudaFree(CellPart);   CellPart=NULL;
-  cudaFree(SortPart);   SortPart=NULL;
-  cudaFree(AuxMem);     AuxMem=NULL;
-  cudaFree(SortPart2);  SortPart2=NULL; //<vs_flexstruc>
-  cudaFree(SortIdx);    SortIdx=NULL;   //<vs_flexstruc>
+  musaFree(CellPart);   CellPart=NULL;
+  musaFree(SortPart);   SortPart=NULL;
+  musaFree(AuxMem);     AuxMem=NULL;
+  musaFree(SortPart2);  SortPart2=NULL; //<vs_flexstruc>
+  musaFree(SortIdx);    SortIdx=NULL;   //<vs_flexstruc>
   MemAllocGpuNp=0;
   BoundDivideOk=false;
 }
@@ -125,17 +125,17 @@ void JCellDivGpu::AllocMemoryNp(ullong np,ullong npmin){
   //-Allocates memory for the particles.
   //-Reserva memoria para particulas.
   MemAllocGpuNp=0;
-  MemAllocGpuNp+=fcuda::Malloc(&CellPart,SizeNp);
-  MemAllocGpuNp+=fcuda::Malloc(&SortPart,SizeNp);
+  MemAllocGpuNp+=fmusa::Malloc(&CellPart,SizeNp);
+  MemAllocGpuNp+=fmusa::Malloc(&SortPart,SizeNp);
   SizeAuxMem=cudiv::LimitsPosSize(SizeNp);
-  MemAllocGpuNp+=fcuda::Malloc(&AuxMem,SizeAuxMem);
-  MemAllocGpuNp+=fcuda::Malloc(&SortPart2,SizeNp);  //<vs_flexstruc>
-  MemAllocGpuNp+=fcuda::Malloc(&SortIdx,SizeNp);    //<vs_flexstruc>
+  MemAllocGpuNp+=fmusa::Malloc(&AuxMem,SizeAuxMem);
+  MemAllocGpuNp+=fmusa::Malloc(&SortPart2,SizeNp);  //<vs_flexstruc>
+  MemAllocGpuNp+=fmusa::Malloc(&SortIdx,SizeNp);    //<vs_flexstruc>
   MemAllocGpuNpTimes++;
   //-Checks allocated memory.
   //-Comprueba reserva de memoria.
-  cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess){
+  musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess){
     Run_ExceptioonCuda(cuerr,fun::PrintStr(
       "Failed GPU memory allocation of %.1f MiB for %u particles."
       ,double(MemAllocGpuNp)/MEBIBYTE,SizeNp));
@@ -158,11 +158,11 @@ void JCellDivGpu::AllocMemoryNct(ullong nct,ullong nctmin){
   if(ullong(nctt)!=SizeBeginEndCell(nct))Run_Exceptioon(
     fun::PrintStr("Failed GPU memory allocation for %s cells.",KINT(nct)));
   //-Allocates memory for cells.
-  MemAllocGpuNct=fcuda::Malloc(&BeginEndCell,nctt);
+  MemAllocGpuNct=fmusa::Malloc(&BeginEndCell,nctt);
   MemAllocGpuNctTimes++;
   //-Checks allocated memory.
-  const cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess){
+  const musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess){
     Run_ExceptioonCuda(cuerr,fun::PrintStr(
       "Failed GPU memory allocation of %.1f MiB for %s cells."
       ,double(MemAllocGpuNct)/MEBIBYTE,KINT(SizeNct)));
@@ -295,7 +295,7 @@ void JCellDivGpu::CalcCellDomainFluid(unsigned n,unsigned pini,unsigned n2
 /// Devuelve principo y final de la celda indicada.
 //==============================================================================
 void JCellDivGpu::CellBeginEnd(unsigned cell,unsigned ndata,unsigned* data)const{
-  cudaMemcpy(data,BeginEndCell+cell,sizeof(int)*ndata,cudaMemcpyDeviceToHost);
+  musaMemcpy(data,BeginEndCell+cell,sizeof(int)*ndata,musaMemcpyDeviceToHost);
 }
 
 //==============================================================================
@@ -304,7 +304,7 @@ void JCellDivGpu::CellBeginEnd(unsigned cell,unsigned ndata,unsigned* data)const
 //==============================================================================
 int2 JCellDivGpu::CellBeginEnd(unsigned cell)const{
   int2 v;
-  cudaMemcpy(&v,BeginEndCell+cell,sizeof(int2),cudaMemcpyDeviceToHost);
+  musaMemcpy(&v,BeginEndCell+cell,sizeof(int2),musaMemcpyDeviceToHost);
   return(v);
 }
 
@@ -473,7 +473,7 @@ tdouble3 JCellDivGpu::GetDomainLimits(bool limitmin,unsigned slicecellmin)const{
 //==============================================================================
 void JCellDivGpu::UpdateIndices(unsigned n,unsigned* idx){
   if(DivideFull){
-    cudaMemcpy(SortPart2,SortPart,sizeof(unsigned)*NpbFinal,cudaMemcpyDeviceToDevice);
+    musaMemcpy(SortPart2,SortPart,sizeof(unsigned)*NpbFinal,musaMemcpyDeviceToDevice);
     cudiv::SortIndices(SortPart2,SortIdx,NpbFinal,Stable);
     cudiv::UpdateIndices(n,SortIdx,idx);
   }
@@ -494,10 +494,10 @@ void JCellDivGpu::UpdateIndices(unsigned n,unsigned* idx){
 //    if(size<=SizeAuxMem)auxg=(unsigned*)AuxMem;
 //    else{
 //      memorynew=true;
-//      cudaMalloc((void**)&auxg,sizeof(unsigned)*size);
+//      musaMalloc((void**)&auxg,sizeof(unsigned)*size);
 //    } 
 //    cudiv::GetRangeParticlesCells(celini,celfin,BeginEndCell,auxg,pmin,pmax,Log);
-//    if(memorynew)cudaFree(auxg);
+//    if(memorynew)musaFree(auxg);
 //  }
 //  uint2 rg; rg.x=pmin; rg.y=pmax;
 //  return(rg);
@@ -515,10 +515,10 @@ void JCellDivGpu::UpdateIndices(unsigned n,unsigned* idx){
 //    if(size<=SizeAuxMem)auxg=(unsigned*)AuxMem;
 //    else{
 //      memorynew=true;
-//      cudaMalloc((void**)&auxg,sizeof(unsigned)*size);
+//      musaMalloc((void**)&auxg,sizeof(unsigned)*size);
 //    } 
 //    count=cudiv::GetParticlesCells(celini,celfin,BeginEndCell,auxg,Log);
-//    if(memorynew)cudaFree(auxg);
+//    if(memorynew)musaFree(auxg);
 //  }
 //  return(count);
 //}
@@ -536,8 +536,8 @@ void JCellDivGpu::DgSaveVktRange(std::string file,unsigned pini,unsigned pfin
   unsigned np=pfin-pini;
   tfloat3* pos=new tfloat3[np];
   unsigned* idp=new unsigned[np];
-  cudaMemcpy(idp,idpg+pini,sizeof(unsigned)*np,cudaMemcpyDeviceToHost);
-  cudaMemcpy(pos,posg+pini,sizeof(float3)*np,cudaMemcpyDeviceToHost);
+  musaMemcpy(idp,idpg+pini,sizeof(unsigned)*np,musaMemcpyDeviceToHost);
+  musaMemcpy(pos,posg+pini,sizeof(float3)*np,musaMemcpyDeviceToHost);
   JFormatFiles2::ParticlesToVtk(file,pfin-pini,pos,NULL,NULL,NULL,NULL,idp,NULL,NULL,NULL,NULL);
   delete[] pos;
   delete[] idp;

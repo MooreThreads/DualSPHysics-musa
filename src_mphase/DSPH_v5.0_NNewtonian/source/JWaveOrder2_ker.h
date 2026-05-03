@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -28,7 +28,7 @@
 #ifndef _JWaveOrder2_ker_
 #define _JWaveOrder2_ker_
 
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 #define WAVEBSIZE 256
 

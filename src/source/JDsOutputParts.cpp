@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -82,7 +82,7 @@ void JDsOutputPartsOp_Init::ComputeFilterGpu(unsigned np,const double2* posxy
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_GroupFin::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
 }
 //==============================================================================
@@ -94,7 +94,7 @@ void JDsOutputPartsOp_GroupFin::ComputeFilterCpu(unsigned np,const unsigned* idp
   const byte resmask=(1<<BitResult);
   const byte resprev=(1<<BitResultPrev);
   const int n=int(np);
-  //printf("---> inv:%d  cmband:%d",(Inverse?1:0),(CombineAnd?1:0));
+  //printf("---> imt:%d  cmband:%d",(Imterse?1:0),(CombineAnd?1:0));
   #ifdef OMP_USE
     #pragma omp parallel for schedule (static) if(n>OMP_LIMIT_COMPUTEMEDIUM)
   #endif
@@ -102,7 +102,7 @@ void JDsOutputPartsOp_GroupFin::ComputeFilterCpu(unsigned np,const unsigned* idp
     byte psel=sel[p];
     bool r=((psel&resprev)!=0);  //-lv=0
     bool ok=((psel&resmask)!=0); //-lv+1
-    if(Inverse)ok=!ok;
+    if(Imterse)ok=!ok;
     r=(CombineAnd? r&&ok: r||ok);
     psel=psel&(~resprev);
     if(r)psel=psel|resprev;
@@ -118,7 +118,7 @@ void JDsOutputPartsOp_GroupFin::ComputeFilterGpu(unsigned np,const double2* posx
 {
   const byte resmask=(1<<BitResult);
   const byte resprev=(1<<BitResultPrev);
-  cusph::ComputeOutputPartsGroup(resmask,resprev,CombineAnd,Inverse,np,0,sel);
+  cusph::ComputeOutputPartsGroup(resmask,resprev,CombineAnd,Imterse,np,0,sel);
 }
 #endif
 
@@ -177,7 +177,7 @@ void JDsOutputPartsOp_Pos::UpdateFtPos(const tdouble3& ftcenter){
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_Pos::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    LimitPoints: %s",fun::Double3xRangeStr(PosMin,PosMax).c_str()));
   if(FtFollowId!=UINT_MAX)lines.push_back(fun::PrintStr("    Following floating mkbound: %d",FtFollowMkb));
@@ -318,7 +318,7 @@ void JDsOutputPartsOp_Pos::ComputeFilterCpu(unsigned np,const unsigned* idp
       bool ok=(PosMin.x<=ps.x && ps.x <=PosMax.x &&
                PosMin.z<=ps.z && ps.z <=PosMax.z &&
                PosMin.y<=ps.y && ps.y <=PosMax.y);
-      if(Inverse)ok=!ok;
+      if(Imterse)ok=!ok;
       r=(CombineAnd? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -336,7 +336,7 @@ void JDsOutputPartsOp_Pos::ComputeFilterGpu(unsigned np,const double2* posxy
   const byte resmask=(1<<BitResult);
   const double3 pmin=Double3(PosMin);
   const double3 pmax=Double3(PosMax);
-  cusph::ComputeOutputPartsPos(resmask,CombineAnd,Inverse,pmin,pmax
+  cusph::ComputeOutputPartsPos(resmask,CombineAnd,Imterse,pmin,pmax
     ,np,0,posxy,posz,sel);
 }
 #endif
@@ -375,7 +375,7 @@ void JDsOutputPartsOp_Plane::UpdateFtPos(const tdouble3& ftcenter){
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_Plane::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    Point: (%g,%g,%g)  Vector: (%g,%g,%g)  Dist: %g"
     ,Point.x,Point.y,Point.z,Vector.x,Vector.y,Vector.z,Distance));
@@ -404,7 +404,7 @@ void JDsOutputPartsOp_Plane::ComputeFilterCpu(unsigned np,const unsigned* idp
 {
   const byte resmask=(1<<BitResult);
   const bool cmband=CombineAnd;
-  const bool inverse=Inverse;
+  const bool imterse=Imterse;
   const double maxdist=Distance;
   const int n=int(np);
   #ifdef OMP_USE
@@ -418,7 +418,7 @@ void JDsOutputPartsOp_Plane::ComputeFilterCpu(unsigned np,const unsigned* idp
       const double dist=fgeo::PlanePoint(Plane,ps);
       //bool ok=(dist>=0);
       bool ok=(dist>=0 && dist<=maxdist);
-      if(inverse)ok=!ok;
+      if(imterse)ok=!ok;
       r=(cmband? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -436,7 +436,7 @@ void JDsOutputPartsOp_Plane::ComputeFilterGpu(unsigned np,const double2* posxy
   const byte resmask=(1<<BitResult);
   const double4 plane=Double4(Plane);
   const float maxdist=float(Distance);
-  cusph::ComputeOutputPartsPlane(resmask,CombineAnd,Inverse,plane,maxdist
+  cusph::ComputeOutputPartsPlane(resmask,CombineAnd,Imterse,plane,maxdist
     ,np,0,posxy,posz,sel);
 }
 #endif
@@ -472,7 +472,7 @@ void JDsOutputPartsOp_Sphere::UpdateFtPos(const tdouble3& ftcenter){
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_Sphere::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    Centre: (%g,%g,%g)  Radius: %g",Centre.x,Centre.y,Centre.z,Radius));
   if(FtFollowId!=UINT_MAX)lines.push_back(fun::PrintStr("    Following floating mkbound: %d",FtFollowMkb));
@@ -504,7 +504,7 @@ void JDsOutputPartsOp_Sphere::ComputeFilterCpu(unsigned np,const unsigned* idp
       const float dy=float(Centre.y-ps.y);
       const float dz=float(Centre.z-ps.z);
       bool ok=(dx*dx+dy*dy+dz*dz <= radius2);
-      if(Inverse)ok=!ok;
+      if(Imterse)ok=!ok;
       r=(CombineAnd? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -522,7 +522,7 @@ void JDsOutputPartsOp_Sphere::ComputeFilterGpu(unsigned np,const double2* posxy
   const byte resmask=(1<<BitResult);
   const double3 pcen=Double3(Centre);
   const float radius2=float(Radius*Radius);
-  cusph::ComputeOutputPartsSphere(resmask,CombineAnd,Inverse,pcen,radius2
+  cusph::ComputeOutputPartsSphere(resmask,CombineAnd,Imterse,pcen,radius2
     ,np,0,posxy,posz,sel);
 }
 #endif
@@ -568,7 +568,7 @@ void JDsOutputPartsOp_Cylinder::UpdateFtPos(const tdouble3& ftcenter){
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_Cylinder::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    Point1: (%g,%g,%g)  Point2: (%g,%g,%g)  Radius: %g"
     ,Point1.x,Point1.y,Point1.z,Point2.x,Point2.y,Point2.z,Radius));
@@ -611,7 +611,7 @@ void JDsOutputPartsOp_Cylinder::ComputeFilterCpu(unsigned np,const unsigned* idp
         const double dis=(ar*2)/Distance;
         ok=(dis<=Radius);
       }
-      if(Inverse)ok=!ok;
+      if(Imterse)ok=!ok;
       r=(CombineAnd? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -632,7 +632,7 @@ void JDsOutputPartsOp_Cylinder::ComputeFilterGpu(unsigned np,const double2* posx
   const double4 plane=Double4(Plane);
   const float maxdist=float(Distance);
   const float radius=float(Radius);
-  cusph::ComputeOutputPartsCylinder(resmask,CombineAnd,Inverse
+  cusph::ComputeOutputPartsCylinder(resmask,CombineAnd,Imterse
     ,plane,maxdist,pcen1,pcen2,radius,np,0,posxy,posz,sel);
 }
 #endif
@@ -663,7 +663,7 @@ void JDsOutputPartsOp_Type::ReadXmlExtra(const JXml* sxml,const TiXmlElement* el
     else if(tx=="floating")Types=(Types|4);
     else if(tx=="fluid")Types=(Types|8);
     else if(tx=="bound")Types=(Types|7);
-    else sxml->ErrReadElement(ele,"type",false,"List of types is invalid.");
+    else sxml->ErrReadElement(ele,"type",false,"List of types is imtalid.");
   }
 }
 //==============================================================================
@@ -678,7 +678,7 @@ void JDsOutputPartsOp_Type::GetConfig(std::vector<std::string>& lines)const{
     if(Types&4)txtypes=txtypes+(txtypes.empty()? "": ",")+"floating";
   }
   if(Types&8)txtypes=txtypes+(txtypes.empty()? "": ",")+"fluid";
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    Types: %s",txtypes.c_str()));
 }
@@ -702,7 +702,7 @@ void JDsOutputPartsOp_Type::ComputeFilterCpu(unsigned np,const unsigned* idp
                (Types&2 && codetp==CODE_TYPE_MOVING) ||
                (Types&4 && codetp==CODE_TYPE_FLOATING) ||
                (Types&8 && codetp==CODE_TYPE_FLUID) );
-      if(Inverse)ok=!ok;
+      if(Imterse)ok=!ok;
       r=(CombineAnd? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -718,7 +718,7 @@ void JDsOutputPartsOp_Type::ComputeFilterGpu(unsigned np,const double2* posxy
   ,const double*posz,const typecode* code,byte*sel)const
 {
   const byte resmask=(1<<BitResult);
-  cusph::ComputeOutputPartsType(resmask,CombineAnd,Inverse,Types,np,0,code,sel);
+  cusph::ComputeOutputPartsType(resmask,CombineAnd,Imterse,Types,np,0,code,sel);
 }
 #endif
 
@@ -765,22 +765,22 @@ void JDsOutputPartsOp_Mk::ReadXmlExtra(const JXml* sxml,const TiXmlElement* ele)
     MkDef=(Mk1!=Mk2? fun::PrintStr("mk: %d-%d",Mk1,Mk2): fun::PrintStr("mk: %d",Mk1));
     cbk1=MkInfo->GetMkBlockByMk(word(Mk1));
     cbk2=MkInfo->GetMkBlockByMk(word(Mk2));
-    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mk value %d is invalid.",Mk1),sxml->ErrGetFileRow(ele));
-    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mk value %d is invalid.",Mk2),sxml->ErrGetFileRow(ele));
+    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mk value %d is imtalid.",Mk1),sxml->ErrGetFileRow(ele));
+    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mk value %d is imtalid.",Mk2),sxml->ErrGetFileRow(ele));
   }
   if(usemkb){
     MkDef=(Mk1!=Mk2? fun::PrintStr("mkbound: %d-%d",Mk1,Mk2): fun::PrintStr("mkbound: %d",Mk1));
     cbk1=MkInfo->GetMkBlockByMkBound(word(Mk1));
     cbk2=MkInfo->GetMkBlockByMkBound(word(Mk2));
-    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkbound value %d is invalid.",Mk1),sxml->ErrGetFileRow(ele));
-    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkbound value %d is invalid.",Mk2),sxml->ErrGetFileRow(ele));
+    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkbound value %d is imtalid.",Mk1),sxml->ErrGetFileRow(ele));
+    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkbound value %d is imtalid.",Mk2),sxml->ErrGetFileRow(ele));
   }
   if(usemkf){
     MkDef=(Mk1!=Mk2? fun::PrintStr("mkfluid: %d-%d",Mk1,Mk2): fun::PrintStr("mkfluid: %d",Mk1));
     cbk1=MkInfo->GetMkBlockByMkFluid(word(Mk1));
     cbk2=MkInfo->GetMkBlockByMkFluid(word(Mk2));
-    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkfluid value %d is invalid.",Mk1),sxml->ErrGetFileRow(ele));
-    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkfluid value %d is invalid.",Mk2),sxml->ErrGetFileRow(ele));
+    if(cbk1>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkfluid value %d is imtalid.",Mk1),sxml->ErrGetFileRow(ele));
+    if(cbk2>=MkInfo->Size())Run_ExceptioonFile(fun::PrintStr("Mkfluid value %d is imtalid.",Mk2),sxml->ErrGetFileRow(ele));
   }
   if(MkInfo->Mkblock(cbk1)->Type!=MkInfo->Mkblock(cbk2)->Type)Run_ExceptioonFile("The values of the mk range include different types of particles.",sxml->ErrGetFileRow(ele));
   MkCode1=MkInfo->Mkblock(cbk1)->Code;
@@ -794,7 +794,7 @@ void JDsOutputPartsOp_Mk::ReadXmlExtra(const JXml* sxml,const TiXmlElement* ele)
 /// Returns strings with configuration.
 //==============================================================================
 void JDsOutputPartsOp_Mk::GetConfig(std::vector<std::string>& lines)const{
-  const string mode=(CombineAnd? (Inverse? "Del": "Confirm"): "Add");
+  const string mode=(CombineAnd? (Imterse? "Del": "Confirm"): "Add");
   lines.push_back(fun::PrintStr("  Filter_%s (mode: %s, lv: %d): ",GetNameType(Type).c_str(),mode.c_str(),BitResult));
   lines.push_back(fun::PrintStr("    Selected %s",MkDef.c_str()));
 }
@@ -815,7 +815,7 @@ void JDsOutputPartsOp_Mk::ComputeFilterCpu(unsigned np,const unsigned* idp
     if(r==CombineAnd){ //if((r && CombineAnd) || (!r && !CombineAnd)){
       const typecode codetp=CODE_GetTypeAndValue(code[p]);
       bool ok=(MkCode1<=codetp && codetp<=MkCode2);
-      if(Inverse)ok=!ok;
+      if(Imterse)ok=!ok;
       r=(CombineAnd? r&&ok: r||ok);
       psel=psel&(~resmask);
       if(r)psel=psel|resmask;
@@ -831,7 +831,7 @@ void JDsOutputPartsOp_Mk::ComputeFilterGpu(unsigned np,const double2* posxy
   ,const double*posz,const typecode* code,byte*sel)const
 {
   const byte resmask=(1<<BitResult);
-  cusph::ComputeOutputPartsMk(resmask,CombineAnd,Inverse,MkCode1,MkCode2,np,0,code,sel);
+  cusph::ComputeOutputPartsMk(resmask,CombineAnd,Imterse,MkCode1,MkCode2,np,0,code,sel);
 }
 #endif
 
@@ -879,8 +879,8 @@ void JDsOutputParts::ReadXml(const JXml* sxml,const TiXmlElement* ele,byte level
       const string oper=fun::StrUpper(sxml->GetAttributeStr(ele2,"operation",false));
       if(oper!="ADD" && oper!="DEL" && oper!="CONFIRM")sxml->ErrReadAtrib(ele2,"operation",false,"");
       const bool cmband=(oper=="CONFIRM" || oper=="DEL");
-      bool inverse=sxml->GetAttributeBool(ele2,"inverse",true,false);
-      if(oper=="DEL")inverse=!inverse;
+      bool imterse=sxml->GetAttributeBool(ele2,"imterse",true,false);
+      if(oper=="DEL")imterse=!imterse;
       //-Loads following floating configuration.
       unsigned ftid=UINT_MAX;
       tdouble3 ftcen=TDouble3(0);
@@ -897,16 +897,16 @@ void JDsOutputParts::ReadXml(const JXml* sxml,const TiXmlElement* ele,byte level
         ftcen=ftobjs[ftid].center;
       }
       //-Loads filters.
-           if(cmd=="filterpos"     )List.push_back(new JDsOutputPartsOp_Pos     (Count(),inverse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
-      else if(cmd=="filterplane"   )List.push_back(new JDsOutputPartsOp_Plane   (Count(),inverse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
-      else if(cmd=="filtersphere"  )List.push_back(new JDsOutputPartsOp_Sphere  (Count(),inverse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
-      else if(cmd=="filtercylinder")List.push_back(new JDsOutputPartsOp_Cylinder(Count(),inverse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
-      else if(cmd=="filtertype"    )List.push_back(new JDsOutputPartsOp_Type    (Count(),inverse,cmband,result,sxml,ele2));
-      else if(cmd=="filtermk"      )List.push_back(new JDsOutputPartsOp_Mk      (Count(),inverse,cmband,result,sxml,ele2,mkinfo));
+           if(cmd=="filterpos"     )List.push_back(new JDsOutputPartsOp_Pos     (Count(),imterse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
+      else if(cmd=="filterplane"   )List.push_back(new JDsOutputPartsOp_Plane   (Count(),imterse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
+      else if(cmd=="filtersphere"  )List.push_back(new JDsOutputPartsOp_Sphere  (Count(),imterse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
+      else if(cmd=="filtercylinder")List.push_back(new JDsOutputPartsOp_Cylinder(Count(),imterse,cmband,result,ftid,ftmkb,ftcen,sxml,ele2));
+      else if(cmd=="filtertype"    )List.push_back(new JDsOutputPartsOp_Type    (Count(),imterse,cmband,result,sxml,ele2));
+      else if(cmd=="filtermk"      )List.push_back(new JDsOutputPartsOp_Mk      (Count(),imterse,cmband,result,sxml,ele2,mkinfo));
       else if(cmd=="filtergroup"   ){
         if(level+1>7)Run_ExceptioonFile("No more than 7 nesting levels are allowed.",sxml->ErrGetFileRow(ele2));
         ReadXml(sxml,ele2,level+1,mkinfo,ftcount,ftobjs);
-        JDsOutputPartsOp_GroupFin* gfin=new JDsOutputPartsOp_GroupFin(Count(),presel=="ALL",inverse,cmband,level+1,result,sxml,ele);
+        JDsOutputPartsOp_GroupFin* gfin=new JDsOutputPartsOp_GroupFin(Count(),presel=="ALL",imterse,cmband,level+1,result,sxml,ele);
         List.push_back(gfin);
       }
       else sxml->ErrReadElement(ele,cmd,false);
@@ -992,7 +992,7 @@ void JDsOutputParts::ComputeFilterCpu(unsigned np,const unsigned* idp
 void JDsOutputParts::ComputeFilterGpu(unsigned np,const double2* posxy
   ,const double*posz,const typecode* code,byte*sel)const
 {
-  cudaMemset(sel,0,sizeof(byte)*np);
+  musaMemset(sel,0,sizeof(byte)*np);
   for(unsigned cf=0;cf<Count();cf++)List[cf]->ComputeFilterGpu(np,posxy,posz,code,sel);
 }
 #endif

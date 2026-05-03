@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -47,13 +47,13 @@ class JSphGpu : public JSph
 protected:
   static void RunExceptioonCudaStatic(const std::string& srcfile,int srcline
     ,const std::string& method
-    ,cudaError_t cuerr,std::string msg);
+    ,musaError_t cuerr,std::string msg);
   static void CheckCudaErroorStatic(const std::string& srcfile,int srcline
     ,const std::string& method
     ,std::string msg);
   void RunExceptioonCuda(const std::string& srcfile,int srcline
     ,const std::string& classname,const std::string& method
-    ,cudaError_t cuerr,std::string msg)const;
+    ,musaError_t cuerr,std::string msg)const;
   void CheckCudaErroor(const std::string& srcfile,int srcline
     ,const std::string& classname,const std::string& method
     ,std::string msg)const;
@@ -107,7 +107,7 @@ protected:
   acdouble*   Posz_c;   ///<Position (z).
   acfloat4*   Velrho_c; ///<Velocity (x,y,z) and density (w).
 
-  //-Auxiliary variables for the conversion [CpuParticlesSize].
+  //-Auxiliary variables for the comtersion [CpuParticlesSize].
   acdouble3*  AuxPos_c;
   acfloat3*   AuxVel_c; 
   acfloat*    AuxRho_c;
@@ -153,7 +153,7 @@ protected:
   double3*  FtoCenterg;  ///<Auxiliary to store the center in floaging calculations. [FtCount].   
   float3*   FtoAceg;     ///<Auxiliary to compute sum of linear and angular acceleration of floating bodies {acelin_f3,aceang_f3} [2*FtCount].
   static const unsigned MaxNStmFloatings=18;
-  cudaStream_t StmFloatings[MaxNStmFloatings];
+  musaStream_t StmFloatings[MaxNStmFloatings];
   unsigned NStmFloatings;
   //-Variables for floating bodies (CPU memory).
   tdouble3* FtoCenterc;   ///<Auxiliary CPU Memory to swap floating center with GPU [FtCount].

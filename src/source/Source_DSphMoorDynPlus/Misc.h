@@ -73,7 +73,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 #include <iostream>
 #include <fstream>
 
-// note: this file contains the struct definitions for environmental and line/connect properties
+// note: this file contains the struct definitions for emtironmental and line/connect properties
 
 
 // from Iñaki Zabala
@@ -93,10 +93,10 @@ constexpr int wordy=0; ///<Flag to enable excessive output if is greater than 0 
 
 // below are function prototypes for misc functions
 
-double eye(int I,int J); /// simple convenience function for identity matrix
+double eye(int I,int J); /// simple comtenience function for identity matrix
 void unitvector(std::vector<double> & u,std::vector<double> & r1,std::vector<double> & r2); /// Returns unit vector (u) in direction from r1 to r2
 void unitvector(tdouble3& u,tdouble3& r1,tdouble3& r2); /// Returns unit vector (u) in direction from r1 to r2
-void inverse3by3(std::vector<std::vector<double>> & minv,std::vector<std::vector<double>> & m); /// Computes the inverse of a matrix m
+void imterse3by3(std::vector<std::vector<double>> & mimt,std::vector<std::vector<double>> & m); /// Computes the imterse of a matrix m
 void RotMat(double x1,double x2,double x3,tmatrix3d& transMat); /// Creates rotation matrix  (row major order?)
 double dotprod(std::vector<double>& A,std::vector<double>& B); /// Computes dot product and returns it
 double dotprod(double A[],std::vector<double>& B); /// Computes dot product and returns it
@@ -107,6 +107,6 @@ float SINHNumOvrSIHNDen(float k,float h,float z); /// Computes the hyperbolic nu
 float COSHNumOvrSIHNDen(float k,float h,float z); /// Computes the hyperbolic numerator over denominator
 void reverse(double* data,int datasize); /// Flip or reverse function
 void doIIR(double* in,double* out,int dataSize,double* a,double* b,int kernelSize); /// IIR filter function
-void doSSfilter(double* in,double* out,int dataSize,double* a,double* beta,double b0,int kernelSize); /// State Space filter function - a good reference is https://ccrma.stanford.edu/~jos/fp/Converting_State_Space_Form_Hand.html
+void doSSfilter(double* in,double* out,int dataSize,double* a,double* beta,double b0,int kernelSize); /// State Space filter function - a good reference is https://ccrma.stanford.edu/~jos/fp/Comterting_State_Space_Form_Hand.html
 }
 #endif //!Misc

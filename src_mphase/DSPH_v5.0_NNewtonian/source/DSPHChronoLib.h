@@ -1,7 +1,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2019, Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/).
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics.
@@ -29,7 +29,7 @@
 //:# - Acoplamiento con Chrono4.0.0. (v1.01 / 13-12-2019)
 //:# - Permite ejecuciones Multi Core utilizando el modulo MODULE_PARALLEL. (v2.01 / 20-12-2019)
 //:# - Metodo de contacto SMC (SMooth Contact) (v3.01 / 14-01-2020)
-//:# - Envio desde DSPH los parametros Young's Modulos y Poisson Ratio para SMC. (v3.02 /16-01-2020)
+//:# - Emtio desde DSPH los parametros Young's Modulos y Poisson Ratio para SMC. (v3.02 /16-01-2020)
 //:# - Se separan en dos clases los modos de ejecucion Single Core y Multi Core. (v3.03 / 07-02-2020)
 //:# - Nuevo objeto link_pulley. (v3.04 / 24-02-2020).
 //:# - Nuevo objeto link_coulombdamping. (v3.05 / 27-02-2020)

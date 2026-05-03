@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -23,7 +23,7 @@
 
 #include "DualSphDef.h"
 #include "JCellDivDataGpu.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 /// Implements a set of functions and CUDA kernels for mDBC.
 namespace cusph{
@@ -33,7 +33,7 @@ void Interaction_MdbcCorrection(TpKernel tkernel,bool simulate2d,unsigned n
   ,unsigned nbound,const StDivDataGpu& dvd,const tdouble3& mapposmin
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const typecode* code,const unsigned* idp,const float3* boundnor
-  ,float4* velrho,cudaStream_t stm=NULL);
+  ,float4* velrho,musaStream_t stm=NULL);
 
 //<vs_m2dbc_ini>
 //-Kernels for the boundary correction (mDBC2).
@@ -41,12 +41,12 @@ void Interaction_Mdbc2Correction(TpKernel tkernel,bool simulate2d
   ,TpSlipMode slipmode,unsigned n,unsigned nbound,const tfloat3 gravity
   ,const StDivDataGpu& dvd,const tdouble3& mapposmin,const double2* posxy
   ,const double* posz,const float4* poscell,const typecode* code
-  ,const unsigned* idp,const float3* boundnor,const float3* motionvel
-  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangenvel
-  ,cudaStream_t stm=NULL);
+  ,const unsigned* idp,const float3* boundnor,const float3* motiomtel
+  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangemtel
+  ,musaStream_t stm=NULL);
 
 void CopyMotionVelAce(unsigned nmoving,double dt,const unsigned* ridpmot
-  ,const float4* velrho,float3* motionvel,float3* motionace);
+  ,const float4* velrho,float3* motiomtel,float3* motionace);
 //<vs_m2dbc_end>
 
 }

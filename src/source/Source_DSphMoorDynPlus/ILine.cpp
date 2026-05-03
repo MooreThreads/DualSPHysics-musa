@@ -31,7 +31,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 /// \file ILine.cpp \brief Implements the class \ref ILine.
 
 #include "ILine.h"
-#include "IEnvironment.h"
+#include "IEmtironment.h"
 #include "IConnection.h"
 #include "IBody.h"
 #include "IQSlines.h" // the c++ version of quasi-static model Catenary
@@ -195,7 +195,7 @@ void ILine::Reset() {
   OutputNode=false;
   BodyId=NULL;
   FileName="";
-  Env=NULL;
+  Emt=NULL;
   AnchConnect=NULL;
   FairConnect=NULL;
   Qslines=NULL;
@@ -229,7 +229,7 @@ void ILine::AllocateMemoryVectors() {
   B.resize(N+1,TDouble3(0));    // node bottom contact force
   Fnet.resize(N+1,TDouble3(0));  // total force on node
 
-  S.resize(N+1,TMatrix3d(0));  // inverse mass matrices (3x3) for each node
+  S.resize(N+1,TMatrix3d(0));  // imterse mass matrices (3x3) for each node
   M.resize(N+1,TMatrix3d(0));  // mass matrices (3x3) for each node
 
   L.resize(N,0.0);       // line unstretched segment lengths
@@ -493,27 +493,27 @@ std::vector<IConnection*> ILine::GetConnConnects(const unsigned ref) const{
 /// Check if the relationship between dtM, N and EA is right
 //==============================================================================
 void ILine::CheckDtMRelationship() {
-  const double dtini=Env->GetDtM0();
-  const double mass_w=abs(Rho-Env->GetRho_w())*A; //Mass in water per length
+  const double dtini=Emt->GetDtM0();
+  const double mass_w=abs(Rho-Emt->GetRho_w())*A; //Mass in water per length
   const double fn_rads=((2*N)/UnstrLen)*(sqrt(Ea/mass_w));
   const double fn_eq=fmdp::RadToHertz(fn_rads)*10; //Frequency in Hertz
   const double dtnew=(1/fn_eq)/10; // Decrease dt to guarantee the working system
-  Env->SetDtM0(min(dtini,dtnew));
+  Emt->SetDtM0(min(dtini,dtnew));
 }
 
 //==============================================================================
 ///  Makes the setup for this ILine. Initializes this and creates output file
 //==============================================================================
-void ILine::Setup(std::string& dir,IEnvironment* env_in,IBody* body_in) {
-  Env=env_in;
+void ILine::Setup(std::string& dir,IEmtironment* emt_in,IBody* body_in) {
+  Emt=emt_in;
   BodyId=NULL;
   DirOut=dir;
   //-If this line is connected to a body
   if(body_in)BodyId=body_in->GetPtrRef();
 
-  ConfigDepth(env_in,body_in);
+  ConfigDepth(emt_in,body_in);
   
-  Zmin=(Env->GetFreeSurface()-(Depth)); ///<Gets the minimum position at z for contacts with ground
+  Zmin=(Emt->GetFreeSurface()-(Depth)); ///<Gets the minimum position at z for contacts with ground
   A=(PI/4.*D*D); //<Area 
 
   //PRINT: look when ILine::Setup() is executed
@@ -529,11 +529,11 @@ void ILine::Setup(std::string& dir,IEnvironment* env_in,IBody* body_in) {
   const double temp_c=C; //Stores BA/-Zeta – the line internal damping (Ns)
   C=C/A;
 
-  if(Env->GetDtMauto())CheckDtMRelationship();
+  if(Emt->GetDtMauto())CheckDtMRelationship();
   AllocateMemoryVectors();
 
   //- Sets the wave elevation at the free surface
-  std::fill(Zeta.begin(),Zeta.end(),Env->GetFreeSurface());
+  std::fill(Zeta.begin(),Zeta.end(),Emt->GetFreeSurface());
 
   //- Automatic internal damping option (if negative BA provided,as damping ratio)
   if(temp_c<0) {
@@ -555,7 +555,7 @@ void ILine::SetupWaves(double* Ucurrent_in,float dt_in) {
   Ucurrent=Ucurrent_in;
   WaveDT=dt_in; // new variable for wave time step (should be same as WaveDT I think...)  
 
-  if(Env->GetWaveKin()>0) Log->PrintWarning("Dummy function called when waves are supposed to be enabled!");
+  if(Emt->GetWaveKin()>0) Log->PrintWarning("Dummy function called when waves are supposed to be enabled!");
 
   if (misc::wordy>1) {
     Log->Printf("Setting up wave variables for ILine %u",Idl);
@@ -598,7 +598,7 @@ void ILine::Initialize(double* X) {
   // input variables for the Catenary function
   const double XF=sqrt(std::pow(std::abs((R[N].x-R[0].x)),2.0)+std::pow(std::abs((R[N].y-R[0].y)),2.0)); // quasi-static body line coordinate system (vertical plane with corners at anchor and fairlead) 
   const double ZF=std::abs(R[N].z-R[0].z);
-  const double W=((Rho-Env->GetRho_w())*A)*(Env->GetG());
+  const double W=((Rho-Emt->GetRho_w())*A)*(Emt->GetG());
   const double CB=0.;
   const double Tol=0.00001;
 
@@ -651,9 +651,9 @@ void ILine::Initialize(double* X) {
 //==============================================================================
 /// Store the deoth for this line
 //==============================================================================
-void ILine::ConfigDepth(const IEnvironment* env,const IBody* b) {
+void ILine::ConfigDepth(const IEmtironment* emt,const IBody* b) {
   if (Depth==DBL_MAX) {
-    if(env)Depth=env->GetWaterDepth();
+    if(emt)Depth=emt->GetWaterDepth();
     if(b)  Depth=b->GetDepth()!=DBL_MAX?b->GetDepth():Depth;
   }
   if(Depth==DBL_MAX)Run_Exceptioon(fun::PrintStr("The depth for the line %d is missing.", Idl));
@@ -666,7 +666,7 @@ void ILine::ConfigDepth(const IEnvironment* env,const IBody* b) {
 //==============================================================================
 double ILine::GetNodeTen(unsigned i)const {
   double NodeTen=0.0;
-  if (i==0 || i==N) NodeTen=sqrt(Fnet[i].x*Fnet[i].x+Fnet[i].y*Fnet[i].y+(Fnet[i].z+M[i].a11*(-Env->GetG()))*(Fnet[i].z+M[i].a11*(-Env->GetG())));
+  if (i==0 || i==N) NodeTen=sqrt(Fnet[i].x*Fnet[i].x+Fnet[i].y*Fnet[i].y+(Fnet[i].z+M[i].a11*(-Emt->GetG()))*(Fnet[i].z+M[i].a11*(-Emt->GetG())));
   else {
     tdouble3 Tmag_squared=(T[i]+T[i-1])*(T[i]+T[i-1])*0.25;  // take average of tension in adjacent segments 
     NodeTen=sqrt(Tmag_squared.x+Tmag_squared.y+Tmag_squared.z);    //     previously used: NodeTen=0.5*(Tmag[i-1]+Tmag[i]); // should add damping in here too <<<<<<<<<<<<<
@@ -687,9 +687,9 @@ tdouble3 ILine::GetNodePos(unsigned idnode)const {
 //==============================================================================
 void ILine::GetFASTtens(float* FairHTen,float* FairVTen,float* AnchHTen,float* AnchVTen){
   *FairHTen=float(sqrt(Fnet[N].x*Fnet[N].x+Fnet[N].y*Fnet[N].y));
-  *FairVTen=float((Fnet[N].z+M[N].a11*(-Env->GetG())));
+  *FairVTen=float((Fnet[N].z+M[N].a11*(-Emt->GetG())));
   *AnchHTen=float(sqrt(Fnet[0].x*Fnet[0].x+Fnet[0].y*Fnet[0].y));
-  *AnchVTen=float((Fnet[0].z+M[0].a11*(-Env->GetG())));
+  *AnchVTen=float((Fnet[0].z+M[0].a11*(-Emt->GetG())));
 }
 
 //==============================================================================
@@ -807,10 +807,10 @@ void ILine::DoRHS(const double* X,double* Xd,const double time,const double dt) 
     Td[i]=(R[i+1]-R[i])*C*A*(Ldstr[i]/L[i])/Lstr[i]; 
   }
 
-  const double rhow=Env->GetRho_w();
-  const double g   =Env->GetG();
-  const double kb  =Env->GetKb();
-  const double cb  =Env->GetCb();
+  const double rhow=Emt->GetRho_w();
+  const double g   =Emt->GetG();
+  const double kb  =Emt->GetKb();
+  const double cb  =Emt->GetCb();
   const double d2  =D*D;
   // loop through the nodes
   for(unsigned i=0; i<=N; i++) {
@@ -861,12 +861,12 @@ void ILine::DoRHS(const double* X,double* Xd,const double time,const double dt) 
 
       // new rough-draft addition of seabed friction
       //double FrictionCoefficient=0.5;                  // just using one coefficient to start with          
-      const double FrictionMax=abs(B[i].z)*(Env->GetFricCoeff()); // dynamic friction force saturation level based on bottom contact force
+      const double FrictionMax=abs(B[i].z)*(Emt->GetFricCoeff()); // dynamic friction force saturation level based on bottom contact force
       // saturated damping approach to applying friction, for now
       double BottomVel=sqrt(Rd[i].x*Rd[i].x+Rd[i].y*Rd[i].y); // velocity of node along sea bed
 
-      double FrictionForce=BottomVel*(Env->GetFricCoeff())*(Env->GetFricDamp()); // some arbitrary damping scaling thing at end
-      if(FrictionForce>Env->GetStatDynFricScale()*FrictionMax) { FrictionForce=FrictionMax; }    // saturate (quickly) to static/dynamic friction force level 
+      double FrictionForce=BottomVel*(Emt->GetFricCoeff())*(Emt->GetFricDamp()); // some arbitrary damping scaling thing at end
+      if(FrictionForce>Emt->GetStatDynFricScale()*FrictionMax) { FrictionForce=FrictionMax; }    // saturate (quickly) to static/dynamic friction force level 
       // apply force in correct directions -- opposing direction of motion
       // could add ifs in here to handle end nodes
       if(BottomVel==double(0)) BottomVel=DBL_MIN; 
@@ -949,8 +949,8 @@ void ILine::CalculateMassMatrix() {
     // make node mass matrix
     const tmatrix3d imat=TMatrix3d();//<identity 3x3
     const tmatrix3d qmat=fmath::ProductMatrix3x3(Q[i],Q[i]);
-    M[i]=imat*m_i+((imat-qmat)*Can+qmat*Cat)*Env->GetRho_w()*v_i;
-    S[i]=fmath::InverseMatrix3x3(M[i]);// invert node mass matrix (written to S[i][3x3])  
+    M[i]=imat*m_i+((imat-qmat)*Can+qmat*Cat)*Emt->GetRho_w()*v_i;
+    S[i]=fmath::ImterseMatrix3x3(M[i]);// imtert node mass matrix (written to S[i][3x3])  
   }
 }
 

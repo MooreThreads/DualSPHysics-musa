@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -91,14 +91,14 @@ void JPartDataHead::ConfigBasic(std::string runcode,std::string appname
 void JPartDataHead::ConfigParticles(TpParticles type,unsigned mk,unsigned mktype,unsigned begin,unsigned count){
   if(MkListSize){
     const JPartDataHeadMkBlock mbk0=MkList[MkListSize-1];
-    if(mbk0.Type>type)Run_Exceptioon("Type of new particles block is invalid.");
-    if(mbk0.Begin+mbk0.Count!=begin)Run_Exceptioon("Begin of new particles block is invalid.");
+    if(mbk0.Type>type)Run_Exceptioon("Type of new particles block is imtalid.");
+    if(mbk0.Begin+mbk0.Count!=begin)Run_Exceptioon("Begin of new particles block is imtalid.");
     if(GetMkBlockByMk(mk)!=UINT_MAX)Run_Exceptioon("Mk is already defined.");
     if(IsBound(type) && GetMkBlockByMkBound(mktype)!=UINT_MAX)Run_Exceptioon("MkBound is already defined.");
     if(IsFluid(type) && GetMkBlockByMkFluid(mktype)!=UINT_MAX)Run_Exceptioon("MkFluid is already defined.");
   }
-  else if(begin)Run_Exceptioon("Begin of first particles block is invalid.");
-  if(!count)Run_Exceptioon("Count of new particles block is invalid.");
+  else if(begin)Run_Exceptioon("Begin of first particles block is imtalid.");
+  if(!count)Run_Exceptioon("Count of new particles block is imtalid.");
   MkList.push_back(JPartDataHeadMkBlock(type,mk,mktype,begin,count));
   UptadeMkNumbers();
 }

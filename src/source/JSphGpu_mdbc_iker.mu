@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -114,11 +114,11 @@ template<TpKernel tker,bool sim2d>
         if(sim2d){
           const double determ=cumath::Determinant3x3dbl(a_corr2);
           if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-            const tmatrix3f invacorr2=cumath::InverseMatrix3x3dbl(a_corr2,determ);
+            const tmatrix3f imtacorr2=cumath::ImterseMatrix3x3dbl(a_corr2,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr2.a11*rhop1 + invacorr2.a12*gradrhop1.x + invacorr2.a13*gradrhop1.z);
-            const float grx=    -float(invacorr2.a21*rhop1 + invacorr2.a22*gradrhop1.x + invacorr2.a23*gradrhop1.z);
-            const float grz=    -float(invacorr2.a31*rhop1 + invacorr2.a32*gradrhop1.x + invacorr2.a33*gradrhop1.z);
+            const float rhoghost=float(imtacorr2.a11*rhop1 + imtacorr2.a12*gradrhop1.x + imtacorr2.a13*gradrhop1.z);
+            const float grx=    -float(imtacorr2.a21*rhop1 + imtacorr2.a22*gradrhop1.x + imtacorr2.a23*gradrhop1.z);
+            const float grz=    -float(imtacorr2.a31*rhop1 + imtacorr2.a32*gradrhop1.x + imtacorr2.a33*gradrhop1.z);
             rhofinal=(rhoghost + grx*dpos.x + grz*dpos.z);
           }
           else if(a_corr2.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -128,12 +128,12 @@ template<TpKernel tker,bool sim2d>
         else{
           const double determ=cumath::Determinant4x4dbl(a_corr3);
           if(fabs(determ)>=determlimit){
-            const tmatrix4f invacorr3=cumath::InverseMatrix4x4dbl(a_corr3,determ);
+            const tmatrix4f imtacorr3=cumath::ImterseMatrix4x4dbl(a_corr3,determ);
             //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-            const float rhoghost=float(invacorr3.a11*rhop1 + invacorr3.a12*gradrhop1.x + invacorr3.a13*gradrhop1.y + invacorr3.a14*gradrhop1.z);
-            const float grx=    -float(invacorr3.a21*rhop1 + invacorr3.a22*gradrhop1.x + invacorr3.a23*gradrhop1.y + invacorr3.a24*gradrhop1.z);
-            const float gry=    -float(invacorr3.a31*rhop1 + invacorr3.a32*gradrhop1.x + invacorr3.a33*gradrhop1.y + invacorr3.a34*gradrhop1.z);
-            const float grz=    -float(invacorr3.a41*rhop1 + invacorr3.a42*gradrhop1.x + invacorr3.a43*gradrhop1.y + invacorr3.a44*gradrhop1.z);
+            const float rhoghost=float(imtacorr3.a11*rhop1 + imtacorr3.a12*gradrhop1.x + imtacorr3.a13*gradrhop1.y + imtacorr3.a14*gradrhop1.z);
+            const float grx=    -float(imtacorr3.a21*rhop1 + imtacorr3.a22*gradrhop1.x + imtacorr3.a23*gradrhop1.y + imtacorr3.a24*gradrhop1.z);
+            const float gry=    -float(imtacorr3.a31*rhop1 + imtacorr3.a32*gradrhop1.x + imtacorr3.a33*gradrhop1.y + imtacorr3.a34*gradrhop1.z);
+            const float grz=    -float(imtacorr3.a41*rhop1 + imtacorr3.a42*gradrhop1.x + imtacorr3.a43*gradrhop1.y + imtacorr3.a44*gradrhop1.z);
             rhofinal=(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
           }
           else if(a_corr3.a11>0){//-Determinant is small but a11 is nonzero, 0th order ANGELO.
@@ -158,7 +158,7 @@ template<TpKernel tker,bool sim2d> void Interaction_MdbcCorrectionT2(unsigned n
   ,unsigned nbound,const StDivDataGpu& dvd,const tdouble3& mapposmin
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const typecode* code,const unsigned* idp,const float3* boundnor
-  ,float4* velrho,cudaStream_t stm)
+  ,float4* velrho,musaStream_t stm)
 {
   const int2* beginendcellfluid=dvd.beginendcell+dvd.cellfluid;
   //-Interaction GhostBoundaryNodes-Fluid.
@@ -176,7 +176,7 @@ template<TpKernel tker> void Interaction_MdbcCorrectionT(bool simulate2d
   ,unsigned n,unsigned nbound,const StDivDataGpu& dvd,const tdouble3& mapposmin
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const typecode* code,const unsigned* idp,const float3* boundnor
-  ,float4* velrho,cudaStream_t stm)
+  ,float4* velrho,musaStream_t stm)
 {
   if(simulate2d){
     Interaction_MdbcCorrectionT2 <tker,true > (n,nbound,dvd
@@ -195,7 +195,7 @@ void Interaction_MdbcCorrection(TpKernel tkernel,bool simulate2d,unsigned n
   ,unsigned nbound,const StDivDataGpu& dvd,const tdouble3& mapposmin
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const typecode* code,const unsigned* idp,const float3* boundnor
-  ,float4* velrho,cudaStream_t stm)
+  ,float4* velrho,musaStream_t stm)
 {
   switch(tkernel){
     case KERNEL_Wendland:{ const TpKernel tker=KERNEL_Wendland;
@@ -292,8 +292,8 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
   ,double3 mapposmin,float poscellsize,const float4* poscell
   ,int scelldiv,int4 nc,int3 cellzero,const int2* beginendcellfluid
   ,const double2* posxy,const double* posz,const typecode* code
-  ,const unsigned* idp,const float3* boundnor,const float3* motionvel
-  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangenvel)
+  ,const unsigned* idp,const float3* boundnor,const float3* motiomtel
+  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangemtel)
 {
   const unsigned p1=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p1<n){
@@ -389,22 +389,22 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
             //-Trying to avoid too negative pressures.
             rhofinal=max(CTE.rhopzero,(rhop1/a_corr2.a11));
           }
-          else{//-Chech if matrix is invertible and well conditioned.
+          else{//-Chech if matrix is imtertible and well conditioned.
             const double determ=(sp? cumath::Determinant3x3(a_corr2): 
                                      cumath::Determinant3x3dbl(a_corr2));
             if(fabs(determ)>=0.001){//-Use 1e-3f (first_order).
-              const tmatrix3f invacorr2=(sp? cumath::InverseMatrix3x3(a_corr2,determ):
-                                             cumath::InverseMatrix3x3dbl(a_corr2,determ));
+              const tmatrix3f imtacorr2=(sp? cumath::ImterseMatrix3x3(a_corr2,determ):
+                                             cumath::ImterseMatrix3x3dbl(a_corr2,determ));
               //-Calculate the scaled condition number
               const float infnorma   =KerMdbc2InfNorm3x3(a_corr2);
-              const float infnormainv=KerMdbc2InfNorm3x3(invacorr2);
-              const float condinf=CTE.dp*CTE.dp * infnorma * infnormainv;
-              if(condinf<=50 && !CODE_IsFlexStrucFlex(code[p1]))//-If matrix is well conditioned use matrix inverse for density and shepherd for velocity.
-                rhofinal=float(invacorr2.a11*rhop1 + invacorr2.a12*gradrhop1.x + invacorr2.a13*gradrhop1.z);
+              const float infnormaimt=KerMdbc2InfNorm3x3(imtacorr2);
+              const float condinf=CTE.dp*CTE.dp * infnorma * infnormaimt;
+              if(condinf<=50 && !CODE_IsFlexStrucFlex(code[p1]))//-If matrix is well conditioned use matrix imterse for density and shepherd for velocity.
+                rhofinal=float(imtacorr2.a11*rhop1 + imtacorr2.a12*gradrhop1.x + imtacorr2.a13*gradrhop1.z);
               else//-If ill conditioned use shepherd.
                 rhofinal=float(rhop1/a_corr2.a11);
             }
-            else//-If not invertible use shepherd for density.
+            else//-If not imtertible use shepherd for density.
               rhofinal=float(rhop1/a_corr2.a11);
           }
           //-Final density according to press.
@@ -425,18 +425,18 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
             const double determ=(sp? cumath::Determinant4x4(a_corr3): 
                                      cumath::Determinant4x4dbl(a_corr3));
             if(fabs(determ)>=0.001){
-              const tmatrix4f invacorr3=(sp? cumath::InverseMatrix4x4(a_corr3,determ):
-                                             cumath::InverseMatrix4x4dbl(a_corr3,determ));
+              const tmatrix4f imtacorr3=(sp? cumath::ImterseMatrix4x4(a_corr3,determ):
+                                             cumath::ImterseMatrix4x4dbl(a_corr3,determ));
               //-Calculate the scaled condition number.
               const float infnorma   =KerMdbc2InfNorm4x4(a_corr3);
-              const float infnormainv=KerMdbc2InfNorm4x4(invacorr3);
-              const float condinf=CTE.dp*CTE.dp*infnorma*infnormainv;
-              if(condinf<=50 && !CODE_IsFlexStrucFlex(code[p1]))//-If matrix is well conditioned use matrix inverse for density.
-                rhofinal=float(invacorr3.a11*rhop1 + invacorr3.a12*gradrhop1.x + invacorr3.a13*gradrhop1.y + invacorr3.a14*gradrhop1.z);
+              const float infnormaimt=KerMdbc2InfNorm4x4(imtacorr3);
+              const float condinf=CTE.dp*CTE.dp*infnorma*infnormaimt;
+              if(condinf<=50 && !CODE_IsFlexStrucFlex(code[p1]))//-If matrix is well conditioned use matrix imterse for density.
+                rhofinal=float(imtacorr3.a11*rhop1 + imtacorr3.a12*gradrhop1.x + imtacorr3.a13*gradrhop1.y + imtacorr3.a14*gradrhop1.z);
               else//-Matrix is not well conditioned, use shepherd for density.
                 rhofinal=float(rhop1/a_corr3.a11);
             }
-            else//-Matrix is not invertible use shepherd for density.
+            else//-Matrix is not imtertible use shepherd for density.
               rhofinal=float(rhop1/a_corr3.a11);
           }
           //-Final density according to press.
@@ -450,7 +450,7 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
 
         //-Store the results.
         if(tslip==SLIP_NoSlip){//-No-Slip: vel = 2*motion - ghost
-          const float3 v=motionvel[p1];
+          const float3 v=motiomtel[p1];
           const float3 v2=make_float3(v.x+v.x - velrhofinal.x,
                                       v.y+v.y - velrhofinal.y,
                                       v.z+v.z - velrhofinal.z); 
@@ -459,7 +459,7 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
           #else
             velrho[p1].w=rhofinal;
           #endif
-          tangenvel[p1]=KerMdbc2TangenVel(bnormalp1,v2);
+          tangemtel[p1]=KerMdbc2TangenVel(bnormalp1,v2);
         }
         else if (tslip==SLIP_FreeSlip) {//-Free slip: vel = ghost vel
           // copy velocity from ghost node
@@ -469,18 +469,18 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip,bool sp>
           #else
             velrho[p1].w = rhofinal;
           #endif
-            tangenvel[p1] = KerMdbc2TangenVel(bnormalp1, v2);
+            tangemtel[p1] = KerMdbc2TangenVel(bnormalp1, v2);
         }
       }
       else{//-If unsubmerged switch off boundary particle.
         boundmode[p1]=BMODE_MDBC2OFF;
-        const float3 v=motionvel[p1];
+        const float3 v=motiomtel[p1];
         #ifndef MDBC2_KEEPVEL
           velrho[p1]=make_float4(v.x,v.y,v.z,CTE.rhopzero);
         #else
           velrho[p1].w=CTE.rhopzero;
         #endif
-        tangenvel[p1]=KerMdbc2TangenVel(bnormalp1,v);
+        tangemtel[p1]=KerMdbc2TangenVel(bnormalp1,v);
       }
     }
   }
@@ -494,9 +494,9 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void Interaction_Mdbc2Correc
   (unsigned n,unsigned nbound,const tfloat3 gravity
   ,const StDivDataGpu& dvd,const tdouble3& mapposmin,const double2* posxy
   ,const double* posz,const float4* poscell,const typecode* code
-  ,const unsigned* idp,const float3* boundnor,const float3* motionvel
-  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangenvel
-  ,cudaStream_t stm)
+  ,const unsigned* idp,const float3* boundnor,const float3* motiomtel
+  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangemtel
+  ,musaStream_t stm)
 {
   const int2* beginendcellfluid=dvd.beginendcell+dvd.cellfluid;
   //-Interaction GhostBoundaryNodes-Fluid.
@@ -507,8 +507,8 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void Interaction_Mdbc2Correc
     KerInteractionMdbc2Correction_Fast <tker,sim2d,tslip,usefloat> <<<sgridb,bsbound,0,stm>>>
       (n,nbound,Float3(gravity),Double3(mapposmin),dvd.poscellsize
       ,poscell,dvd.scelldiv,dvd.nc,dvd.cellzero,beginendcellfluid
-      ,posxy,posz,code,idp,boundnor,motionvel,motionace
-      ,velrho,boundmode,tangenvel);
+      ,posxy,posz,code,idp,boundnor,motiomtel,motionace
+      ,velrho,boundmode,tangemtel);
   }
 }
 //==============================================================================
@@ -516,37 +516,37 @@ template<TpKernel tker> void Interaction_Mdbc2CorrectionT(bool simulate2d
   ,TpSlipMode slipmode,unsigned n,unsigned nbound,const tfloat3 gravity
   ,const StDivDataGpu& dvd,const tdouble3& mapposmin,const double2* posxy
   ,const double* posz,const float4* poscell,const typecode* code
-  ,const unsigned* idp,const float3* boundnor,const float3* motionvel
-  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangenvel
-  ,cudaStream_t stm)
+  ,const unsigned* idp,const float3* boundnor,const float3* motiomtel
+  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangemtel
+  ,musaStream_t stm)
 {
   switch(slipmode){
     case SLIP_NoSlip: { const TpSlipMode tslip = SLIP_NoSlip;
       if (simulate2d) {
           const bool sim2d = true;
           Interaction_Mdbc2CorrectionT2 <tker, sim2d, tslip>(n, nbound, gravity
-              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motionvel
-              , motionace, velrho, boundmode, tangenvel, stm);
+              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motiomtel
+              , motionace, velrho, boundmode, tangemtel, stm);
       }
       else {
           const bool sim2d = false;
           Interaction_Mdbc2CorrectionT2 <tker, sim2d, tslip>(n, nbound, gravity
-              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motionvel
-              , motionace, velrho, boundmode, tangenvel, stm);
+              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motiomtel
+              , motionace, velrho, boundmode, tangemtel, stm);
       }
     }break;
     case SLIP_FreeSlip: { const TpSlipMode tslip = SLIP_FreeSlip;
       if (simulate2d) {
           const bool sim2d = true;
           Interaction_Mdbc2CorrectionT2 <tker, sim2d, tslip>(n, nbound, gravity
-              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motionvel
-              , motionace, velrho, boundmode, tangenvel, stm);
+              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motiomtel
+              , motionace, velrho, boundmode, tangemtel, stm);
       }
       else {
           const bool sim2d = false;
           Interaction_Mdbc2CorrectionT2 <tker, sim2d, tslip>(n, nbound, gravity
-              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motionvel
-              , motionace, velrho, boundmode, tangenvel, stm);
+              , dvd, mapposmin, posxy, posz, poscell, code, idp, boundnor, motiomtel
+              , motionace, velrho, boundmode, tangemtel, stm);
       }
     }break;
     default: throw "SlipMode unknown at Interaction_Mdbc2CorrectionT().";
@@ -560,21 +560,21 @@ void Interaction_Mdbc2Correction(TpKernel tkernel,bool simulate2d
   ,TpSlipMode slipmode,unsigned n,unsigned nbound,const tfloat3 gravity
   ,const StDivDataGpu& dvd,const tdouble3& mapposmin,const double2* posxy
   ,const double* posz,const float4* poscell,const typecode* code
-  ,const unsigned* idp,const float3* boundnor,const float3* motionvel
-  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangenvel
-  ,cudaStream_t stm)
+  ,const unsigned* idp,const float3* boundnor,const float3* motiomtel
+  ,const float3* motionace,float4* velrho,byte* boundmode,float3* tangemtel
+  ,musaStream_t stm)
 {
   switch(tkernel){
     case KERNEL_Wendland:{ const TpKernel tker=KERNEL_Wendland;
       Interaction_Mdbc2CorrectionT <tker> (simulate2d,slipmode,n,nbound,gravity
-        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnor,motionvel,motionace
-        ,velrho,boundmode,tangenvel,stm);
+        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnor,motiomtel,motionace
+        ,velrho,boundmode,tangemtel,stm);
     }break;
 #ifndef DISABLE_KERNELS_EXTRA
     case KERNEL_Cubic:{ const TpKernel tker=KERNEL_Cubic;
       Interaction_Mdbc2CorrectionT <tker> (simulate2d,slipmode,n,nbound,gravity
-        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnor,motionvel,motionace
-        ,velrho,boundmode,tangenvel,stm);
+        ,dvd,mapposmin,posxy,posz,poscell,code,idp,boundnor,motiomtel,motionace
+        ,velrho,boundmode,tangemtel,stm);
     }break;
 #endif
     default: throw "Kernel unknown at Interaction_Mdbc2Correction().";
@@ -585,19 +585,19 @@ void Interaction_Mdbc2Correction(TpKernel tkernel,bool simulate2d
 /// Copy motion velocity and compute acceleration of moving particles.
 //------------------------------------------------------------------------------
 __global__ void KerCopyMotionVelAce(unsigned n,double dt,const unsigned* ridpmot
-  ,const float4* velrho,float3* motionvel,float3* motionace)
+  ,const float4* velrho,float3* motiomtel,float3* motionace)
 {
   const unsigned p=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p<n){
     const int pid=ridpmot[p];
     if(pid>=0){
       //-Computes acceleration and copy new velocity.
-      const float3 mvel0=motionvel[pid];
+      const float3 mvel0=motiomtel[pid];
       const float4 v=velrho[pid];
       motionace[pid]=make_float3(float((double(v.x)-mvel0.x)/dt),
                                  float((double(v.y)-mvel0.y)/dt),
                                  float((double(v.z)-mvel0.z)/dt));
-      motionvel[pid]=make_float3(v.x,v.y,v.z);
+      motiomtel[pid]=make_float3(v.x,v.y,v.z);
     }
   }
 }
@@ -606,11 +606,11 @@ __global__ void KerCopyMotionVelAce(unsigned n,double dt,const unsigned* ridpmot
 /// Copy motion velocity and compute acceleration of moving particles.
 //==============================================================================
 void CopyMotionVelAce(unsigned nmoving,double dt,const unsigned* ridpmot
-  ,const float4* velrho,float3* motionvel,float3* motionace)
+  ,const float4* velrho,float3* motiomtel,float3* motionace)
 {
   dim3 sgrid=GetSimpleGridSize(nmoving,SPHBSIZE);
   KerCopyMotionVelAce <<<sgrid,SPHBSIZE>>> (nmoving,dt,ridpmot,velrho
-    ,motionvel,motionace);
+    ,motiomtel,motionace);
 }
 //<vs_m2dbc_end>
 

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -75,7 +75,7 @@ void JDsPartFloatSave::ConfigFtData(unsigned ftcount
 {
   Reset();
   if(!FtCount)Run_Exceptioon("No floating bodies available.");
-  if(FtCount!=ftcount)Run_Exceptioon("Number of floating bodies is invalid.");
+  if(FtCount!=ftcount)Run_Exceptioon("Number of floating bodies is imtalid.");
   //-Loads constant data.
   FtData=new JPartFloatInfoBi4Data(FtCount,FptCount,MkBoundFirst);
   for(unsigned cf=0;cf<FtCount;cf++){
@@ -103,7 +103,7 @@ void JDsPartFloatSave::ReconfigForcePoints(const JDsFtForcePoints* forcepoints){
     //-Reconfigures FtData.
     if(FtData){
       JPartFloatInfoBi4Data* ftdata0=FtData;
-      if(ftdata0->GetPartCount()!=1)Run_Exceptioon("Reconfiguration is invalid.");
+      if(ftdata0->GetPartCount()!=1)Run_Exceptioon("Reconfiguration is imtalid.");
       FtData=new JPartFloatInfoBi4Data(FtCount,FptCount,MkBoundFirst);
       FtData->LoadCteData(ftdata0);
       FtData->ResizeData(1);

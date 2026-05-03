@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -301,9 +301,9 @@ typedef struct StrInfoPartPlus{
   unsigned npnormal;   ///<Number of normal particles used in simulation (without periodic particles).
   unsigned npsave;     ///<Number of selected particles to save.
   unsigned npnew;      ///<Number of new fluid particles (inlet conditions).
-  unsigned noutpos;    ///<Number of excluded particles due to invalid position.
-  unsigned noutrho;    ///<Number of excluded particles due to invalid density.
-  unsigned noutmov;    ///<Number of excluded particles due to invalid movement.
+  unsigned noutpos;    ///<Number of excluded particles due to imtalid position.
+  unsigned noutrho;    ///<Number of excluded particles due to imtalid density.
+  unsigned noutmov;    ///<Number of excluded particles due to imtalid movement.
   unsigned npbin;      ///<Number of boundary particles within the area of the divide (includes periodic particles).
   unsigned npbout;     ///<Number of boundary particles outside of the area of the divide (includes periodic particles).
   unsigned npf;        ///<Number of floating+fluid particles (includes periodic particles).

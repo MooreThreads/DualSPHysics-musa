@@ -4,7 +4,7 @@
  All rights reserved.
 
  DualSPHysics is an international collaboration between:
- - EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ - EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  - School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  Redistribution and use in source and binary forms, with or without modification, are permitted provided that 
@@ -61,7 +61,7 @@ JDsFtForcePoints::JDsFtForcePoints(bool iscpu,double dp,unsigned ftcount)
   SelFtIndex=NULL;  SelFtid=NULL;  SelFtCenter=NULL;  
   SelFtAce=NULL;  SelFtOmega=NULL;
   Reset();
-  if(FtCount>=USHRT_MAX)Run_Exceptioon("Number of floatings is invalid.");
+  if(FtCount>=USHRT_MAX)Run_Exceptioon("Number of floatings is imtalid.");
 }
 
 //==============================================================================
@@ -197,7 +197,7 @@ llong JDsFtForcePoints::GetAllocMemory()const{
 /// Adds point and returns ptid of the new point.
 //==============================================================================
 word JDsFtForcePoints::AddPoint(unsigned ftid,const tdouble3 &pos){
-  if(unsigned(ftid)>=unsigned(FtCount))Run_Exceptioon("Id of floating is invalid.");
+  if(unsigned(ftid)>=unsigned(FtCount))Run_Exceptioon("Id of floating is imtalid.");
   word c=PtCount;
   ResizeMemoryPt(PtCount+1);
   PtId[c]=c;
@@ -215,7 +215,7 @@ word JDsFtForcePoints::AddPoint(unsigned ftid,const tdouble3 &pos){
 word JDsFtForcePoints::GetIdx(word ptid)const{
   word c;
   for(c=0;c<PtCount && PtId[c]!=ptid;c++);
-  if(c>=PtCount)Run_Exceptioon("Value ptid is invalid.");
+  if(c>=PtCount)Run_Exceptioon("Value ptid is imtalid.");
   return(c);
 }
 
@@ -241,7 +241,7 @@ void JDsFtForcePoints::Config(unsigned ftcount,const StFloatingData *ftdata
   ,byte periactive,bool perix,bool periy,bool periz
   ,tdouble3 perixinc,tdouble3 periyinc,tdouble3 perizinc)
 {
-  if(ftcount!=unsigned(FtCount))Run_Exceptioon("Number of floating is invalid.");
+  if(ftcount!=unsigned(FtCount))Run_Exceptioon("Number of floating is imtalid.");
   //-Configures periodic parameters.
   ConfigPeri(periactive,perix,periy,periz,perixinc,periyinc,perizinc);
   //-Stores floating data.

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -170,7 +170,7 @@ double CalcElevation(double time,double x,unsigned n,const double4* coefe
 //    dim3 sgrid=GetSimpleGridSize(n,WAVEBSIZE);
 //    KerCalcPosition1 <<<sgrid,WAVEBSIZE>>> (n,time,dnm,coefx,aux);
 //    double* auxh=new double[n];
-//    cudaMemcpy(auxh,aux,sizeof(double)*n,cudaMemcpyDeviceToHost);
+//    musaMemcpy(auxh,aux,sizeof(double)*n,musaMemcpyDeviceToHost);
 //    for(unsigned c=0;c<n;c++)res+=auxh[c];
 //    delete[] auxh;
 //  }

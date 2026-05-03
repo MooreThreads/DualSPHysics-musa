@@ -138,7 +138,7 @@ namespace fmdp{
   }
 
   //==============================================================================
-  /// Convert rad/s to Hz
+  /// Comtert rad/s to Hz
   //==============================================================================
   double RadToHertz(const double r){
     return r*(1/(2*PI));
@@ -159,7 +159,7 @@ namespace fmdp{
   /// Update the states of the nodes
   //==============================================================================
   void UpdateStates(const unsigned offset,const double* X,double* Xd,const tmatrix3d& mat,const tdouble3& fnet) {
-    // calculate RHS constant (premultiplying force vector by inverse of mass matrix  ... i.e. rhs=S*Forces) 
+    // calculate RHS constant (premultiplying force vector by imterse of mass matrix  ... i.e. rhs=S*Forces) 
     for(unsigned i=0;i<3;i++) {
       const tdouble3 RHSiI=GetRowMatrix3x3(i,mat)*fnet;
       Xd[offset+i]=X[i]; // dxdt=V  (velocities)

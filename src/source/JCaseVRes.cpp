@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -95,7 +95,7 @@ void JCaseVResExtra::AddValue(const std::string& key,const std::string& value){
 /// Returns key accoding to the index.
 //==============================================================================
 std::string JCaseVResExtra::GetKey(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("The requested index is invalid.");
+  if(idx>=Count())Run_Exceptioon("The requested index is imtalid.");
   return(Keys[idx]);
 }
 
@@ -103,7 +103,7 @@ std::string JCaseVResExtra::GetKey(unsigned idx)const{
 /// Returns value accoding to the index.
 //==============================================================================
 std::string JCaseVResExtra::GetValue(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("The requested index is invalid.");
+  if(idx>=Count())Run_Exceptioon("The requested index is imtalid.");
   return(Values[idx]);
 }
 
@@ -293,7 +293,7 @@ void JCaseVResBase::SimReadXmlDef(const JXml* sxml,const TiXmlElement* node){
     sxml->CheckElementNames(ele,true,"posmin posmax");
     sxml->CheckAttributeNames(ele,"useparent comment");
     SimUseParent=sxml->GetAttributeBool(ele,"useparent",true,false);
-    if(!Id && SimUseParent)Run_ExceptioonFile("Option useparent=true is invalid for main domain."
+    if(!Id && SimUseParent)Run_ExceptioonFile("Option useparent=true is imtalid for main domain."
       ,sxml->ErrGetFileRow(ele));
     for(unsigned c=0;c<3;c++){
       const string attname=(!c? "x": (c==1? "y": "z"));
@@ -399,7 +399,7 @@ void JCaseVResBase::TrackingDisable(){
 /// Defines mk for tracking (moving or floating bodies).
 //==============================================================================
 void JCaseVResBase::TrackingConfig(int mkbound,int mk){
-  if(mk<=0 || mkbound<0)Run_Exceptioon("Tracking configuration (mk or mkbound) is invalid.");
+  if(mk<=0 || mkbound<0)Run_Exceptioon("Tracking configuration (mk or mkbound) is imtalid.");
   TrackingMk=mk;
   TrackingMkBound=mkbound;
 }
@@ -452,7 +452,7 @@ JCaseVRes_Box::JCaseVRes_Box(int id,JCaseVResBase* parent,double hdp,double dp
   ConfigRef=configref;
   ConfigBox=configbox;
   if(id==0 && !ConfigBox.IsSimple())
-    Run_ExceptioonFile("Position transformation is invalid for main domain.",FileRow);
+    Run_ExceptioonFile("Position transformation is imtalid for main domain.",FileRow);
 
   if(1){
     if(parent)printf("  Zone_Id:%d  (ParentId:%d)\n",id,parent->Id);
@@ -480,7 +480,7 @@ JCaseVRes_Box::JCaseVRes_Box(int id,JCaseVResBase* parent,double hdp,double dp
     string err1=CheckSubOutDomainBox("The subdomain limits %s are not within parent domain %s."
       ,PtBox,pazone->GetPtBox());
     if(!err1.empty())Run_ExceptioonFile(
-      fun::PrintStr("Limits of the inner subdomain Id=%d are invalid. ",Id)+err1,FileRow);
+      fun::PrintStr("Limits of the inner subdomain Id=%d are imtalid. ",Id)+err1,FileRow);
     
     //-Compute buffer limits around the subdomain.
     const double h=dp*Hdp;
@@ -492,7 +492,7 @@ JCaseVRes_Box::JCaseVRes_Box(int id,JCaseVResBase* parent,double hdp,double dp
     string err2=CheckSubOutDomainBox("The fixed limits of subdomain %s are not within parent domain %s."
       ,FixedBox,pazone->GetPtBox());
     if(!err2.empty())Run_ExceptioonFile(
-      fun::PrintStr("Fixed limits of the subdomain Id=%d are invalid. ",Id)+err2,FileRow);
+      fun::PrintStr("Fixed limits of the subdomain Id=%d are imtalid. ",Id)+err2,FileRow);
     
     //-Compute parent buffer limits within the subdomain.
     ComputeParentBufferLimitsBox(ParentBuffIniBox,ParentBuffEndBox,ParentFixedBox);
@@ -861,19 +861,19 @@ void JCaseVRes_Box::ComputeParentBufferLimits(const JBoxDef& ptbox
   if(pinimax.z>(pmax0.z+dmin))pinimax.z-=dp;
   if(Is2D)pinimin.y=pinimax.y=Posy2D;
   if(!(pinimin<=pinimax))Run_ExceptioonFile(
-    "Parent inner buffer limits within the subdomain are invalid.",FileRow);
+    "Parent inner buffer limits within the subdomain are imtalid.",FileRow);
 
   //-Compute outer limits of parent buffer within the subdomain.
   const double h=dp*pabox->Hdp;
   ComputeReductionLimits(pinimin,pinimax,dp,h*pabox->BuffSizeh,pendmin,pendmax);
   if(!(pendmin<=pendmax))Run_ExceptioonFile(fun::PrintStr(
-    "Parent outer buffer limits within the subdomain Id=%d are invalid.",Id),FileRow);
+    "Parent outer buffer limits within the subdomain Id=%d are imtalid.",Id),FileRow);
 
   //-Compute limits of parent fixed zone within the subdomain.
   ComputeReductionLimits(pendmin,pendmax,dp,h*2.0,pfixmin,pfixmax);
   //printf("==-> pfixmin-max:%s\n",fun::Double3gRangeStr(pfixmin,pfixmax).c_str());
   if(!(pfixmin<=pfixmax))Run_ExceptioonFile(fun::PrintStr(
-    "Parent fixed limits within the subdomain Id=%d are invalid.",Id),FileRow);
+    "Parent fixed limits within the subdomain Id=%d are imtalid.",Id),FileRow);
 }
 
 //==============================================================================
@@ -900,7 +900,7 @@ void JCaseVRes_Box::ComputeParentBufferLimitsBox(JBoxDef& pini,JBoxDef& pend
       const double soverlap=dp*int((soverlapmin+dp*0.999)/dp);
       pini=PtBox;
       if(pini.GetMinSize()<=soverlap*2)Run_ExceptioonFile(
-        "Parent inner buffer limits within the subdomain are invalid.",FileRow);
+        "Parent inner buffer limits within the subdomain are imtalid.",FileRow);
       pini.Resize(-soverlap);
     }
 
@@ -911,7 +911,7 @@ void JCaseVRes_Box::ComputeParentBufferLimitsBox(JBoxDef& pini,JBoxDef& pend
       const double resize=dp*int((resizemin+dp*0.999)/dp);
       pend=pini;
       if(pend.GetMinSize()<=resize*2)Run_ExceptioonFile(fun::PrintStr(
-        "Parent outer buffer limits within the subdomain Id=%d are invalid.",Id),FileRow);
+        "Parent outer buffer limits within the subdomain Id=%d are imtalid.",Id),FileRow);
       pend.Resize(-resize);
     }
 
@@ -922,7 +922,7 @@ void JCaseVRes_Box::ComputeParentBufferLimitsBox(JBoxDef& pini,JBoxDef& pend
       const double resize=dp*int((resizemin+dp*0.999)/dp);
       pfix=pend;
       if(pfix.GetMinSize()<=resize*2)Run_ExceptioonFile(fun::PrintStr(
-        "Parent fixed limits within the subdomain Id=%d are invalid.",Id),FileRow);
+        "Parent fixed limits within the subdomain Id=%d are imtalid.",Id),FileRow);
       pfix.Resize(-resize);
     }
   }
@@ -1364,10 +1364,10 @@ void JCaseVRes::ReadXmlRun(JCaseVResBase* parent,const JXml* sxml
       if(cmd=="bufferbox"){
         //-Main attributes.
         const unsigned id=sxml->GetAttributeUnsigned(ele,"id");
-        if(id!=Count())Run_ExceptioonFile("Id is invalid.",sxml->ErrGetFileRow(ele));
+        if(id!=Count())Run_ExceptioonFile("Id is imtalid.",sxml->ErrGetFileRow(ele));
         const unsigned parentid=sxml->GetAttributeUnsigned(ele,"parentid",true,UINT_MAX);
         if(parentid!=(parent? parent->Id: UINT_MAX))
-          Run_ExceptioonFile("ParentId is invalid.",sxml->ErrGetFileRow(ele));
+          Run_ExceptioonFile("ParentId is imtalid.",sxml->ErrGetFileRow(ele));
         const double dp=sxml->GetAttributeDouble(ele,"dp");
         //-Creates box domain.
         JCaseVRes_Box* pzone=new JCaseVRes_Box(id,parent,Is2D,Posy2D,dp,sxml,ele);

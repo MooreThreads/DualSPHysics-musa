@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -45,13 +45,13 @@ class JSphGpu : public JSph
 protected:
   static void RunExceptioonCudaStatic(const std::string &srcfile,int srcline
     ,const std::string &method
-    ,cudaError_t cuerr,std::string msg);
+    ,musaError_t cuerr,std::string msg);
   static void CheckCudaErroorStatic(const std::string &srcfile,int srcline
     ,const std::string &method
     ,std::string msg);
   void RunExceptioonCuda(const std::string &srcfile,int srcline
     ,const std::string &classname,const std::string &method
-    ,cudaError_t cuerr,std::string msg)const;
+    ,musaError_t cuerr,std::string msg)const;
   void CheckCudaErroor(const std::string &srcfile,int srcline
     ,const std::string &classname,const std::string &method
     ,std::string msg)const;
@@ -109,8 +109,8 @@ protected:
   double *Posz;
   tfloat4 *Velrhop;
 
-  //-Auxiliary variables for the conversion (size=ParticlesSize).
-  //-Variables auxiliares para conversion (size=ParticlesSize).
+  //-Auxiliary variables for the comtersion (size=ParticlesSize).
+  //-Variables auxiliares para comtersion (size=ParticlesSize).
   tdouble3 *AuxPos;
   tfloat3 *AuxVel; 
   float *AuxRhop;

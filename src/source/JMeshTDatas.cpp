@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -175,7 +175,7 @@ void JMeshTDatas::IntpPrepare(){
   else if( Dir1 && !Dir2 &&  Dir3){ InMode=15; InMode12=1;  } //-Dirs:(1,0,1)
   else if( Dir1 &&  Dir2 && !Dir3){ InMode=16; InMode12=1;  } //-Dirs:(1,1,0)
   else if( Dir1 &&  Dir2 &&  Dir3){ InMode=17; InMode12=16; } //-Dirs:(1,1,1)
-  else Run_Exceptioon("Mode interpolation is invalid.");
+  else Run_Exceptioon("Mode interpolation is imtalid.");
 
   Npt1=m.npt1;
   Npt2=m.npt2;
@@ -257,7 +257,7 @@ void JMeshTDatas::IntpPrepareArray(unsigned npos12,unsigned npostot
       case TypeFloat3:   arrays->CreateArrayFloat3 (ar0.fullname,size,resetdata);  break;
       case TypeDouble:   arrays->CreateArrayDouble (ar0.fullname,size,resetdata);  break;
       case TypeDouble3:  arrays->CreateArrayDouble3(ar0.fullname,size,resetdata);  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is invalid.",ar0.keyname.c_str()));
+      default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is imtalid.",ar0.keyname.c_str()));
     }
     arrays->GetArray(idx).tag=ar0.tag;
   }
@@ -435,7 +435,7 @@ template<class T> void JMeshTDatas::IntpComputePosVar(unsigned ctime,bool data12
       const T v=data[0];
       for(unsigned cp=0;cp<npos;cp++)res[cp]=v;
     }break;
-    default: Run_Exceptioon("Mode interpolation is invalid.");
+    default: Run_Exceptioon("Mode interpolation is imtalid.");
   }
 }
 
@@ -457,7 +457,7 @@ void JMeshTDatas::IntpComputePosArray(unsigned ctime,JDataArrays* ars){
       case TypeFloat3:  IntpComputePosVar(ctime,data12,(const tfloat3* )ptrdata,ar.count,(tfloat3* )ar.ptr);  break;
       case TypeDouble:  IntpComputePosVar(ctime,data12,(const double*  )ptrdata,ar.count,(double*  )ar.ptr);  break;
       case TypeDouble3: IntpComputePosVar(ctime,data12,(const tdouble3*)ptrdata,ar.count,(tdouble3*)ar.ptr);  break;
-      default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is invalid.",ar.keyname.c_str()));
+      default: Run_Exceptioon(fun::PrintStr("Type of data \'%s\' is imtalid.",ar.keyname.c_str()));
     }
   }
   ////-Save VTK with interpolated data. Only for debug.
@@ -475,7 +475,7 @@ void JMeshTDatas::IntpComputePosArray(unsigned ctime,JDataArrays* ars){
   //    tfloat3* pos=arrays.CreateArrayPtrFloat3("Pos",np,false);
   //    if(InConfigured==IntpMesh)JMeshData::GetMeshPos(OutMesh,np,pos);
   //    else{
-  //      if(np>NposTot || !OutPos)Run_Exceptioon("OutPos[] is invalid.");
+  //      if(np>NposTot || !OutPos)Run_Exceptioon("OutPos[] is imtalid.");
   //      for(unsigned p=0;p<np;p++)pos[p]=ToTFloat3(OutPos[p]);
   //    }
   //    if(cf && arrays.GetArrayCte(0).keyname=="Zsurf"){
@@ -541,7 +541,7 @@ unsigned JMeshTDatas::IntpCheckVarName(const std::string& varname,unsigned size)
 //==============================================================================
 unsigned JMeshTDatas::IntpCheckVarNum(unsigned varnum,unsigned size)const{
   if(InConfigured!=IntpMesh && InConfigured!=IntpPos)Run_Exceptioon("Fixed interplation configuration is missing.");
-  if(varnum>=Arrays1->Count())Run_Exceptioon("Number of variable is invalid.");
+  if(varnum>=Arrays1->Count())Run_Exceptioon("Number of variable is imtalid.");
   if(size!=Arrays1->GetArrayCte(varnum).count)Run_Exceptioon("Size of requested variable does not match.");
   return(varnum);
 }
@@ -758,7 +758,7 @@ void JMeshTDatas::IntpConfigFreePos(){
     case 10: //-Dirs:(1,1,1)
         FrMode=0;
     break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 
@@ -771,7 +771,7 @@ void JMeshTDatas::IntpAllocFrMemory(unsigned size,TpTypeData type){
     switch(FrType){
       case TypeFloat:   delete[] (float*)  FrData;  break;
       case TypeFloat3:  delete[] (tfloat3*)FrData;  break;
-      default: Run_Exceptioon(fun::PrintStr("Type \'%s\' is invalid.",TypeToStr(FrType)));
+      default: Run_Exceptioon(fun::PrintStr("Type \'%s\' is imtalid.",TypeToStr(FrType)));
     }
   }
   FrSize=0;
@@ -785,7 +785,7 @@ void JMeshTDatas::IntpAllocFrMemory(unsigned size,TpTypeData type){
       switch(FrType){
         case TypeFloat:   FrData=new float  [FrSize];  break;
         case TypeFloat3:  FrData=new tfloat3[FrSize];  break;
-        default: Run_Exceptioon(fun::PrintStr("Type \'%s\' is invalid.",TypeToStr(FrType)));
+        default: Run_Exceptioon(fun::PrintStr("Type \'%s\' is imtalid.",TypeToStr(FrType)));
       }
     }
     catch(const std::bad_alloc){
@@ -957,7 +957,7 @@ void JMeshTDatas::IntpCompute(unsigned np,const tdouble3* pos,float* res)const{
     case 1: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr1<float>(pos[cp]);  break;
     case 2: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr2<float>(pos[cp]);  break;
     case 3: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr3<float>(pos[cp]);  break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 
@@ -974,7 +974,7 @@ float JMeshTDatas::IntpComputeFloat(tdouble3 pos)const{
     case 1: res=IntpComputeVarFr1<float>(pos);  break;
     case 2: res=IntpComputeVarFr2<float>(pos);  break;
     case 3: res=IntpComputeVarFr3<float>(pos);  break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
   return(res);
 }
@@ -991,7 +991,7 @@ void JMeshTDatas::IntpCompute(unsigned np,const tdouble3* pos,tfloat3* res)const
     case 1: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr1<tfloat3>(pos[cp]);  break;
     case 2: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr2<tfloat3>(pos[cp]);  break;
     case 3: for(unsigned cp=0;cp<np;cp++)res[cp]=IntpComputeVarFr3<tfloat3>(pos[cp]);  break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 
@@ -1008,7 +1008,7 @@ tfloat3 JMeshTDatas::IntpComputeFloat3(tdouble3 pos)const{
     case 1: res=IntpComputeVarFr1<tfloat3>(pos);  break;
     case 2: res=IntpComputeVarFr2<tfloat3>(pos);  break;
     case 3: res=IntpComputeVarFr3<tfloat3>(pos);  break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
   return(res);
 }

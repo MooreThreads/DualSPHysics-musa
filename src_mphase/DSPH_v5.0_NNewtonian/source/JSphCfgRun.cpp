@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -166,7 +166,7 @@ void JSphCfgRun::VisuInfo()const{
   printf("        csv     CSV files\n");
   printf("    -svres:<0/1>     Generates file that summarises the execution process\n");
   printf("    -svtimers:<0/1>  Obtains timing for each individual process\n");
-  printf("    -svdomainvtk:<0/1>  Generates VTK file with domain limits\n");
+  printf("    -svdomaimttk:<0/1>  Generates VTK file with domain limits\n");
 /////////|---------1---------2---------3---------4---------5---------6---------7--------X8
   printf("    -svpips:<mode>:n  Compute PIPS of simulation each n steps (100 by default),\n");
   printf("       mode options: 0=disabled (by default), 1=no save details, 2=save details\n");

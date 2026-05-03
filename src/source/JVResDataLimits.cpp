@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -68,7 +68,7 @@ void JVResDataLimitsZone::Reset(){
 void JVResDataLimitsZone::SetOutLimits(const JBoxDef& outlimit
   ,const JBoxDef& outlimit2h)
 {
-  if(!OutLimits)Run_Exceptioon("Outter limits are invalid for current zone.");
+  if(!OutLimits)Run_Exceptioon("Outter limits are imtalid for current zone.");
   OutLimit=outlimit;
   OutLimit2h=outlimit2h;
 }

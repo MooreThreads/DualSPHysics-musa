@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -219,7 +219,7 @@ void JSphCpu::ResizeCpuMemoryParticles(unsigned npnew){
   tfloat4     *velrhoppre =SaveArrayCpu(Np,VelrhopPrec);
   //tsymatrix3f *spstau     =SaveArrayCpu(Np,SpsTauc);
   tfloat3     *boundnormal=SaveArrayCpu(Np,BoundNormalc);
-  tfloat3     *motionvel  =SaveArrayCpu(Np,MotionVelc);
+  tfloat3     *motiomtel  =SaveArrayCpu(Np,MotionVelc);
   float       *auxnn      = SaveArrayCpu(Np, AuxNN); //<vs_non-Newtonian>
   //-Frees pointers.
   ArraysCpu->Free(Idpc);
@@ -250,7 +250,7 @@ void JSphCpu::ResizeCpuMemoryParticles(unsigned npnew){
   //if(spstau)     SpsTauc     =ArraysCpu->ReserveSymatrix3f();
   if(auxnn)     AuxNN         =ArraysCpu->ReserveFloat(); //<vs_non-Newtonian>
   if(boundnormal)BoundNormalc=ArraysCpu->ReserveFloat3();
-  if(motionvel)  MotionVelc  =ArraysCpu->ReserveFloat3();
+  if(motiomtel)  MotionVelc  =ArraysCpu->ReserveFloat3();
   //-Restore data in CPU memory.
   RestoreArrayCpu(Np,idp,Idpc);
   RestoreArrayCpu(Np,code,Codec);
@@ -263,7 +263,7 @@ void JSphCpu::ResizeCpuMemoryParticles(unsigned npnew){
   //RestoreArrayCpu(Np,spstau,SpsTauc);
   RestoreArrayCpu(Np,auxnn,AuxNN); //<vs_non-Newtonian>
   RestoreArrayCpu(Np,boundnormal,BoundNormalc);
-  RestoreArrayCpu(Np,motionvel,MotionVelc);
+  RestoreArrayCpu(Np,motiomtel,MotionVelc);
   //-Updates values.
   CpuParticlesSize=npnew;
   MemCpuParticles=ArraysCpu->GetAllocMemoryCpu();
@@ -1134,7 +1134,7 @@ void JSphCpu::Interaction_Forces_ct(const stinterparmsc &t,StInterResultc &res)c
 template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdbcCorrectionT2
   (unsigned n,StDivDataCpu divdata,float determlimit,float mdbcthreshold
   ,const tdouble3 *pos,const typecode *code,const unsigned *idp
-  ,const tfloat3 *boundnormal,const tfloat3 *motionvel,tfloat4 *velrhop)
+  ,const tfloat3 *boundnormal,const tfloat3 *motiomtel,tfloat4 *velrhop)
 {
   if(tslip==SLIP_FreeSlip)Run_Exceptioon("SlipMode=\'Free slip\' is not yet implemented...");
   const int nn=int(n);
@@ -1220,11 +1220,11 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdb
       if(sim2d){
         const double determ=fmath::Determinant3x3(a_corr2);
         if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-          const tmatrix3d invacorr2=fmath::InverseMatrix3x3(a_corr2,determ);
+          const tmatrix3d imtacorr2=fmath::ImterseMatrix3x3(a_corr2,determ);
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-          const float rhoghost=float(invacorr2.a11*rhopp1 + invacorr2.a12*gradrhopp1.x + invacorr2.a13*gradrhopp1.z);
-          const float grx=    -float(invacorr2.a21*rhopp1 + invacorr2.a22*gradrhopp1.x + invacorr2.a23*gradrhopp1.z);
-          const float grz=    -float(invacorr2.a31*rhopp1 + invacorr2.a32*gradrhopp1.x + invacorr2.a33*gradrhopp1.z);
+          const float rhoghost=float(imtacorr2.a11*rhopp1 + imtacorr2.a12*gradrhopp1.x + imtacorr2.a13*gradrhopp1.z);
+          const float grx=    -float(imtacorr2.a21*rhopp1 + imtacorr2.a22*gradrhopp1.x + imtacorr2.a23*gradrhopp1.z);
+          const float grz=    -float(imtacorr2.a31*rhopp1 + imtacorr2.a32*gradrhopp1.x + imtacorr2.a33*gradrhopp1.z);
           rhopfinal=(rhoghost + grx*dpos.x + grz*dpos.z);
         }
         else if(a_corr2.a11>0){//-Determinant is small but a11 is nonzero (0th order).
@@ -1240,12 +1240,12 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdb
       else{
         const double determ=fmath::Determinant4x4(a_corr3);
         if(fabs(determ)>=determlimit){
-          const tmatrix4d invacorr3=fmath::InverseMatrix4x4(a_corr3,determ);
+          const tmatrix4d imtacorr3=fmath::ImterseMatrix4x4(a_corr3,determ);
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE BOUNDARY PARTICLES.
-          const float rhoghost=float(invacorr3.a11*rhopp1 + invacorr3.a12*gradrhopp1.x + invacorr3.a13*gradrhopp1.y + invacorr3.a14*gradrhopp1.z);
-          const float grx=    -float(invacorr3.a21*rhopp1 + invacorr3.a22*gradrhopp1.x + invacorr3.a23*gradrhopp1.y + invacorr3.a24*gradrhopp1.z);
-          const float gry=    -float(invacorr3.a31*rhopp1 + invacorr3.a32*gradrhopp1.x + invacorr3.a33*gradrhopp1.y + invacorr3.a34*gradrhopp1.z);
-          const float grz=    -float(invacorr3.a41*rhopp1 + invacorr3.a42*gradrhopp1.x + invacorr3.a43*gradrhopp1.y + invacorr3.a44*gradrhopp1.z);
+          const float rhoghost=float(imtacorr3.a11*rhopp1 + imtacorr3.a12*gradrhopp1.x + imtacorr3.a13*gradrhopp1.y + imtacorr3.a14*gradrhopp1.z);
+          const float grx=    -float(imtacorr3.a21*rhopp1 + imtacorr3.a22*gradrhopp1.x + imtacorr3.a23*gradrhopp1.y + imtacorr3.a24*gradrhopp1.z);
+          const float gry=    -float(imtacorr3.a31*rhopp1 + imtacorr3.a32*gradrhopp1.x + imtacorr3.a33*gradrhopp1.y + imtacorr3.a34*gradrhopp1.z);
+          const float grz=    -float(imtacorr3.a41*rhopp1 + imtacorr3.a42*gradrhopp1.x + imtacorr3.a43*gradrhopp1.y + imtacorr3.a44*gradrhopp1.z);
           rhopfinal=(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
         }
         else if(a_corr3.a11>0){//-Determinant is small but a11 is nonzero (0th order).
@@ -1264,13 +1264,13 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdb
         velrhop[p1].w=rhopfinal;
       }
       if(tslip==SLIP_NoSlip){//-No-Slip
-        const tfloat3 v=motionvel[p1];
+        const tfloat3 v=motiomtel[p1];
         velrhop[p1]=TFloat4(v.x+v.x-velrhopfinal.x,v.y+v.y-velrhopfinal.y,v.z+v.z-velrhopfinal.z,rhopfinal);
       }
       if(tslip==SLIP_FreeSlip){//-No-Penetration and free slip    SHABA
 
 		tfloat3 FSVelFinal; // final free slip boundary velocity
-		const tfloat3 v = motionvel[p1];
+		const tfloat3 v = motiomtel[p1];
 		float motion = sqrt(v.x*v.x + v.y*v.y + v.z*v.z); // to check if boundary moving
 		float norm = sqrt(boundnormal[p1].x*boundnormal[p1].x + boundnormal[p1].y*boundnormal[p1].y + boundnormal[p1].z*boundnormal[p1].z);
 		tfloat3 normal; // creating a normailsed boundary normal
@@ -1306,19 +1306,19 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdb
 //==============================================================================
  template<TpKernel tker> void JSphCpu::Interaction_MdbcCorrectionT(TpSlipMode slipmode
   ,const StDivDataCpu &divdata,const tdouble3 *pos,const typecode *code,const unsigned *idp
-  ,const tfloat3 *boundnormal,const tfloat3 *motionvel,tfloat4 *velrhop)
+  ,const tfloat3 *boundnormal,const tfloat3 *motiomtel,tfloat4 *velrhop)
 {
   const float determlimit=1e-3f;
   //-Interaction GhostBoundaryNodes-Fluid.
   unsigned n=NpbOk;
   if(Simulate2D){ const bool sim2d=true;
-    if(slipmode==SLIP_Vel0    )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_Vel0    > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
-    if(slipmode==SLIP_NoSlip  )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_NoSlip  > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
-    if(slipmode==SLIP_FreeSlip)InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_FreeSlip> (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
+    if(slipmode==SLIP_Vel0    )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_Vel0    > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
+    if(slipmode==SLIP_NoSlip  )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_NoSlip  > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
+    if(slipmode==SLIP_FreeSlip)InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_FreeSlip> (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
   }else{          const bool sim2d=false;
-    if(slipmode==SLIP_Vel0    )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_Vel0    > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
-    if(slipmode==SLIP_NoSlip  )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_NoSlip  > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
-    if(slipmode==SLIP_FreeSlip)InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_FreeSlip> (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motionvel,velrhop);
+    if(slipmode==SLIP_Vel0    )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_Vel0    > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
+    if(slipmode==SLIP_NoSlip  )InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_NoSlip  > (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
+    if(slipmode==SLIP_FreeSlip)InteractionMdbcCorrectionT2 <tker,sim2d,SLIP_FreeSlip> (n,divdata,determlimit,MdbcThreshold,pos,code,idp,boundnormal,motiomtel,velrhop);
   }
 }
 
@@ -1328,11 +1328,11 @@ template<TpKernel tker,bool sim2d,TpSlipMode tslip> void JSphCpu::InteractionMdb
 //==============================================================================
 void JSphCpu::Interaction_MdbcCorrection(TpSlipMode slipmode,const StDivDataCpu &divdata
   ,const tdouble3 *pos,const typecode *code,const unsigned *idp
-  ,const tfloat3 *boundnormal,const tfloat3 *motionvel,tfloat4 *velrhop)
+  ,const tfloat3 *boundnormal,const tfloat3 *motiomtel,tfloat4 *velrhop)
 {
   switch(TKernel){
-    case KERNEL_Cubic:       Interaction_MdbcCorrectionT <KERNEL_Cubic     > (slipmode,divdata,pos,code,idp,boundnormal,motionvel,velrhop);  break;
-    case KERNEL_Wendland:    Interaction_MdbcCorrectionT <KERNEL_Wendland  > (slipmode,divdata,pos,code,idp,boundnormal,motionvel,velrhop);  break;
+    case KERNEL_Cubic:       Interaction_MdbcCorrectionT <KERNEL_Cubic     > (slipmode,divdata,pos,code,idp,boundnormal,motiomtel,velrhop);  break;
+    case KERNEL_Wendland:    Interaction_MdbcCorrectionT <KERNEL_Wendland  > (slipmode,divdata,pos,code,idp,boundnormal,motiomtel,velrhop);  break;
     default: Run_Exceptioon("Kernel unknown.");
   }
 }
@@ -1803,13 +1803,13 @@ void JSphCpu::MoveMatBound(unsigned np,unsigned ini,tmatrix4d m,double dt,const 
 /// Copia velocidad de movimiento a MotionVel[].
 //==============================================================================
 void JSphCpu::CopyMotionVel(unsigned nmoving,const unsigned *ridp
-  ,const tfloat4 *velrhop,tfloat3 *motionvel)const
+  ,const tfloat4 *velrhop,tfloat3 *motiomtel)const
 {
   for(unsigned id=0;id<nmoving;id++){
     const unsigned pid=RidpMove[id];
     if(pid!=UINT_MAX){
       const tfloat4 v=velrhop[pid];
-      motionvel[pid]=TFloat3(v.x,v.y,v.z);
+      motiomtel[pid]=TFloat3(v.x,v.y,v.z);
     }
   }
 }
@@ -1844,8 +1844,8 @@ void JSphCpu::RunMotion(double stepdt){
     for(unsigned ref=0;ref<nref;ref++){
       const StMotionData& m=DsMotion->GetMotionData(ref);
       if(m.type==MOTT_Linear){//-Linear movement.
-        if(motsim)MoveLinBound   (m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.linvel),RidpMove,Posc,Dcellc,Velrhopc,Codec);
-        //else    MoveLinBoundAce(m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.linvel),ToTFloat3(m.linace),RidpMove,Posc,Dcellc,Velrhopc,Acec,Codec);
+        if(motsim)MoveLinBound   (m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.limtel),RidpMove,Posc,Dcellc,Velrhopc,Codec);
+        //else    MoveLinBoundAce(m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.limtel),ToTFloat3(m.linace),RidpMove,Posc,Dcellc,Velrhopc,Acec,Codec);
       }
       if(m.type==MOTT_Matrix){//-Matrix movement (for rotations).
         if(motsim)MoveMatBound   (m.count,m.idbegin-CaseNfixed,m.matmov,stepdt,RidpMove,Posc,Dcellc,Velrhopc,Codec,boundnormal); 

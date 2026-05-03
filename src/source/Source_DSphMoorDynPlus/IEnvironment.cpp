@@ -28,24 +28,24 @@ You should have received a copy of the GNU General Public License along with
 MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 ===================================================================================*/
 
-/// \file IEnvironment.cpp \brief Implements the class \ref IEnvironment.
+/// \file IEmtironment.cpp \brief Implements the class \ref IEmtironment.
 
-#include "IEnvironment.h"
+#include "IEmtironment.h"
 #include <cmath>        
 #include <cstdlib>
 
 //==============================================================================
 /// Constructor.
 //==============================================================================
-IEnvironment::IEnvironment(JLog2* log):Log(log) {
+IEmtironment::IEmtironment(JLog2* log):Log(log) {
 	Reset();
-	ClassName="IEnvironment";
+	ClassName="IEmtironment";
 }
 
 //==============================================================================
 /// Destructor.
 //==============================================================================
-IEnvironment::~IEnvironment() {
+IEmtironment::~IEmtironment() {
 	Reset();
 	Log=NULL;
 }
@@ -53,7 +53,7 @@ IEnvironment::~IEnvironment() {
 //==============================================================================
 /// Initialization of variables.
 //==============================================================================
-void IEnvironment::Reset() {
+void IEmtironment::Reset() {
 	G=0.0; // gravity
 	TimeMax=0.0; // Time of simulation
 	WtrDpth=0.0; // Water depth
@@ -66,9 +66,9 @@ void IEnvironment::Reset() {
 	FricDamp=0.0; // a damping coefficient used to model the friction at speeds near zero
 	StatDynFricScale=0.0; // a ratio of static to dynamic friction (=mu_static/mu_dynamic)
 	ICDfac=0.0; // factor by which to boost drag coefficients during dynamic relaxation IC generation
-	ICdt=0.0; // convergence analysis time step for IC generation
+	ICdt=0.0; // comtergence analysis time step for IC generation
 	ICTmax=0.0; // max time for IC generation
-	ICthresh=0.0; // threshold for relative change in tensions to call it converged
+	ICthresh=0.0; // threshold for relative change in tensions to call it comterged
 	DtM0=0.0; // value for desired mooring model time step
 	FreeSurface=0.0;
 	DtMmod=false;
@@ -78,7 +78,7 @@ void IEnvironment::Reset() {
 //==============================================================================
 /// Loads initial conditions of XML object.
 //==============================================================================
-void IEnvironment::LoadXml(JXml* sxml,const std::string& place) {
+void IEmtironment::LoadXml(JXml* sxml,const std::string& place) {
 	TiXmlNode* node=sxml->GetNode(place,false);
 	if(!node)Run_Exceptioon("Cannot find the element \'"+place+"\'.");
 	ReadXml(sxml,node->ToElement());
@@ -87,7 +87,7 @@ void IEnvironment::LoadXml(JXml* sxml,const std::string& place) {
 //==============================================================================
 /// Reads list of initial conditions in the XML node.
 //==============================================================================
-void IEnvironment::ReadXml(JXml* sxml,TiXmlElement* lis) {
+void IEmtironment::ReadXml(JXml* sxml,TiXmlElement* lis) {
 	const std::string function="ReadXml";
 	//-Loads solverOptions zone.
 	TiXmlElement* ele=lis->FirstChildElement("solverOptions");
@@ -113,9 +113,9 @@ void IEnvironment::ReadXml(JXml* sxml,TiXmlElement* lis) {
 		StatDynFricScale=sxml->ReadElementDouble(ele,"statDynFricScale","value",true,1.0); // a ratio of static to dynamic friction (=mu_static/mu_dynamic)
 		Rho_w=sxml->ReadElementDouble(ele,"rho","value",true,1000);
 		ICDfac=sxml->ReadElementDouble(ele,"cdScaleIC","value",true,5); // factor by which to boost drag coefficients during dynamic relaxation IC generation
-		ICdt=sxml->ReadElementDouble(ele,"dtIC","value",true,1.0); // convergence analysis time step for IC generation
+		ICdt=sxml->ReadElementDouble(ele,"dtIC","value",true,1.0); // comtergence analysis time step for IC generation
 		ICTmax=sxml->ReadElementDouble(ele,"tmaxIC","value",true,0); // max time for IC generation
-		ICthresh=sxml->ReadElementDouble(ele,"threshIC","value",true,0.001); // threshold for relative change in tensions to call it converged
+		ICthresh=sxml->ReadElementDouble(ele,"threshIC","value",true,0.001); // threshold for relative change in tensions to call it comterged
 		FreeSurface=sxml->ReadElementDouble(ele,"freesurface","value",true,0.0);// Water free surface
 		DtM0=sxml->ReadElementDouble(ele,"dtM","value",true,0.0001);  // default value for desired mooring model time step		
 		if(sxml->ExistsElement(ele,"dtM"))DtMauto=sxml->GetAttributeBool(ele->FirstChildElement("dtM"),"auto",true,true);
@@ -127,8 +127,8 @@ void IEnvironment::ReadXml(JXml* sxml,TiXmlElement* lis) {
 //==============================================================================
 /// Shows object configuration using Log.
 //==============================================================================
-void IEnvironment::VisuConfig()const{	
-  Log->Print ("Environment properties:");	
+void IEmtironment::VisuConfig()const{	
+  Log->Print ("Emtironment properties:");	
   Log->Printf("  DtM..........: %g [s] %s",DtM0,DtMauto?"- Auto":"");
   Log->Printf("  Water Depth..: %g [m]",WtrDpth);
   Log->Printf("  Free Surface.: %g [m]",FreeSurface);

@@ -4,7 +4,7 @@
  All rights reserved.
 
  DualSPHysics is an international collaboration between:
- - EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ - EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  - School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  Redistribution and use in source and binary forms, with or without modification, are permitted provided that 
@@ -97,14 +97,14 @@ void JWaveAwasZsurf::ReadXml(const JXml *sxml,TiXmlElement* ele){
   if(CorrPowerFunc<1)Run_Exceptioon("Value powerfunc must not be lower than 1.");
   if(CorrCoefStroke || CorrCoefPeriod){
     if(CorrCoefStroke<1)Run_Exceptioon("CoefStroke must be higher than one.");
-    if(CorrCoefPeriod<=0)Run_Exceptioon("CoefPeriod is invalid.");
+    if(CorrCoefPeriod<=0)Run_Exceptioon("CoefPeriod is imtalid.");
   }
   Swl=sxml->ReadElementDouble(ele,"swl","value");
   word waveorder=(word)sxml->ReadElementUnsigned(ele,"elevation","value",true,2);
   Ele2ndOrder=false;
   if(waveorder==1)Ele2ndOrder=false;
   else if(waveorder==2)Ele2ndOrder=true;
-  else Run_Exceptioon("Order wave to calculate elevation is invalid.");
+  else Run_Exceptioon("Order wave to calculate elevation is imtalid.");
   GaugeX=sxml->ReadElementDouble(ele,"gaugex","value",true,DBL_MAX);
   GaugeXh=sxml->ReadElementDouble(ele,"gaugex","valueh",true,DBL_MAX);
   GaugeXdp=sxml->ReadElementDouble(ele,"gaugex","valuedp",true,DBL_MAX);

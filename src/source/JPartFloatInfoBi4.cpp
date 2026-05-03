@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -195,7 +195,7 @@ llong JPartFloatInfoBi4Data::GetAllocMemory()const{
 void JPartFloatInfoBi4Data::SetCteData(unsigned cf,word mkbound,unsigned begin
   ,unsigned count,float mass,float massp,float radius)
 {
-  if(cf>=FtCount)Run_Exceptioon("Index of floating body is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Index of floating body is imtalid.");
   StFtDataCte& v=CteData[cf];
   v.mkbound=mkbound;
   v.begin=begin;
@@ -221,7 +221,7 @@ void JPartFloatInfoBi4Data::SetPartData0(const JPartFloatInfoBi4Data* ftdata)
 {
   if(!PartSize)Run_Exceptioon("No allocated memory for data.");
   if(ftdata->GetFtCount()!=FtCount)Run_Exceptioon("Number of floating bodies does not match.");
-  if(ftdata->GetPartCount()!=1)Run_Exceptioon("Source data is invalid.");
+  if(ftdata->GetPartCount()!=1)Run_Exceptioon("Source data is imtalid.");
   for(unsigned cf=0;cf<FtCount;cf++){
     PartCenter[cf]=ftdata->PartCenter[cf];
     PartVelLin[cf]=ftdata->PartVelLin[cf];
@@ -248,7 +248,7 @@ void JPartFloatInfoBi4Data::SetPartData0(unsigned cf,const tdouble3& center
   ,const tfloat3& preacelin,const tfloat3& preaceang)
 {
   if(!PartSize)Run_Exceptioon("No allocated memory for data.");
-  if(cf>=FtCount)Run_Exceptioon("Index of floating body is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Index of floating body is imtalid.");
   PartCenter[cf]=center;
   PartVelLin[cf]=fvellin;
   PartVelAng[cf]=fvelang;
@@ -346,7 +346,7 @@ unsigned JPartFloatInfoBi4Data::GetIdxPart(unsigned cpart,bool unique)const{
 /// Verifies that the number of floating is valid.
 //==============================================================================
 unsigned JPartFloatInfoBi4Data::GetCf(unsigned cf)const{
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   return(cf);
 }
 
@@ -355,7 +355,7 @@ unsigned JPartFloatInfoBi4Data::GetCf(unsigned cf)const{
 /// Verifies that the number of item is valid.
 //==============================================================================
 unsigned JPartFloatInfoBi4Data::GetIdx(unsigned idx)const{
-  if(idx>=PartCount)Run_Exceptioon("Index is invalid.");
+  if(idx>=PartCount)Run_Exceptioon("Index is imtalid.");
   return(idx);
 }
 
@@ -364,7 +364,7 @@ unsigned JPartFloatInfoBi4Data::GetIdx(unsigned idx)const{
 /// Verifies that the number of force points is valid.
 //==============================================================================
 unsigned JPartFloatInfoBi4Data::GetCpt(unsigned cpt)const{
-  if(cpt>=FptCount)Run_Exceptioon("Number of force points is invalid.");
+  if(cpt>=FptCount)Run_Exceptioon("Number of force points is imtalid.");
   return(cpt);
 }
 
@@ -523,7 +523,7 @@ JBinaryData* JPartFloatInfoBi4Save::MakeBdPartSingle(int cpart,double timestep
   //-Check step of ftdata.
   //printf("*** MakeBdPartSingle> PartSize:%u  step:%u\n\n",ftdata->PartSize,ftdata->PartStep[0]);
   if(ftdata->PartCount!=1 || step!=ftdata->PartStep[0])
-    Run_Exceptioon("Step number does not match the current data or data invalid.");
+    Run_Exceptioon("Step number does not match the current data or data imtalid.");
   //-Configures item Part.
   BdPart->Clear();
   BdPart->SetName(GetNamePart(cpart));
@@ -624,7 +624,7 @@ void JPartFloatInfoBi4Save::AddDataPart(int cpart,unsigned step
 {
   //-Check step of ftdata.
   if(ftdata->PartSize!=1 || step!=ftdata->PartStep[0])
-    Run_Exceptioon("Step number does not match the current data or data invalid.");
+    Run_Exceptioon("Step number does not match the current data or data imtalid.");
   //-Add data from ftdata.
   const unsigned count=FtData->PartCount;
   if(count && FtData->PartNum[0]!=cpart)SaveStoredData();
@@ -641,7 +641,7 @@ void JPartFloatInfoBi4Save::SavePart(int cpart,unsigned step
   if(!InitialSaved)SaveInitial();
   //-Check step of ftdata.
   if(ftdata->PartSize!=1 || step!=ftdata->PartStep[0])
-    Run_Exceptioon("Step number does not match the current data or data invalid.");
+    Run_Exceptioon("Step number does not match the current data or data imtalid.");
   //-Configures item Part.
   MakeBdPartSingle(cpart,ftdata->PartTime[0],step,ftdata);
   //-Save file and clear Part object.
@@ -793,7 +793,7 @@ void JPartFloatInfoBi4Load::LoadFile(std::string filename){
     if(cp>1 && cpart0+1!=cpart)Run_ExceptioonFile("Loaded data is corrupted. The data could have been modified by several simultaneous executions.",FileData);
     cpart0=cpart;
     //const string tname=fun::PrintStr("LS%04u_PART_%04u",cp,cp-1);
-    //if(item->GetName()!=tname)Run_ExceptioonFile("Name of item is invalid.",FileData);
+    //if(item->GetName()!=tname)Run_ExceptioonFile("Name of item is imtalid.",FileData);
     ndata+=item->GetvUint("Count",true,1);
   }
   //-Loads PARTs with total data items.
@@ -852,7 +852,7 @@ void JPartFloatInfoBi4Load::LoadFile(std::string filename){
 void JPartFloatInfoBi4Load::CheckHeadData(unsigned cf,word mkbound,unsigned begin
   ,unsigned count,float mass,float massp)
 {
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   const JPartFloatInfoBi4Data::StFtDataCte fth=FtData->GetHead(cf);
   if(fth.mkbound!=mkbound)Run_Exceptioon("The mkbound does not match.");
   if(fth.begin  !=begin)  Run_Exceptioon("The begin does not match.");

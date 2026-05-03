@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -23,13 +23,13 @@
 
 #include "DualSphDef.h"
 #include "JCellDivDataGpu.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 #define INOUT_RefillAdvanced_MASK 0x01
 #define INOUT_RefillSpFull_MASK 0x02
 #define INOUT_RemoveInput_MASK 0x04
 #define INOUT_RemoveZsurf_MASK 0x08
-#define INOUT_ConvertInput_MASK 0x10
+#define INOUT_ComtertInput_MASK 0x10
 
 /// Implements a set of functions and CUDA kernels for InOut feature.
 namespace cusphinout{

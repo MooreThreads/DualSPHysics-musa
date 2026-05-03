@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -208,16 +208,16 @@ void JSphVRes::FreePtMemory(){
 //==============================================================================
 void JSphVRes::AllocateMemoryGpu(unsigned listsize){
  try{
-    fcuda::Malloc(&BoxLimitMing   ,ListSize);
-    fcuda::Malloc(&BoxLimitMaxg   ,ListSize);
-    fcuda::Malloc(&BoxDomMing     ,ListSize);
-    fcuda::Malloc(&BoxDomMaxg     ,ListSize);
-    fcuda::Malloc(&Widthg         ,ListSize);
-    fcuda::Malloc(&Innerg         ,ListSize);
-    fcuda::Malloc(&Trackingg      ,ListSize);
-    fcuda::Malloc(&NInig          ,ListSize);
-    fcuda::Malloc(&NPointsg       ,ListSize);
-    fcuda::Malloc(&Matmovg        ,ListSize);
+    fmusa::Malloc(&BoxLimitMing   ,ListSize);
+    fmusa::Malloc(&BoxLimitMaxg   ,ListSize);
+    fmusa::Malloc(&BoxDomMing     ,ListSize);
+    fmusa::Malloc(&BoxDomMaxg     ,ListSize);
+    fmusa::Malloc(&Widthg         ,ListSize);
+    fmusa::Malloc(&Innerg         ,ListSize);
+    fmusa::Malloc(&Trackingg      ,ListSize);
+    fmusa::Malloc(&NInig          ,ListSize);
+    fmusa::Malloc(&NPointsg       ,ListSize);
+    fmusa::Malloc(&Matmovg        ,ListSize);
   }
   catch(const std::bad_alloc){
     Run_Exceptioon("Could not allocate the requested memory.");
@@ -228,38 +228,38 @@ void JSphVRes::AllocateMemoryGpu(unsigned listsize){
 /// Frees allocated memory on GPU.
 //==============================================================================
 void JSphVRes::FreeMemoryGpu(){
-  if(BoxLimitMing)    cudaFree(BoxLimitMing);   BoxLimitMing=NULL;
-  if(BoxLimitMaxg)    cudaFree(BoxLimitMaxg);   BoxLimitMaxg=NULL;
-  if(BoxDomMing)      cudaFree(BoxDomMing);     BoxDomMing=NULL;
-  if(BoxDomMaxg)      cudaFree(BoxDomMaxg);     BoxDomMaxg=NULL;
-  if(Widthg)          cudaFree(Widthg);         Widthg=NULL;
-  if(Innerg)          cudaFree(Innerg);         Innerg=NULL;
-  if(Trackingg)       cudaFree(Trackingg);      Trackingg=NULL;
-  if(NInig)           cudaFree(NInig);          NInig=NULL;
-  if(NPointsg)        cudaFree(NPointsg);       NPointsg=NULL; 
-  if(Matmovg)         cudaFree(Matmovg);        Matmovg=NULL;
+  if(BoxLimitMing)    musaFree(BoxLimitMing);   BoxLimitMing=NULL;
+  if(BoxLimitMaxg)    musaFree(BoxLimitMaxg);   BoxLimitMaxg=NULL;
+  if(BoxDomMing)      musaFree(BoxDomMing);     BoxDomMing=NULL;
+  if(BoxDomMaxg)      musaFree(BoxDomMaxg);     BoxDomMaxg=NULL;
+  if(Widthg)          musaFree(Widthg);         Widthg=NULL;
+  if(Innerg)          musaFree(Innerg);         Innerg=NULL;
+  if(Trackingg)       musaFree(Trackingg);      Trackingg=NULL;
+  if(NInig)           musaFree(NInig);          NInig=NULL;
+  if(NPointsg)        musaFree(NPointsg);       NPointsg=NULL; 
+  if(Matmovg)         musaFree(Matmovg);        Matmovg=NULL;
 }
 
 //==============================================================================
 /// Allocates memory for interface points on GPU.
 //==============================================================================
 void JSphVRes::AllocatePtMemoryGpu(unsigned ptcount){
-  fcuda::Malloc(&PtPosxyg   ,ptcount);
-  fcuda::Malloc(&PtPoszg    ,ptcount);
-  fcuda::Malloc(&PtNormalsg ,ptcount);
-  fcuda::Malloc(&PtVelMotg  ,ptcount);
-  fcuda::Malloc(&PtMassg    ,ptcount);
+  fmusa::Malloc(&PtPosxyg   ,ptcount);
+  fmusa::Malloc(&PtPoszg    ,ptcount);
+  fmusa::Malloc(&PtNormalsg ,ptcount);
+  fmusa::Malloc(&PtVelMotg  ,ptcount);
+  fmusa::Malloc(&PtMassg    ,ptcount);
 }
 
 //==============================================================================
 /// Frees allocated memory for reference points and auxiliary memory on GPU.
 //==============================================================================
 void JSphVRes::FreePtMemoryGpu(){
-  if(PtPosxyg)     cudaFree(PtPosxyg);      PtPosxyg=NULL;
-  if(PtPoszg)      cudaFree(PtPoszg);       PtPoszg=NULL;
-  if(PtNormalsg)   cudaFree(PtNormalsg);    PtNormalsg=NULL;
-  if(PtVelMotg)    cudaFree(PtVelMotg);     PtVelMotg=NULL;
-  if(PtMassg)      cudaFree(PtMassg);       PtMassg=NULL;
+  if(PtPosxyg)     musaFree(PtPosxyg);      PtPosxyg=NULL;
+  if(PtPoszg)      musaFree(PtPoszg);       PtPoszg=NULL;
+  if(PtNormalsg)   musaFree(PtNormalsg);    PtNormalsg=NULL;
+  if(PtVelMotg)    musaFree(PtVelMotg);     PtVelMotg=NULL;
+  if(PtMassg)      musaFree(PtMassg);       PtMassg=NULL;
 }
 #endif
 
@@ -347,22 +347,22 @@ void JSphVRes::Config()
   //-Upload vres zone configurations on the gpu memory.
 #ifdef _WITHGPU
   if(!Cpu){
-    cudaMemcpy(BoxLimitMing ,BoxLimitMin  ,sizeof(double3)  *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(BoxLimitMaxg ,BoxLimitMax  ,sizeof(double3)  *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(BoxDomMing   ,BoxDomMin    ,sizeof(double3)  *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(BoxDomMaxg   ,BoxDomMax    ,sizeof(double3)  *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(Widthg       ,Width        ,sizeof(float)    *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(Innerg       ,Inner        ,sizeof(bool)     *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(Trackingg    ,Tracking     ,sizeof(bool)     *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(NInig        ,NIni         ,sizeof(unsigned) *ListSize,cudaMemcpyHostToDevice);
-    cudaMemcpy(NPointsg     ,NPoints      ,sizeof(unsigned) *ListSize,cudaMemcpyHostToDevice);
+    musaMemcpy(BoxLimitMing ,BoxLimitMin  ,sizeof(double3)  *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(BoxLimitMaxg ,BoxLimitMax  ,sizeof(double3)  *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(BoxDomMing   ,BoxDomMin    ,sizeof(double3)  *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(BoxDomMaxg   ,BoxDomMax    ,sizeof(double3)  *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(Widthg       ,Width        ,sizeof(float)    *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(Innerg       ,Inner        ,sizeof(bool)     *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(Trackingg    ,Tracking     ,sizeof(bool)     *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(NInig        ,NIni         ,sizeof(unsigned) *ListSize,musaMemcpyHostToDevice);
+    musaMemcpy(NPointsg     ,NPoints      ,sizeof(unsigned) *ListSize,musaMemcpyHostToDevice);
 
     tmatrix4f* matc=  new tmatrix4f[ListSize];
     for(unsigned ci=0; ci<ListSize; ci++){
       tmatrix4f mat_new=Matmov[ci].GetMatrix4f();
       matc[ci]=mat_new;
     }
-    cudaMemcpy(Matmovg,matc,sizeof(tmatrix4f)*ListSize,cudaMemcpyHostToDevice);
+    musaMemcpy(Matmovg,matc,sizeof(tmatrix4f)*ListSize,musaMemcpyHostToDevice);
     delete[] matc;  matc=NULL;
   }
 #endif
@@ -395,11 +395,11 @@ void JSphVRes::Config()
     pxy[c]=TDouble2(PtPoints[c].x,PtPoints[c].y);
     pz[c]=PtPoints[c].z;
     }
-    cudaMemcpy(PtPosxyg     ,pxy          ,sizeof(double2)  *PtCount ,cudaMemcpyHostToDevice);
-    cudaMemcpy(PtPoszg      ,pz           ,sizeof(double)   *PtCount ,cudaMemcpyHostToDevice);
-    cudaMemcpy(PtNormalsg   ,PtNormals    ,sizeof(float3)   *PtCount ,cudaMemcpyHostToDevice);
-    cudaMemcpy(PtVelMotg    ,PtVelMot     ,sizeof(float3)   *PtCount ,cudaMemcpyHostToDevice);
-    cudaMemcpy(PtMassg      ,PtMass       ,sizeof(float)    *PtCount ,cudaMemcpyHostToDevice);
+    musaMemcpy(PtPosxyg     ,pxy          ,sizeof(double2)  *PtCount ,musaMemcpyHostToDevice);
+    musaMemcpy(PtPoszg      ,pz           ,sizeof(double)   *PtCount ,musaMemcpyHostToDevice);
+    musaMemcpy(PtNormalsg   ,PtNormals    ,sizeof(float3)   *PtCount ,musaMemcpyHostToDevice);
+    musaMemcpy(PtVelMotg    ,PtVelMot     ,sizeof(float3)   *PtCount ,musaMemcpyHostToDevice);
+    musaMemcpy(PtMassg      ,PtMass       ,sizeof(float)    *PtCount ,musaMemcpyHostToDevice);
     delete[] pxy; pxy=NULL;
     delete[] pz;  pz=NULL;
   } 
@@ -463,7 +463,7 @@ void JSphVRes::UpdateMatMov(std::vector<JMatrix4d> mat){
       tmatrix4f mat_1=Matmov[ci].GetMatrix4f();
       matc[ci]=mat_1;
     }
-    cudaMemcpy(Matmovg,matc,sizeof(tmatrix4f)*ListSize,cudaMemcpyHostToDevice);
+    musaMemcpy(Matmovg,matc,sizeof(tmatrix4f)*ListSize,musaMemcpyHostToDevice);
     delete[] matc;  matc=NULL;
   }
 #endif
@@ -488,8 +488,8 @@ void JSphVRes::SaveVResData(int part,double timestep,int nstep){
 
   #ifdef _WITHGPU
   if(!Cpu){
-    cudaMemcpy(PtVelMot   ,PtVelMotg     ,sizeof(float3)   *PtCount ,cudaMemcpyDeviceToHost);
-    cudaMemcpy(PtMass     ,PtMassg       ,sizeof(float)    *PtCount ,cudaMemcpyDeviceToHost);
+    musaMemcpy(PtVelMot   ,PtVelMotg     ,sizeof(float3)   *PtCount ,musaMemcpyDeviceToHost);
+    musaMemcpy(PtMass     ,PtMassg       ,sizeof(float)    *PtCount ,musaMemcpyDeviceToHost);
   }
   #endif
 
@@ -722,7 +722,7 @@ unsigned JSphVRes::ComputeStepCpu(unsigned bufferpartcount,int *bufferpart
     if(Tracking[nzone]) ps=MovePoint(ps,Matmov[nzone].GetMatrix4d());
 
 	  if(izone0>=16){//-Normal fluid particle in buffer zone.
-		  cod= rcode^0x10 ; //-Converts to buffer particle or not.
+		  cod= rcode^0x10 ; //-Comterts to buffer particle or not.
 		  code[p]=cod;
 	  }else{//-Previous inout fluid particle.
 			const bool isnormal=List[nzone]->is_Normal(ps);
@@ -849,13 +849,13 @@ void JSphVRes::MoveBufferZone(double dt,std::vector<JMatrix4d> mat){
 void JSphVRes::SaveNormals(std::string filename,int numfile){
   #ifdef _WITHGPU
   if(!Cpu){
-    tdouble3 *posh=fcuda::ToHostPosd3(0,PtCount,PtPosxyg,PtPoszg);
+    tdouble3 *posh=fmusa::ToHostPosd3(0,PtCount,PtPosxyg,PtPoszg);
     memcpy(PtPoints,posh,sizeof(tdouble3)*PtCount);
     delete[] posh;
 
-    cudaMemcpy(PtNormals, PtNormalsg, sizeof(float3) * PtCount, cudaMemcpyDeviceToHost);
-    cudaMemcpy(PtVelMot,  PtVelMotg,  sizeof(float3) * PtCount, cudaMemcpyDeviceToHost);
-    cudaMemcpy(PtMass,    PtMassg,    sizeof(float)  * PtCount, cudaMemcpyDeviceToHost);
+    musaMemcpy(PtNormals, PtNormalsg, sizeof(float3) * PtCount, musaMemcpyDeviceToHost);
+    musaMemcpy(PtVelMot,  PtVelMotg,  sizeof(float3) * PtCount, musaMemcpyDeviceToHost);
+    musaMemcpy(PtMass,    PtMassg,    sizeof(float)  * PtCount, musaMemcpyDeviceToHost);
   }
   #endif
 

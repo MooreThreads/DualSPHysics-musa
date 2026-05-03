@@ -116,7 +116,7 @@ void TiXmlBase::EncodeString( const TIXML_STRING& str, TIXML_STRING* outString )
                 sprintf( buf, "&#x%02X;", (unsigned) ( c & 0xff ) );
             #endif      
 
-            //*ME:  warning C4267: convert 'size_t' to 'int'
+            //*ME:  warning C4267: comtert 'size_t' to 'int'
             //*ME:  Int-Cast to make compiler happy ...
             outString->append( buf, (int)strlen( buf ) );
             ++i;
@@ -1011,8 +1011,8 @@ bool TiXmlDocument::LoadFile( FILE* file, TiXmlEncoding encoding )
     // </quote>
     //
     // It is not clear fgets does that, and certainly isn't clear it works cross platform. 
-    // Generally, you expect fgets to translate from the convention of the OS to the c/unix
-    // convention, and not work generally.
+    // Generally, you expect fgets to translate from the comtention of the OS to the c/unix
+    // comtention, and not work generally.
 
     /*
     while( fgets( buf, sizeof(buf), file ) )

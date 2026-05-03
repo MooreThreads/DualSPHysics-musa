@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -202,7 +202,7 @@ void JPartFloatBi4Save::Config(std::string appname,const std::string &dir
 void JPartFloatBi4Save::AddHeadData(unsigned cf,word mkbound,unsigned begin
   ,unsigned count,float mass,float massp,float radius)
 {
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   HeadMkbound[cf]=mkbound;
   HeadBegin  [cf]=begin;
   HeadCount  [cf]=count;
@@ -244,7 +244,7 @@ void JPartFloatBi4Save::AddPartData(unsigned cf,const tdouble3 &center
   ,const tfloat3 &fvellin,const tfloat3 &fvelang
   ,const tfloat3 &facelin,const tfloat3 &faceang)
 {
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   PartCenter[cf]=center;
   PartVelLin[cf]=fvellin;
   PartVelAng[cf]=fvelang;
@@ -258,7 +258,7 @@ void JPartFloatBi4Save::AddPartData(unsigned cf,const tdouble3 &center
 //==============================================================================
 void JPartFloatBi4Save::AddPartDataPosRef(unsigned ftcount,const tdouble3 *posref)
 {
-  if(ftcount!=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(ftcount!=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   memcpy(PartPosRef,posref,sizeof(tdouble3)*ftcount*3);
 }
 
@@ -512,7 +512,7 @@ void JPartFloatBi4Load::LoadFile(const std::string &dir,std::string filename){
 void JPartFloatBi4Load::CheckHeadData(unsigned cf,word mkbound,unsigned begin
   ,unsigned count,float mass,float massp)
 {
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
   if(HeadMkbound[cf]!=mkbound)Run_Exceptioon("The mkbound does not match.");
   if(HeadBegin  [cf]!=begin)  Run_Exceptioon("The begin does not match.");
   if(HeadCount  [cf]!=count)  Run_Exceptioon("The count does not match.");
@@ -527,7 +527,7 @@ void JPartFloatBi4Load::CheckHeadData(unsigned cf,word mkbound,unsigned begin
 void JPartFloatBi4Load::LoadPartItem(unsigned cp){
   ResetPart();
   if(!Data)Run_Exceptioon("No loaded data.");
-  if(cp+1>=Data->GetItemsCount())Run_Exceptioon("Number of PART is invalid.");
+  if(cp+1>=Data->GetItemsCount())Run_Exceptioon("Number of PART is imtalid.");
   Part=Data->GetItem(cp+1);
   Cpart=Part->GetvUint("Cpart");
   Step=Part->GetvUint("Step",true,UINT_MAX);
@@ -598,7 +598,7 @@ void JPartFloatBi4Load::CheckPart()const{
 /// Verifies that the number of floating is valid.
 //==============================================================================
 void JPartFloatBi4Load::CheckFloating(unsigned cf)const{
-  if(cf>=FtCount)Run_Exceptioon("Number of floating is invalid.");
+  if(cf>=FtCount)Run_Exceptioon("Number of floating is imtalid.");
 }
 
 

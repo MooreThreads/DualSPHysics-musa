@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -31,7 +31,7 @@
 //:#   ReadElementInt, ReadElementFloat y ReadElementDouble. (20-12-2013)
 //:# - Nuevo metodo ReadElementBool() y correccion en ReadElementInt(). (02-01-2014)
 //:# - Nuevo metodo CheckElementNames() para comprobar elementos validos. (21-05-2014)
-//:# - Convierte codigos de mayor y menor a simbolos. (20-01-2016)
+//:# - Comtierte codigos de mayor y menor a simbolos. (20-01-2016)
 //:# - Pasa varios parametros de lectura a const. (25-01-2016)
 //:# - Ahora GetAttributeUnsigned/GetAttributeUint permiten todo el rango de unsigned. (06-05-2016)
 //:# - Nuevos metodos para lectura y escritura de matrices. (29-11-2017)
@@ -666,7 +666,7 @@ public:
   unsigned ReadMatrixDouble(const TiXmlNode* node,const std::string &name,unsigned nrows,unsigned ncols,unsigned ndata,double *data,bool optionalvalues=false,double valdef=0)const;
   
 
-  //-Conversion to text.
+  //-Comtersion to text.
 
   //==============================================================================
   /// Returns a value type bool in text format (\a 'true' or \a 'false').
@@ -676,7 +676,7 @@ public:
   //==============================================================================
   /// Returns a value of type double in text according to the requested format.
   /// \param v Real value.
-  /// \param fmt Format to be converted into text (used by printf()).
+  /// \param fmt Format to be comterted into text (used by printf()).
   //==============================================================================
   static std::string ToStr(double v,const char* fmt="%g");
 
@@ -720,7 +720,7 @@ public:
   /// \param ele Xml element.
   /// \param attrib Name of the attribute.
   /// \param v Value of the attribute.
-  /// \param fmt Format to be converted into text (used by printf()).
+  /// \param fmt Format to be comterted into text (used by printf()).
   //==============================================================================
   static void AddAttribute(TiXmlElement* ele,const std::string &attrib,double v,const char* fmt="%g");
 
@@ -731,7 +731,7 @@ public:
   /// \param name1 Name of the first attribute (x by default).
   /// \param name2 Name of the second attribute (y by default).
   /// \param name3 Name of the third attribute (z by default).
-  /// \param fmt Format to be converted to text (used by printf()).
+  /// \param fmt Format to be comterted to text (used by printf()).
   //==============================================================================
   static void AddAttribute(TiXmlElement* ele,tfloat3 v,const char* name1="x",const char* name2="y",const char* name3="z",const char* fmt="%g"){ AddAttribute(ele,TDouble3(v.x,v.y,v.z),name1,name2,name3,fmt); }
 
@@ -742,7 +742,7 @@ public:
   /// \param name1 Name of the first attribute (x by default).
   /// \param name2 Name of the second attribute (y by default).
   /// \param name3 Name of the third attribute (z by default).
-  /// \param fmt Format to be converted to text (used by printf()).
+  /// \param fmt Format to be comterted to text (used by printf()).
   //==============================================================================
   static void AddAttribute(TiXmlElement* ele,tdouble3 v,const char* name1="x",const char* name2="y",const char* name3="z",const char* fmt="%g"){ AddAttribute(ele,name1,v.x,fmt); AddAttribute(ele,name2,v.y,fmt); AddAttribute(ele,name3,v.z,fmt); }
 
@@ -801,7 +801,7 @@ public:
   /// \param name Name of the element.
   /// \param attrib Name of the attribute.
   /// \param v Value of the attribute.
-  /// \param fmt Format to be converted into text (used by printf()).
+  /// \param fmt Format to be comterted into text (used by printf()).
   //==============================================================================   
   static TiXmlElement MakeElementAttrib(const std::string &name,const std::string &attrib,double v,const char* fmt="%g"); 
 
@@ -901,7 +901,7 @@ public:
   /// \param name Name of the element.
   /// \param attrib Name of the attribute.
   /// \param v Value of the element.
-  /// \param fmt Format to be converted to text (used by printf()).
+  /// \param fmt Format to be comterted to text (used by printf()).
   //==============================================================================
   static TiXmlElement* AddElementAttrib(TiXmlNode* node,const std::string &name,const std::string &attrib,double v,const char* fmt="%g"){ 
     return(node->InsertEndChild(MakeElementAttrib(name,attrib,v,fmt))->ToElement()); 

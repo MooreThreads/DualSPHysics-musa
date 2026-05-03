@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -181,8 +181,8 @@ JBinaryData* JPartOutBi4Save::AddPartOut(unsigned cpart,double timestep,unsigned
   ,const unsigned *idp,const ullong *idpd,const tfloat3 *pos,const tdouble3 *posd
   ,const tfloat3 *vel,const float *rhop,const byte *motive)
 {
-  if(!idp && !idpd)Run_Exceptioon("The id of particles is invalid.");
-  if(!pos && !posd)Run_Exceptioon("The position of particles is invalid.");
+  if(!idp && !idpd)Run_Exceptioon("The id of particles is imtalid.");
+  if(!pos && !posd)Run_Exceptioon("The position of particles is imtalid.");
   //-Configura item Part. Configures item Part.
   Part->Clear();
   Cpart=cpart;
@@ -228,7 +228,7 @@ void JPartOutBi4Save::SavePartOut(bool posdouble,unsigned cpart,double timestep,
   ,const unsigned *idp,const tfloat3 *posf,const tdouble3 *posd,const tfloat3 *vel
   ,const float *rhop,const byte *motive)
 {
-  if(!posf && !posd)Run_Exceptioon("The position of particles is invalid.");
+  if(!posf && !posd)Run_Exceptioon("The position of particles is imtalid.");
   if(posdouble){
     if(posd==NULL){
       tdouble3 *xpos=new tdouble3[nout];

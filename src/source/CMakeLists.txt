@@ -2,7 +2,7 @@
 # DualSPHysics GPU/CPU v5.4.316 21-02-2024
 #==================================================================
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.5)
 
 PROJECT(DualSPHysics)
 
@@ -13,6 +13,7 @@ option(ENABLE_CHRONO "Enable the Chrono Engine library" ON)
 option(ENABLE_WAVEGEN "Enable the WaveGen library" ON)
 option(ENABLE_MOORDYNPLUS "Enable the MoorDynPlus library" ON)
 option(ENABLE_CUDA "Enable the use of CUDA for compilation" ON)
+option(FORCE_MUSA "Build with MUSA instead of CUDA" OFF)
 
 #------------------------------------------------------------------
 # Source files
@@ -30,13 +31,13 @@ set(OBSPHSINGLE JCellDivCpuSingle.cpp JPartsLoad4.cpp JSphCpuSingle.cpp)
 set(OBCOMMONGPU FunctionsCuda.cpp JObjectGpu.cpp)
 set(OBSPHGPU JArraysGpu.cpp JDebugSphGpu.cpp JCellDivGpu.cpp JSphGpu.cpp JDsGpuInfo.cpp)
 set(OBSPHSINGLEGPU JCellDivGpuSingle.cpp JSphGpuSingle.cpp)
-set(OBCUDA JCellDivGpu_ker.cu JCellDivGpuSingle_ker.cu JDsPips_ker.cu JDsGauge_ker.cu JReduSum_ker.cu JSphShifting_ker.cu JDsAccInput_ker.cu JSphGpu_ker.cu JSphGpuSimple_ker.cu JWaveOrder2_ker.cu)
+set(OBCUDA JCellDivGpu_ker.mu JCellDivGpuSingle_ker.mu JDsPips_ker.mu JDsGauge_ker.mu JReduSum_ker.mu JSphShifting_ker.mu JDsAccInput_ker.mu JSphGpu_ker.mu JSphGpuSimple_ker.mu JWaveOrder2_ker.mu)
 set(OBVRESGPU JSphGpuSingle_VRes.cpp)
 set(OBWAVERZGPU JMLPistonsGpu.cpp JRelaxZonesGpu.cpp)
 set(OBINOUTGPU JSphGpuSingle_InOut.cpp)
 
 # Other Objects
-set(OBWAVERZCUDA JRelaxZone_ker.cu)
+set(OBWAVERZCUDA JRelaxZone_ker.mu)
 set(OBCHRONO JChronoGeoObj.cpp JChronoObjects.cpp)
 set(OBMOORDYNPLUS JDsMooredFloatings.cpp JDsFtForcePoints.cpp)
 set(OBINOUT JSphCpu_InOut.cpp JSphCpuSingle_InOut.cpp JSphInOut.cpp JSphInOutZone.cpp JSphInOutGridData.cpp JSphInOutPoints.cpp JSphInOutVel.cpp JSphInOutVelAwas.cpp JSphInOutZsurf.cpp JSimpleNeigs.cpp)
@@ -45,9 +46,22 @@ set(OBVRES JSphVRes.cpp JSphVResZone.cpp JSphCpuSingle_VRes.cpp JSphCpu_VRes.cpp
 set(OBFLEXSTRUC JSphFlexStruc.cpp)
 
 #------------------------------------------------------------------
-# NVCC Flags
+# MUSA / NVCC Flags
 #------------------------------------------------------------------
-if(ENABLE_CUDA)
+if(FORCE_MUSA)
+  message(STATUS "Building with MUSA (mcc compiler)")
+  set(MUSA_TOOLKIT_ROOT "/usr/local/musa" CACHE PATH "MUSA SDK root")
+  set(MUSA_MCC_EXECUTABLE "${MUSA_TOOLKIT_ROOT}/bin/mcc" CACHE FILEPATH "mcc compiler")
+  set(MUSA_INCLUDE_DIRS "${MUSA_TOOLKIT_ROOT}/include")
+  set(MUSA_ARCH "31" CACHE STRING "MUSA GPU arch (mp_31 for S5000)")
+  set(MUSA_FOUND TRUE)
+
+  find_library(MUSA_RUNTIME_LIBRARY NAMES musart PATHS "${MUSA_TOOLKIT_ROOT}/lib")
+  find_library(MUSA_DRIVER_LIBRARY NAMES musa PATHS "${MUSA_TOOLKIT_ROOT}/lib")
+  set(MUSA_LIBRARIES ${MUSA_RUNTIME_LIBRARY} ${MUSA_DRIVER_LIBRARY})
+
+  set(ENABLE_CUDA OFF)
+elseif(ENABLE_CUDA)
   find_package(CUDA QUIET)
   if(CUDA_FOUND)
     if(CUDA_VERSION VERSION_LESS "7.5")
@@ -69,7 +83,7 @@ if(ENABLE_CUDA)
   else()
     message("CUDA Libraries were not found.")
   endif(CUDA_FOUND)
-endif(ENABLE_CUDA)
+endif()
 
 #------------------------------------------------------------------
 # Static libraries linker path
@@ -128,6 +142,34 @@ if (OPENMP_FOUND)
 endif()
 
 #------------------------------------------------------------------
+# MUSA custom .mu compilation function
+#------------------------------------------------------------------
+if(FORCE_MUSA)
+  function(musa_compile_mu_files TARGET_NAME MU_SOURCES)
+    set(OBJECT_FILES "")
+    foreach(MU_SOURCE ${MU_SOURCES})
+      get_filename_component(MU_NAME ${MU_SOURCE} NAME_WE)
+      set(OBJ_FILE "${CMAKE_CURRENT_BINARY_DIR}/${MU_NAME}.mu.o")
+      add_custom_command(
+        OUTPUT ${OBJ_FILE}
+        COMMAND ${MUSA_MCC_EXECUTABLE}
+          --cuda-gpu-arch=mp_${MUSA_ARCH}
+          -O3 -std=c++14
+          -D_WITHMR -D_WITHGPU
+          -I${CMAKE_CURRENT_SOURCE_DIR}
+          -I${MUSA_INCLUDE_DIRS}
+          -fPIC
+          -c ${CMAKE_CURRENT_SOURCE_DIR}/${MU_SOURCE} -o ${OBJ_FILE}
+        DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/${MU_SOURCE}
+        COMMENT "MUSA: Compiling ${MU_SOURCE}"
+      )
+      list(APPEND OBJECT_FILES ${OBJ_FILE})
+    endforeach()
+    set(${TARGET_NAME}_MU_OBJECTS ${OBJECT_FILES} PARENT_SCOPE)
+  endfunction()
+endif()
+
+#------------------------------------------------------------------
 # Binaries
 #------------------------------------------------------------------
 set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../../bin/${PLATFORM}) # Generic output directory
@@ -136,20 +178,50 @@ set (CMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})    
 
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   add_executable(DualSPHysics5.4CPU_linux64 ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE} ${OBWAVERZ} ${OBWAVERZGPU}  ${OBCHRONO} ${OBMOORDYNPLUS} ${OBINOUT} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
-  add_dependencies(DualSPHysics5.4CPU_linux64 LibDSphMoorDynPlus)
+  if(ENABLE_MOORDYNPLUS)
+    add_dependencies(DualSPHysics5.4CPU_linux64 LibDSphMoorDynPlus)
+  endif()
   install(TARGETS	DualSPHysics5.4CPU_linux64 DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-  if (CUDA_FOUND)
-    cuda_add_executable(DualSPHysics5.4_linux64 ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE} ${OBCOMMONGPU} ${OBSPHGPU} ${OBSPHSINGLEGPU} ${OBCUDA} ${OBWAVERZ} ${OBWAVERZCUDA} ${OBCHRONO} ${OBMOORDYNPLUS} ${OBINOUT} ${OBINOUTGPU} ${OBVRESGPU} ${OBWAVERZGPU} ${OBINOUTGPU} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
-    add_dependencies(DualSPHysics5.4_linux64 LibDSphMoorDynPlus)
+
+  if(FORCE_MUSA AND MUSA_FOUND)
+    set(ALL_MU_FILES ${OBCUDA} ${OBWAVERZCUDA})
+    musa_compile_mu_files(DSPH "${ALL_MU_FILES}")
+
+    set(ALL_GPU_CPP
+      ${OBCOMMONGPU} ${OBSPHGPU} ${OBSPHSINGLEGPU}
+      ${OBWAVERZ} ${OBCHRONO} ${OBMOORDYNPLUS}
+      ${OBINOUT} ${OBINOUTGPU} ${OBVRESGPU} ${OBWAVERZGPU} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
+
+    add_executable(DualSPHysics5.4_linux64
+      ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE}
+      ${OBCOMMONGPU} ${OBSPHGPU} ${OBSPHSINGLEGPU}
+      ${OBWAVERZ} ${OBCHRONO} ${OBMOORDYNPLUS}
+      ${OBINOUT} ${OBINOUTGPU} ${OBVRESGPU} ${OBWAVERZGPU} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC}
+      ${DSPH_MU_OBJECTS})
+    if(ENABLE_MOORDYNPLUS)
+      add_dependencies(DualSPHysics5.4_linux64 LibDSphMoorDynPlus)
+    endif()
+    target_include_directories(DualSPHysics5.4_linux64 PRIVATE ${MUSA_INCLUDE_DIRS})
+    target_link_libraries(DualSPHysics5.4_linux64 ${MUSA_LIBRARIES})
     install(TARGETS DualSPHysics5.4_linux64 DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
-  endif(CUDA_FOUND)
+  elseif(CUDA_FOUND)
+    cuda_add_executable(DualSPHysics5.4_linux64 ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE} ${OBCOMMONGPU} ${OBSPHGPU} ${OBSPHSINGLEGPU} ${OBCUDA} ${OBWAVERZ} ${OBWAVERZCUDA} ${OBCHRONO} ${OBMOORDYNPLUS} ${OBINOUT} ${OBINOUTGPU} ${OBVRESGPU} ${OBWAVERZGPU} ${OBINOUTGPU} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
+    if(ENABLE_MOORDYNPLUS)
+      add_dependencies(DualSPHysics5.4_linux64 LibDSphMoorDynPlus)
+    endif()
+    install(TARGETS DualSPHysics5.4_linux64 DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
+  endif()
 elseif(MSVC) 
   add_executable(DualSPHysics5.4CPU_win64 ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE} ${OBWAVERZ} ${OBWAVERZGPU}  ${OBCHRONO} ${OBMOORDYNPLUS} ${OBINOUT} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
-  add_dependencies(DualSPHysics5.4CPU_win64 LibDSphMoorDynPlus)
+  if(ENABLE_MOORDYNPLUS)
+    add_dependencies(DualSPHysics5.4CPU_win64 LibDSphMoorDynPlus)
+  endif()
   install(TARGETS	DualSPHysics5.4CPU_win64 DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
   if (CUDA_FOUND)
     cuda_add_executable(DualSPHysics5.4_win64 ${OBJXML} ${OBJSPHMOTION} ${OBCOMMON} ${OBCOMMONDSPH} ${OBSPH} ${OBSPHSINGLE} ${OBCOMMONGPU} ${OBSPHGPU} ${OBSPHSINGLEGPU} ${OBCUDA} ${OBWAVERZ} ${OBWAVERZCUDA} ${OBCHRONO} ${OBMOORDYNPLUS} ${OBINOUT} ${OBINOUTGPU} ${OBVRESGPU} ${OBWAVERZGPU} ${OBINOUTGPU} ${OBMESH} ${OBVRES} ${OBFLEXSTRUC})
-    add_dependencies(DualSPHysics5.4_win64 LibDSphMoorDynPlus)
+    if(ENABLE_MOORDYNPLUS)
+      add_dependencies(DualSPHysics5.4_win64 LibDSphMoorDynPlus)
+    endif()
     install(TARGETS DualSPHysics5.4_win64 DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY})
   endif(CUDA_FOUND)
 endif()
@@ -213,12 +285,15 @@ endif(ENABLE_MOORDYNPLUS)
 #------------------------------------------------------------------
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_link_libraries(DualSPHysics5.4CPU_linux64 ${LINKER_FLAGS})
-  set_target_properties(DualSPHysics5.4CPU_linux64 PROPERTIES COMPILE_FLAGS "-use_fast_math -O3 -D_WITHMR -fPIC -std=c++0x")
+  set_target_properties(DualSPHysics5.4CPU_linux64 PROPERTIES COMPILE_FLAGS "-O3 -D_WITHMR -fPIC -std=c++14")
   
-  if (CUDA_FOUND)
+  if(FORCE_MUSA AND MUSA_FOUND)
+    target_link_libraries(DualSPHysics5.4_linux64 ${LINKER_FLAGS} ${MUSA_LIBRARIES})
+    set_target_properties(DualSPHysics5.4_linux64 PROPERTIES COMPILE_FLAGS "-O3 -D_WITHMR -D_WITHGPU -fPIC -std=c++14")
+  elseif(CUDA_FOUND)
     target_link_libraries(DualSPHysics5.4_linux64 ${LINKER_FLAGS})
-    set_target_properties(DualSPHysics5.4_linux64 PROPERTIES COMPILE_FLAGS "-use_fast_math -O3 -D_WITHMR -D_WITHGPU -fPIC -std=c++0x")
-  endif(CUDA_FOUND)
+    set_target_properties(DualSPHysics5.4_linux64 PROPERTIES COMPILE_FLAGS "-O3 -D_WITHMR -D_WITHGPU -fPIC -std=c++14")
+  endif()
   
 elseif(MSVC)
   # MSVC 2022

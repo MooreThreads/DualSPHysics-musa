@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -109,7 +109,7 @@ void JArraysGpuList::FreeMemory(){
   }
   //-Free GPU memory in Pointers[].
   for(unsigned c=0;c<Count;c++)if(Pointers[c]){ 
-    cudaFree(Pointers[c]); Pointers[c]=NULL;
+    musaFree(Pointers[c]); Pointers[c]=NULL;
     Check_CudaErroor("Failed to free GPU memory.");
   }
   Count=0;
@@ -137,7 +137,7 @@ void* JArraysGpuList::AllocCpuMemory(unsigned size)const{
   catch(const std::bad_alloc){
     Run_Exceptioon("Cannot allocate the requested memory.");
   }
-  if(!pointer)Run_Exceptioon("The size of value is invalid.");
+  if(!pointer)Run_Exceptioon("The size of value is imtalid.");
   return(pointer);
 }
 
@@ -156,7 +156,7 @@ void JArraysGpuList::FreeCpuMemory(void* pointer)const{
     case 32:  delete[] ((double*)pointer);  pointer=NULL;   break;
     case 72:  delete[] ((double*)pointer);  pointer=NULL;   break;
   }
-  if(pointer)Run_Exceptioon("The size of value is invalid.");
+  if(pointer)Run_Exceptioon("The size of value is imtalid.");
 }
 
 //==============================================================================
@@ -172,7 +172,7 @@ void JArraysGpuList::SetArrayCount(unsigned count){
           ,ValueSize,Count,count-1,ArraySize);
       #endif
       for(unsigned c=Count;c<count;c++){
-        cudaMalloc((void**)(Pointers+c),size_t(ValueSize)*ArraySize);
+        musaMalloc((void**)(Pointers+c),size_t(ValueSize)*ArraySize);
         Check_CudaErroor("Failed to allocate GPU memory.");
         PointersAr[c]=NULL;
         PointersUnused[CountUnused]=c;
@@ -203,7 +203,7 @@ void JArraysGpuList::FreeUnusedArrays(){
         nused++;
       }
       else{//-Not in use.
-        cudaFree(Pointers[c]);
+        musaFree(Pointers[c]);
         Pointers[c]=NULL;
         Check_CudaErroor("Failed to free GPU memory.");
       }
@@ -283,7 +283,7 @@ void JArraysGpuList::SaveDataArray(unsigned savesizedata){
   if(SizeDataCpu || CountDataCpu || SvCount)
     Run_Exceptioon("Error: Variables for saving GPU data are in use.");
   SizeDataCpu=savesizedata;
-  if(SizeDataCpu>ArraySize)Run_Exceptioon("Size of data to save is invalid.");
+  if(SizeDataCpu>ArraySize)Run_Exceptioon("Size of data to save is imtalid.");
   //-Copy GPU data in use to CPU memory.
   unsigned nsave=0;
   for(unsigned c=0;c<Count;c++){ 
@@ -293,7 +293,7 @@ void JArraysGpuList::SaveDataArray(unsigned savesizedata){
       SvPointersAr[nsave]=PointersAr[c];
       SvDataCpu[nsave]=AllocCpuMemory(SizeDataCpu);
       if(SizeDataCpu){
-        cudaMemcpy(SvDataCpu[nsave],Pointers[c],size_t(ValueSize)*SizeDataCpu,cudaMemcpyDeviceToHost);
+        musaMemcpy(SvDataCpu[nsave],Pointers[c],size_t(ValueSize)*SizeDataCpu,musaMemcpyDeviceToHost);
         Check_CudaErroor("Failed to save GPU data to CPU buffer.");
       }
       nsave++;
@@ -319,7 +319,7 @@ void JArraysGpuList::RestoreDataArray(unsigned newsize){
   for(unsigned cs=0;cs<CountDataCpu;cs++){
     SvPointersAr[cs]->Reserve();
     if(SizeDataCpu){
-      cudaMemcpy(SvPointersAr[cs]->Ptr,SvDataCpu[cs],size_t(ValueSize)*SizeDataCpu,cudaMemcpyHostToDevice);
+      musaMemcpy(SvPointersAr[cs]->Ptr,SvDataCpu[cs],size_t(ValueSize)*SizeDataCpu,musaMemcpyHostToDevice);
       Check_CudaErroor("Failed to restore GPU data from CPU buffer.");
     }
   }
@@ -524,9 +524,9 @@ void JArrayGpu::ClearReserve(){
 //==============================================================================
 void JArrayGpu::PSwapPtr(JArrayGpu* ar){
   if(this!=ar){
-    if(ar==NULL)Run_Exceptioon("Invalid array for swap.");
+    if(ar==NULL)Run_Exceptioon("Imtalid array for swap.");
     if(ArraysList!=ar->ArraysList)
-      Run_Exceptioon(fun::PrintStr("Swap between Array_%uB \'%s\' and Array_%uB \'%s\' is invalid because they belong to different array lists."
+      Run_Exceptioon(fun::PrintStr("Swap between Array_%uB \'%s\' and Array_%uB \'%s\' is imtalid because they belong to different array lists."
         ,ArraysList->ValueSize,Name.c_str(),ar->ArraysList->ValueSize,ar->Name.c_str()));
     if(DataCpu)DataFree();
     if(ar->DataCpu)ar->DataFree();
@@ -534,24 +534,24 @@ void JArrayGpu::PSwapPtr(JArrayGpu* ar){
   }
 }
 //==============================================================================
-/// Run cudaMemset with Ptr using offset.
+/// Run musaMemset with Ptr using offset.
 //==============================================================================
 void JArrayGpu::PMemsetOffset(void* ptr_offset,unsigned offset,byte value
   ,size_t size)
 {
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size+offset>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemset(ptr_offset,value,Sizeof()*size);
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size+offset>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemset(ptr_offset,value,Sizeof()*size);
 }
 //==============================================================================
-/// Run cudaMemsetAsync with Ptr using offset.
+/// Run musaMemsetAsync with Ptr using offset.
 //==============================================================================
 void JArrayGpu::PMemsetAsyncOffset(void* ptr_offset,unsigned offset,byte value
-  ,size_t size,cudaStream_t stm)
+  ,size_t size,musaStream_t stm)
 {
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size+offset>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemsetAsync(ptr_offset,value,Sizeof()*size,stm);
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size+offset>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemsetAsync(ptr_offset,value,Sizeof()*size,stm);
 }
 
 //==============================================================================
@@ -559,10 +559,10 @@ void JArrayGpu::PMemsetAsyncOffset(void* ptr_offset,unsigned offset,byte value
 //==============================================================================
 void JArrayGpu::PCopyFrom(const JArrayGpu* src,size_t size){
   if(this!=src){
-    if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Invalid arrays or pointers.");
+    if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Imtalid arrays or pointers.");
     if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-    if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Invalid size.");
-    cudaMemcpy(Ptr,src->Ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+    if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Imtalid size.");
+    musaMemcpy(Ptr,src->Ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
   }
 }
 //==============================================================================
@@ -571,18 +571,18 @@ void JArrayGpu::PCopyFrom(const JArrayGpu* src,size_t size){
 void JArrayGpu::PCopyFromOffset(void* dst_ptr,unsigned dst_offset
   ,const JArrayGpu* src,const void* src_ptr,unsigned src_offset,size_t size)
 {
-  if(!Active() || src==NULL || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || src==NULL || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Invalid offset.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Imtalid offset.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
 }
 //==============================================================================
 /// Copy data from src pointer.
 //==============================================================================
 void JArrayGpu::PCopyFromPointer(const void* src_ptr,size_t size){
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(Ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(Ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
 }
 //==============================================================================
 /// Copy data from src pointer using offsets.
@@ -590,18 +590,18 @@ void JArrayGpu::PCopyFromPointer(const void* src_ptr,size_t size){
 void JArrayGpu::PCopyFromPointerOffset(void* dst_ptr,unsigned dst_offset
   ,const void* src_ptr,unsigned src_offset,size_t size)
 {
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+dst_offset>GetSize())Run_Exceptioon("Invalid offset.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+dst_offset>GetSize())Run_Exceptioon("Imtalid offset.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
 }
 
 //==============================================================================
 /// Copy data to dst pointer.
 //==============================================================================
 void JArrayGpu::PCopyTo(void* dst_ptr,size_t size)const{
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,Ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,Ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
 }
 //==============================================================================
 /// Copy data to dst pointer using offsets.
@@ -609,27 +609,27 @@ void JArrayGpu::PCopyTo(void* dst_ptr,size_t size)const{
 void JArrayGpu::PCopyToOffset(const void* src_ptr,unsigned src_offset
   ,void* dst_ptr,size_t size)const
 {
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+src_offset>GetSize())Run_Exceptioon("Invalid offset.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToDevice);
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+src_offset>GetSize())Run_Exceptioon("Imtalid offset.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToDevice);
 }
 
 //==============================================================================
 /// Copy gpu data to cpu array (dst).
 //==============================================================================
 void JArrayGpu::PCopyToHost(JArrayCpu* dst,size_t size)const{
-  if(!Active() || dst==NULL || !dst->Active())Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || dst==NULL || !dst->Active())Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=dst->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size>GetSize() || size>dst->GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst->ptrvoid(),Ptr,Sizeof()*size,cudaMemcpyDeviceToHost);
+  if(size>GetSize() || size>dst->GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst->ptrvoid(),Ptr,Sizeof()*size,musaMemcpyDeviceToHost);
 }
 //==============================================================================
 /// Copy gpu data to cpu pointer (dst_ptr).
 //==============================================================================
 void JArrayGpu::PCopyToHostPointer(void* dst_ptr,size_t size)const{
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,Ptr,Sizeof()*size,cudaMemcpyDeviceToHost);
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,Ptr,Sizeof()*size,musaMemcpyDeviceToHost);
 }
 //==============================================================================
 /// Copy gpu data to cpu array (dst) using offset.
@@ -637,10 +637,10 @@ void JArrayGpu::PCopyToHostPointer(void* dst_ptr,size_t size)const{
 void JArrayGpu::PCopyToHostOffset(const void* src_ptr,unsigned src_offset
   ,JArrayCpu* dst,void* dst_ptr,unsigned dst_offset,size_t size)const
 {
-  if(!Active() || dst==NULL || !dst->Active())Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || dst==NULL || !dst->Active())Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=dst->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size+src_offset>GetSize() || size+dst_offset>dst->GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToHost);
+  if(size+src_offset>GetSize() || size+dst_offset>dst->GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToHost);
 }
 //==============================================================================
 /// Copy gpu data to cpu pointer (dst_ptr) using offset.
@@ -648,27 +648,27 @@ void JArrayGpu::PCopyToHostOffset(const void* src_ptr,unsigned src_offset
 void JArrayGpu::PCopyToHostPointerOffset(const void* src_ptr,unsigned src_offset
   ,void* dst_ptr,unsigned dst_offset,size_t size)const
 {
-  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+src_offset>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyDeviceToHost);
+  if(!Active() || dst_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+src_offset>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyDeviceToHost);
 }
 
 //==============================================================================
 /// Copy from cpu array (src) to GPU.
 //==============================================================================
 void JArrayGpu::PCopyFromHost(const JArrayCpu* src,size_t size){
-  if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(Ptr,src->cptrvoid(),Sizeof()*size,cudaMemcpyHostToDevice);
+  if(size>GetSize() || size>src->GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(Ptr,src->cptrvoid(),Sizeof()*size,musaMemcpyHostToDevice);
 }
 //==============================================================================
 /// Copy from cpu pointer (src_ptr) to GPU.
 //==============================================================================
 void JArrayGpu::PCopyFromHostPointer(const void* src_ptr,size_t size){
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(Ptr,src_ptr,Sizeof()*size,cudaMemcpyHostToDevice);
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(Ptr,src_ptr,Sizeof()*size,musaMemcpyHostToDevice);
 }
 //==============================================================================
 /// Copy from cpu array (src) to GPU using offset.
@@ -676,10 +676,10 @@ void JArrayGpu::PCopyFromHostPointer(const void* src_ptr,size_t size){
 void JArrayGpu::PCopyFromHostOffset(void* dst_ptr,unsigned dst_offset
   ,const JArrayCpu* src,const void* src_ptr,unsigned src_offset,size_t size)
 {
-  if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Invalid arrays or pointers.");
+  if(!Active() || src==NULL || !src->Active())Run_Exceptioon("Imtalid arrays or pointers.");
   if(GetValueSize()!=src->GetValueSize())Run_Exceptioon("Size element does not match.");
-  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyHostToDevice);
+  if(size+dst_offset>GetSize() || size+src_offset>src->GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyHostToDevice);
 }
 //==============================================================================
 /// Copy gpu data to cpu pointer (dst_ptr) using offset.
@@ -687,9 +687,9 @@ void JArrayGpu::PCopyFromHostOffset(void* dst_ptr,unsigned dst_offset
 void JArrayGpu::PCopyFromHostPointerOffset(void* dst_ptr,unsigned dst_offset
   ,const void* src_ptr,unsigned scr_offset,size_t size)
 {
-  if(!Active() || src_ptr==NULL)Run_Exceptioon("Invalid arrays or pointers.");
-  if(size+dst_offset>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemcpy(dst_ptr,src_ptr,Sizeof()*size,cudaMemcpyHostToDevice);
+  if(!Active() || src_ptr==NULL)Run_Exceptioon("Imtalid arrays or pointers.");
+  if(size+dst_offset>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemcpy(dst_ptr,src_ptr,Sizeof()*size,musaMemcpyHostToDevice);
 }
 
 
@@ -724,7 +724,7 @@ void JArrayGpu::Free(){
 /// Locks memory pointer in use.
 //==============================================================================
 void JArrayGpu::LockPtr(){
-  if(!Active())Run_Exceptioon("Invalid pointer.");
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
   #ifdef DG_ARRXPU_PRINT
     Head->Log->Printf("ARRSXPU_JArrayGpu>  Lock array_%uB \'%s\' ptr:%d_%p"
       ,ArraysList->ValueSize,Name.c_str(),PtrId,Ptr);
@@ -742,20 +742,20 @@ void JArrayGpu::UnlockPtr(){
   Locked=false;
 }
 //==============================================================================
-/// Run cudaMemset with Ptr.
+/// Run musaMemset with Ptr.
 //==============================================================================
 void JArrayGpu::CuMemset(byte value,size_t size){
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemset(Ptr,value,Sizeof()*size);
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemset(Ptr,value,Sizeof()*size);
 }
 //==============================================================================
-/// Run cudaMemsetAsync with Ptr.
+/// Run musaMemsetAsync with Ptr.
 //==============================================================================
-void JArrayGpu::CuMemsetAsync(byte value,size_t size,cudaStream_t stm){
-  if(!Active())Run_Exceptioon("Invalid pointer.");
-  if(size>GetSize())Run_Exceptioon("Invalid size.");
-  cudaMemsetAsync(Ptr,value,Sizeof()*size,stm);
+void JArrayGpu::CuMemsetAsync(byte value,size_t size,musaStream_t stm){
+  if(!Active())Run_Exceptioon("Imtalid pointer.");
+  if(size>GetSize())Run_Exceptioon("Imtalid size.");
+  musaMemsetAsync(Ptr,value,Sizeof()*size,stm);
 }
 
 
@@ -783,6 +783,6 @@ void JArrayGpu::DataDown(unsigned ndata){
   if(ndata>GetSize())Run_Exceptioon(fun::PrintStr("Array_%uB \'%s\' does not have the requested amount of data."
     ,ArraysList->ValueSize,Name.c_str()));
   DataAlloc();
-  if(ndata)cudaMemcpy(DataCpu,Ptr,size_t(GetValueSize())*ndata,cudaMemcpyDeviceToHost);
+  if(ndata)musaMemcpy(DataCpu,Ptr,size_t(GetValueSize())*ndata,musaMemcpyDeviceToHost);
 }
 

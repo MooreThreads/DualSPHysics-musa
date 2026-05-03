@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -329,7 +329,7 @@ JDsDampingOp_Box::TpDirections JDsDampingOp_Box::ReadXmlDirections(const JXml* s
         if(value[0]=='+')value=value.substr(1);
         if(value[0]=='-'){ value=value.substr(1); add=false; }
         TpDirections bdir=GetBoxDir(value);
-        if(bdir==BDIR_Error)sxml->ErrReadElement(ele,"directions",false,"Some value is invalid.");
+        if(bdir==BDIR_Error)sxml->ErrReadElement(ele,"directions",false,"Some value is imtalid.");
         if(add)ret=TpDirections(ret|bdir);
         else ret=TpDirections(ret&(BDIR_All^bdir));
       }

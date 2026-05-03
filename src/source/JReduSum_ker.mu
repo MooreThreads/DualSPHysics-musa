@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -100,7 +100,7 @@ unsigned GetAuxSize_ReduSumDouble(unsigned ndata){
 /// Usar ReduSumDouble() o ReduSumDoubleAsyn().
 //==============================================================================
 double ReduSumDoubleBase(unsigned ndata,unsigned inidata,const double* data
-  ,double* resu,double* pim1_sum,cudaStream_t stm)
+  ,double* resu,double* pim1_sum,musaStream_t stm)
 {
   double ret=0;
   if(ndata){
@@ -123,9 +123,9 @@ double ReduSumDoubleBase(unsigned ndata,unsigned inidata,const double* data
     }
     //-Manages the result.
     const double* result=(ndata>1? res: data);
-    if(!stm)cudaMemcpy(&ret,result,sizeof(double),cudaMemcpyDeviceToHost);
-    else if(pim1_sum)cudaMemcpyAsync(pim1_sum,result,sizeof(double),cudaMemcpyDeviceToHost,stm);
-    else if(res!=result)cudaMemcpyAsync(res,result,sizeof(double),cudaMemcpyDeviceToDevice,stm);
+    if(!stm)musaMemcpy(&ret,result,sizeof(double),musaMemcpyDeviceToHost);
+    else if(pim1_sum)musaMemcpyAsync(pim1_sum,result,sizeof(double),musaMemcpyDeviceToHost,stm);
+    else if(res!=result)musaMemcpyAsync(res,result,sizeof(double),musaMemcpyDeviceToDevice,stm);
   }
   return(ret);
 }
@@ -140,8 +140,8 @@ double DgReduSumDouble(unsigned ndata,unsigned inidata,const double* datag){
     //-Allocates CPU memory.
     double* data=new double[ndata];
     //-Gets data from GPU.
-    cudaMemcpy(data,datag+inidata,sizeof(double)*ndata,cudaMemcpyDeviceToHost);
-    fcuda::Check_CudaErroorFun("DgReduSumDouble");
+    musaMemcpy(data,datag+inidata,sizeof(double)*ndata,musaMemcpyDeviceToHost);
+    fmusa::Check_CudaErroorFun("DgReduSumDouble");
     //-Process data.
     for(unsigned p=0;p<ndata;p++)res=res+data[p];
     //-Frees GPU memory.
@@ -185,7 +185,7 @@ double ReduSumDouble(unsigned ndata,unsigned inidata,const double* data
 /// de resu[].
 //==============================================================================
 void ReduSumDoubleAsyn(unsigned ndata,unsigned inidata,const double* data
-  ,double* resu,cudaStream_t stm)
+  ,double* resu,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumDoubleAsyn().";
   if(!stm)throw "Error in parameters calling ReduSumDoubleAsyn().";
@@ -204,7 +204,7 @@ void ReduSumDoubleAsyn(unsigned ndata,unsigned inidata,const double* data
 /// (QUE DEBE SER PINNED MEMORY).
 //==============================================================================
 void ReduSumDoubleAsyn(unsigned ndata,unsigned inidata,const double* data
-  ,double* resu,double* pim1_sum,cudaStream_t stm)
+  ,double* resu,double* pim1_sum,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumDoubleAsyn().";
   if(!pim1_sum || !stm)throw "Error in parameters calling ReduSumDoubleAsyn().";
@@ -277,7 +277,7 @@ unsigned GetAuxSize_ReduSumFloat(unsigned ndata){
 /// Usar ReduSumFloat() o ReduSumFloatAsyn().
 //==============================================================================
 float ReduSumFloatBase(unsigned ndata,unsigned inidata,const float* data
-  ,float* resu,float* pim1_sum,cudaStream_t stm)
+  ,float* resu,float* pim1_sum,musaStream_t stm)
 {
   float ret=0;
   if(ndata){
@@ -300,9 +300,9 @@ float ReduSumFloatBase(unsigned ndata,unsigned inidata,const float* data
     }
     //-Manages the result.
     const float* result=(ndata>1? res: data);
-    if(!stm)cudaMemcpy(&ret,result,sizeof(float),cudaMemcpyDeviceToHost);
-    else if(pim1_sum)cudaMemcpyAsync(pim1_sum,result,sizeof(float),cudaMemcpyDeviceToHost,stm);
-    else if(res!=result)cudaMemcpyAsync(res,result,sizeof(float),cudaMemcpyDeviceToDevice,stm);
+    if(!stm)musaMemcpy(&ret,result,sizeof(float),musaMemcpyDeviceToHost);
+    else if(pim1_sum)musaMemcpyAsync(pim1_sum,result,sizeof(float),musaMemcpyDeviceToHost,stm);
+    else if(res!=result)musaMemcpyAsync(res,result,sizeof(float),musaMemcpyDeviceToDevice,stm);
   }
   return(ret);
 }
@@ -317,8 +317,8 @@ float DgReduSumFloat(unsigned ndata,unsigned inidata,const float* datag){
     //-Allocates CPU memory.
     float* data=new float[ndata];
     //-Gets data from GPU.
-    cudaMemcpy(data,datag+inidata,sizeof(float)*ndata,cudaMemcpyDeviceToHost);
-    fcuda::Check_CudaErroorFun("DgReduSumFloat");
+    musaMemcpy(data,datag+inidata,sizeof(float)*ndata,musaMemcpyDeviceToHost);
+    fmusa::Check_CudaErroorFun("DgReduSumFloat");
     //-Process data.
     for(unsigned p=0;p<ndata;p++)res=res+data[p];
      //-Frees GPU memory.
@@ -363,7 +363,7 @@ float ReduSumFloat(unsigned ndata,unsigned inidata,const float* data,float* resu
 /// de resu[].
 //==============================================================================
 void ReduSumFloatAsyn(unsigned ndata,unsigned inidata,const float* data
-  ,float* resu,cudaStream_t stm)
+  ,float* resu,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumFloatAsyn().";
   if(!stm)throw "Error in parameters calling ReduSumFloatAsyn().";
@@ -382,7 +382,7 @@ void ReduSumFloatAsyn(unsigned ndata,unsigned inidata,const float* data
 /// (QUE DEBE SER PINNED MEMORY).
 //==============================================================================
 void ReduSumFloatAsyn(unsigned ndata,unsigned inidata,const float* data
-  ,float* resu,float* pim1_sum,cudaStream_t stm)
+  ,float* resu,float* pim1_sum,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumFloatAsyn().";
   if(!pim1_sum || !stm)throw "Error in parameters calling ReduSumFloatAsyn().";
@@ -455,7 +455,7 @@ unsigned GetAuxSize_ReduSumUint(unsigned ndata){
 /// Usar ReduSumUint() o ReduSumUintAsyn().
 //==============================================================================
 unsigned ReduSumUintBase(unsigned ndata,unsigned inidata,const unsigned* data
-  ,unsigned* resu,unsigned* pim1_sum,cudaStream_t stm)
+  ,unsigned* resu,unsigned* pim1_sum,musaStream_t stm)
 {
   unsigned ret=0;
   if(ndata){
@@ -478,9 +478,9 @@ unsigned ReduSumUintBase(unsigned ndata,unsigned inidata,const unsigned* data
     }
     //-Manages the result.
     const unsigned* result=(ndata>1? res: data);
-    if(!stm)cudaMemcpy(&ret,result,sizeof(unsigned),cudaMemcpyDeviceToHost);
-    else if(pim1_sum)cudaMemcpyAsync(pim1_sum,result,sizeof(unsigned),cudaMemcpyDeviceToHost,stm);
-    else if(res!=result)cudaMemcpyAsync(res,result,sizeof(unsigned),cudaMemcpyDeviceToDevice,stm);
+    if(!stm)musaMemcpy(&ret,result,sizeof(unsigned),musaMemcpyDeviceToHost);
+    else if(pim1_sum)musaMemcpyAsync(pim1_sum,result,sizeof(unsigned),musaMemcpyDeviceToHost,stm);
+    else if(res!=result)musaMemcpyAsync(res,result,sizeof(unsigned),musaMemcpyDeviceToDevice,stm);
   }
   return(ret);
 }
@@ -495,8 +495,8 @@ unsigned DgReduSumUint(unsigned ndata,unsigned inidata,const unsigned* datag){
     //-Allocates CPU memory.
     unsigned* data=new unsigned[ndata];
     //-Gets data from GPU.
-    cudaMemcpy(data,datag+inidata,sizeof(unsigned)*ndata,cudaMemcpyDeviceToHost);
-    fcuda::Check_CudaErroorFun("DgReduSumUint");
+    musaMemcpy(data,datag+inidata,sizeof(unsigned)*ndata,musaMemcpyDeviceToHost);
+    fmusa::Check_CudaErroorFun("DgReduSumUint");
     //-Process data.
     for(unsigned p=0;p<ndata;p++)res=res+data[p];
     //-Frees GPU memory.
@@ -540,7 +540,7 @@ unsigned ReduSumUint(unsigned ndata,unsigned inidata,const unsigned* data
 /// de resu[].
 //==============================================================================
 void ReduSumUintAsyn(unsigned ndata,unsigned inidata,const unsigned* data
-  ,unsigned* resu,cudaStream_t stm)
+  ,unsigned* resu,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumUintAsyn().";
   if(!stm)throw "Error in parameters calling ReduSumUintAsyn().";
@@ -559,7 +559,7 @@ void ReduSumUintAsyn(unsigned ndata,unsigned inidata,const unsigned* data
 /// (QUE DEBE SER PINNED MEMORY).
 //==============================================================================
 void ReduSumUintAsyn(unsigned ndata,unsigned inidata,const unsigned* data
-  ,unsigned* resu,unsigned* pim1_sum,cudaStream_t stm)
+  ,unsigned* resu,unsigned* pim1_sum,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumUintAsyn().";
   if(!pim1_sum || !stm)throw "Error in parameters calling ReduSumUintAsyn().";
@@ -622,7 +622,7 @@ unsigned GetAuxSize_ReduSumFloat3(unsigned ndata){
 /// Usar ReduSumFloat() o ReduSumFloatAsyn().
 //==============================================================================
 float3 ReduSumFloat3Base(unsigned ndata,unsigned inidata,const float3* data
-  ,float3* resu,float3* pim1_sum,cudaStream_t stm)
+  ,float3* resu,float3* pim1_sum,musaStream_t stm)
 {
   float3 ret; ret.x=ret.y=ret.z=0;
   if(ndata){
@@ -645,9 +645,9 @@ float3 ReduSumFloat3Base(unsigned ndata,unsigned inidata,const float3* data
     }
     //-Manages the result.
     const float3* result=(ndata>1? res: data);
-    if(!stm)cudaMemcpy(&ret,result,sizeof(float3),cudaMemcpyDeviceToHost);
-    else if(pim1_sum)cudaMemcpyAsync(pim1_sum,result,sizeof(float3),cudaMemcpyDeviceToHost,stm);
-    else if(res!=result)cudaMemcpyAsync(res,result,sizeof(float3),cudaMemcpyDeviceToDevice,stm);
+    if(!stm)musaMemcpy(&ret,result,sizeof(float3),musaMemcpyDeviceToHost);
+    else if(pim1_sum)musaMemcpyAsync(pim1_sum,result,sizeof(float3),musaMemcpyDeviceToHost,stm);
+    else if(res!=result)musaMemcpyAsync(res,result,sizeof(float3),musaMemcpyDeviceToDevice,stm);
   }
   return(ret);
 }
@@ -662,8 +662,8 @@ float3 DgReduSumFloat3(unsigned ndata,unsigned inidata,const float3* datag){
     //-Allocates CPU memory.
     float3* data=new float3[ndata];
     //-Gets data from GPU.
-    cudaMemcpy(data,datag+inidata,sizeof(float3)*ndata,cudaMemcpyDeviceToHost);
-    fcuda::Check_CudaErroorFun("DgReduSumFloat3");
+    musaMemcpy(data,datag+inidata,sizeof(float3)*ndata,musaMemcpyDeviceToHost);
+    fmusa::Check_CudaErroorFun("DgReduSumFloat3");
     //-Process data.
     for(unsigned p=0;p<ndata;p++){
       res.x=res.x+data[p].x;
@@ -716,7 +716,7 @@ float3 ReduSumFloat3(unsigned ndata,unsigned inidata,const float3* data
 /// de resu[].
 //==============================================================================
 void ReduSumFloat3Asyn(unsigned ndata,unsigned inidata,const float3* data
-  ,float3* resu,cudaStream_t stm)
+  ,float3* resu,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumFloat3Asyn().";
   if(!stm)throw "Error in parameters calling ReduSumFloat3Asyn().";
@@ -735,7 +735,7 @@ void ReduSumFloat3Asyn(unsigned ndata,unsigned inidata,const float3* data
 /// (QUE DEBE SER PINNED MEMORY).
 //==============================================================================
 void ReduSumFloat3Asyn(unsigned ndata,unsigned inidata,const float3* data
-  ,float3* resu,float3* pim1_sum,cudaStream_t stm)
+  ,float3* resu,float3* pim1_sum,musaStream_t stm)
 {
   if(!ndata)throw "Number of values cannot be zero ReduSumFloat3Asyn().";
   if(!pim1_sum || !stm)throw "Error in parameters calling ReduSumFloat3Asyn().";

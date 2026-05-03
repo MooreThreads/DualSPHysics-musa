@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -255,15 +255,15 @@ unsigned JSphCpuSingle::PeriodicMakeList(unsigned n,unsigned pini,bool stable
 /// a partir de domposmin.
 /// Se controla que las coordendas de celda no sobrepasen el maximo.
 //==============================================================================
-void JSphCpuSingle::PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool inverse
+void JSphCpuSingle::PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool imterse
   ,double dx,double dy,double dz,tuint3 cellmax,tdouble3* pos,unsigned* dcell)const
 {
   //-Get pos of particle to be duplicated. | Obtiene pos de particula a duplicar.
   tdouble3 ps=pos[pcopy];
   //-Apply displacement. | Aplica desplazamiento.
-  ps.x+=(inverse? -dx: dx);
-  ps.y+=(inverse? -dy: dy);
-  ps.z+=(inverse? -dz: dz);
+  ps.x+=(imterse? -dx: dx);
+  ps.y+=(imterse? -dy: dy);
+  ps.z+=(imterse? -dz: dz);
   //-Calculate coordinates of cell inside of domain. | Calcula coordendas de celda dentro de dominio.
   unsigned cx=unsigned((ps.x-DomPosMin.x)/Scell);
   unsigned cy=unsigned((ps.y-DomPosMin.y)/Scell);
@@ -355,7 +355,7 @@ void JSphCpuSingle::PeriodicDuplicateSymplectic(unsigned np,unsigned pini
 //==============================================================================
 void JSphCpuSingle::PeriodicDuplicateNormals(unsigned np,unsigned pini
   ,tuint3 cellmax,tdouble3 perinc,const unsigned* listp,tfloat3* normals
-  ,tfloat3* motionvel,tfloat3* motionace)const
+  ,tfloat3* motiomtel,tfloat3* motionace)const
 {
   const int n=int(np);
   #ifdef OMP_USE
@@ -366,7 +366,7 @@ void JSphCpuSingle::PeriodicDuplicateNormals(unsigned np,unsigned pini
     const unsigned rp=listp[p];
     const unsigned pcopy=(rp&0x7FFFFFFF);
     normals[pnew]=normals[pcopy];
-    if(motionvel)motionvel[pnew]=motionvel[pcopy]; //<vs_m2dbc>
+    if(motiomtel)motiomtel[pnew]=motiomtel[pcopy]; //<vs_m2dbc>
     if(motionace)motionace[pnew]=motionace[pcopy]; //<vs_m2dbc>
   }
 }
@@ -478,7 +478,7 @@ void JSphCpuSingle::RunPeriodic(){
             }
             if(TStep==STEP_Symplectic){
               if(PosPre_c->Active()!=VelrhoPre_c->Active())
-                Run_Exceptioon("Symplectic data is invalid.");
+                Run_Exceptioon("Symplectic data is imtalid.");
               PeriodicDuplicateSymplectic(count,Np,DomCells,perinc,listp.cptr()
                 ,Idp_c->ptr(),Code_c->ptr(),Dcell_c->ptr(),Pos_c->ptr(),Velrho_c->ptr()
                 ,AC_PTR(SpsTauRho2_c),PosPre_c->ptr(),VelrhoPre_c->ptr());
@@ -531,7 +531,7 @@ void JSphCpuSingle::RunCellDivide(bool updateperiodic){
   }
   else if(TStep==STEP_Symplectic && (PosPre_c->Active() || VelrhoPre_c->Active())){//-In reality, this is only necessary in divide for corrector, not in predictor??? | En realidad solo es necesario en el divide del corrector, no en el predictor???
     if(!PosPre_c->Active() || !VelrhoPre_c->Active())
-      Run_Exceptioon("Symplectic data is invalid.") ;
+      Run_Exceptioon("Symplectic data is imtalid.") ;
     CellDivSingle->SortArray(PosPre_c->ptr());
     CellDivSingle->SortArray(VelrhoPre_c->ptr());
   }
@@ -769,7 +769,7 @@ void JSphCpuSingle::MdbcBoundCorrection(TpInterStep interstep){
         ,Idp_c->cptr(),BoundNor_c->cptr(),MotionVel_c->cptr(),MotionAce_c->cptr()
         ,Velrho_c->ptr(),BoundMode_c->ptr(),TangenVel_c->ptr());
     } //<vs_m2dbc_end>
-   // else Run_Exceptioon("Error: SlipMode is invalid.");
+   // else Run_Exceptioon("Error: SlipMode is imtalid.");
     Timersc->TmStop(TMC_CfPreMDBC);
   }
 }
@@ -907,7 +907,7 @@ double JSphCpuSingle::ComputeStep_Sym(){
   Interaction_Forces(InterStep);          //-Interaction.
   const double dt_p=DtVariable(false);    //-Calculate dt of predictor step.
   if(Shifting)RunShifting(dt*.5);         //-Standard shifting.
-  ComputeSymplecticPre(dt);               //-Apply Symplectic-Predictor to particles (periodic particles become invalid).
+  ComputeSymplecticPre(dt);               //-Apply Symplectic-Predictor to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt*.5,true);  //-Control of floating bodies.
   PosInteraction_Forces();                //-Free memory used for interaction.
   //-Corrector
@@ -922,7 +922,7 @@ double JSphCpuSingle::ComputeStep_Sym(){
   Interaction_Forces(InterStep);          //-Interaction.
   const double dt_c=DtVariable(true);     //-Calculate dt of corrector step.
   if(Shifting)RunShifting(dt);            //-Standard shifting.
-  ComputeSymplecticCorr(dt);              //-Apply Symplectic-Corrector to particles (periodic particles become invalid).
+  ComputeSymplecticCorr(dt);              //-Apply Symplectic-Corrector to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);    //-Control of floating bodies.
   PosInteraction_Forces();                //-Free memory used for interaction.
   if(Damping)RunDamping(dt);              //-Applies Damping.
@@ -1045,7 +1045,7 @@ void JSphCpuSingle::FtPartsSumAce(const tdouble3* posc,const tfloat3* acec
 void JSphCpuSingle::FtPartsUpdate(double dt,bool updatenormals
   ,const tfloat6* fto_vellinang,const tdouble3* fto_center,const unsigned* ridpmot
   ,tdouble3* posc,tfloat4* velrhoc,unsigned* dcellc,typecode* codec
-  ,tfloat3* boundnorc,tfloat3* motionvelc,tfloat3* motionacec)const
+  ,tfloat3* boundnorc,tfloat3* motiomtelc,tfloat3* motionacec)const
 {
   const int ftcount=int(FtCount);
   #ifdef OMP_USE
@@ -1085,13 +1085,13 @@ void JSphCpuSingle::FtPartsUpdate(double dt,bool updatenormals
         vr.y=fvel.y+(fomega.z*dist.x - fomega.x*dist.z);
         vr.z=fvel.z+(fomega.x*dist.y - fomega.y*dist.x);
         velrhoc[p]=vr;
-        //-Updates motionvel and motionace for mDBC no-slip.
+        //-Updates motiomtel and motionace for mDBC no-slip.
         if(TMdbc2>=MDBC2_Std){ //<vs_m2dbc_ini>
-          const tfloat3 mvel0=motionvelc[p];
+          const tfloat3 mvel0=motiomtelc[p];
           motionacec[p]=TFloat3(float((double(vr.x)-mvel0.x)/dt),
                                 float((double(vr.y)-mvel0.y)/dt),
                                 float((double(vr.z)-mvel0.z)/dt));
-          motionvelc[p]=TFloat3(vr.x,vr.y,vr.z);
+          motiomtelc[p]=TFloat3(vr.x,vr.y,vr.z);
         } //<vs_m2dbc_end>
         //-Updates floating normals for mDBC.
         if(updatenormals){
@@ -1265,7 +1265,7 @@ void JSphCpuSingle::SaveData(){
     const unsigned npsel=GetParticlesData(Np,0,PeriActive!=0
       ,svidp.ptr(),svpos.ptr(),svvel.ptr(),svrho.ptr(),NULL
       ,filter.cptr(),npfilterdel);
-    if(npsel+npfilterdel!=npnormal)Run_Exceptioon("The number of particles is invalid.");
+    if(npsel+npfilterdel!=npnormal)Run_Exceptioon("The number of particles is imtalid.");
     npsave=npsel;
   }
   //-Saves main motion reference data from particles (moving and floating bodies).

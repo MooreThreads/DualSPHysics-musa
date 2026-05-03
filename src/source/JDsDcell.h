@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -42,7 +42,7 @@ public:
   static unsigned    CalcBitsValue(unsigned v,unsigned minbits=1);
   static tuint3      CalcCellDistribution(const tuint3& ncells,const unsigned maxbits=32);
   static unsigned    CalcCellCode(const tuint3& ncells);
-  static bool        InvalidCellCode(unsigned dcc,const tuint3& ncells);
+  static bool        ImtalidCellCode(unsigned dcc,const tuint3& ncells);
   static std::string DcellCodeStr(unsigned dcc);
   static void        PrintDcellCodeInfo(unsigned dcc);
 };

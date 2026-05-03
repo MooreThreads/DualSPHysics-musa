@@ -41,7 +41,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 
 namespace fmdp{
   //==============================================================================
-  /// Converts numeric values to string and returns it
+  /// Comterts numeric values to string and returns it
   //==============================================================================
   template <class T> std::string ToString(T value){
     std::string ret="";
@@ -95,7 +95,7 @@ namespace fmdp{
   bool CheckForNan(const double* v,const unsigned size);
 
   //==============================================================================
-  /// Convert rad/s to Hz
+  /// Comtert rad/s to Hz
   //==============================================================================
   double RadToHertz(const double r);
 

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -213,7 +213,7 @@ bool JDsExtraDataLoad::LoadNormals(unsigned np,unsigned npb
   const bool usenormalsft=Data->GetvBool("UseNormalsFt");
   JBinaryDataArray* ar=Data->GetArray("Normals");
   if(!ar || ar->GetType()!=JBinaryDataDef::DatFloat3)
-    Run_ExceptioonFile("The array \'Normals\' is missing or type invalid.",FileData);
+    Run_ExceptioonFile("The array \'Normals\' is missing or type imtalid.",FileData);
   const unsigned nsize=unsigned(ar->GetCount());
   const tfloat3* vnor=(const tfloat3* )ar->GetDataPointer();
   //-Fixed and moving boundary particles.

@@ -17,7 +17,7 @@ extern "C" {
 	 -- real-only (no imaginary time component ) FFT
 	 -- a multi-dimensional FFT
 	 -- a command-line utility to perform ffts
-	 -- a command-line utility to perform fast-convolution filtering
+	 -- a command-line utility to perform fast-comtolution filtering
 
 	 Then see kfc.h kiss_fftr.h kiss_fftnd.h fftutil.c kiss_fastfir.c
 	  in the tools/ directory.
@@ -78,7 +78,7 @@ extern "C" {
 	 *      buffer size in *lenmem.
 	 * */
 
-	kiss_fft_cfg kiss_fft_alloc(int nfft, int inverse_fft, void * mem, size_t * lenmem);
+	kiss_fft_cfg kiss_fft_alloc(int nfft, int imterse_fft, void * mem, size_t * lenmem);
 
 	/*
 	 * kiss_fft(cfg,in_out_buf)

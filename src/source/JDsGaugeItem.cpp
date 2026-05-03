@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -64,9 +64,9 @@ JGaugeItem::JGaugeItem(TpGauge type,unsigned idx,std::string name,int gpucount
 //==============================================================================
 void JGaugeItem::RunExceptioonCuda(const std::string& srcfile,int srcline
   ,const std::string& classname,const std::string& method
-  ,cudaError_t cuerr,std::string msg)const
+  ,musaError_t cuerr,std::string msg)const
 {
-  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
   throw JException(srcfile,srcline,classname,method,msg,"");
 }
 
@@ -78,8 +78,8 @@ void JGaugeItem::CheckCudaErroor(const std::string& srcfile,int srcline
   ,const std::string& classname,const std::string& method
   ,std::string msg)const
 {
-  cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess)RunExceptioonCuda(srcfile,srcline,classname,method,cuerr,msg);
+  musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess)RunExceptioonCuda(srcfile,srcline,classname,method,cuerr,msg);
 }
 #endif
 
@@ -349,7 +349,7 @@ void JGaugeVelocity::ResetGpuMemory(){
 /// Configuration of initial limits of calculation area.
 //==============================================================================
 void JGaugeVelocity::ConfigDomMCel(bool fixed){
-  if(!fixed)Run_Exceptioon("Unfixed calculation domain is invalid for Vel-Gauge.");
+  if(!fixed)Run_Exceptioon("Unfixed calculation domain is imtalid for Vel-Gauge.");
   FixedDomMCel=fixed;
   CalcMCelIniFinFromPos(Point,DomMCelIni0,DomMCelFin0);
 }
@@ -490,7 +490,7 @@ void JGaugeVelocity::CalculeCpu(const StDataCpu& datacpu){
 /// Check if GPU memory was allocated.
 //==============================================================================
 bool JGaugeVelocity::AllocatedGpuMemory(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].GpuMemory);
 }
 
@@ -498,20 +498,20 @@ bool JGaugeVelocity::AllocatedGpuMemory(int id)const{
 /// Frees GPU memory.
 //==============================================================================
 void JGaugeVelocity::FreeGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeVelDataGpu& aug=AuxDataGpu[id];
   aug.GpuMemory=false;
-  if(aug.Resultg)cudaFree(aug.Resultg); aug.Resultg=NULL;
+  if(aug.Resultg)musaFree(aug.Resultg); aug.Resultg=NULL;
 }
 
 //==============================================================================
 /// Allocates GPU memory.
 //==============================================================================
 void JGaugeVelocity::AllocGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeVelDataGpu& aug=AuxDataGpu[id];
   if(aug.GpuMemory)FreeGpuMemory(id);
-  fcuda::Malloc(&aug.Resultg,1);
+  fmusa::Malloc(&aug.Resultg,1);
   aug.GpuMemory=true; 
 }
 
@@ -539,7 +539,7 @@ void JGaugeVelocity::CalculeGpu(const StDataGpu& datagpu){
     //if(!ptout){//-Verify that the point is within domain limits.
     {
       cugauge::Interaction_GaugeVel(CSP,dvd,Point,posxy,posz,code,velrho,aug.Resultg);
-      cudaMemcpy(&ptvel,aug.Resultg,sizeof(float3),cudaMemcpyDeviceToHost);
+      musaMemcpy(&ptvel,aug.Resultg,sizeof(float3),musaMemcpyDeviceToHost);
       Check_CudaErroor("Failed in velocity calculation.");
     }
     //-Stores calculated result.
@@ -633,7 +633,7 @@ void JGaugeSwl::SetPoints(const tdouble3& point0,const tdouble3& point2
   }
   //-Updates limits of calculation area.
   if(Scell){
-    if(FixedDomMCel)Run_Exceptioon("Set points is invalid for fixed calculation domain.");
+    if(FixedDomMCel)Run_Exceptioon("Set points is imtalid for fixed calculation domain.");
     ConfigDomMCel(FixedDomMCel);
   }
 }
@@ -802,7 +802,7 @@ void JGaugeSwl::CalculeCpu(const StDataCpu& datacpu){
 /// Check if GPU memory was allocated.
 //==============================================================================
 bool JGaugeSwl::AllocatedGpuMemory(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].GpuMemory);
 }
 
@@ -810,20 +810,20 @@ bool JGaugeSwl::AllocatedGpuMemory(int id)const{
 /// Frees GPU memory.
 //==============================================================================
 void JGaugeSwl::FreeGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeSwlDataGpu& aug=AuxDataGpu[id];
   aug.GpuMemory=false;
-  if(aug.Resultg)cudaFree(aug.Resultg); aug.Resultg=NULL;
+  if(aug.Resultg)musaFree(aug.Resultg); aug.Resultg=NULL;
 }
 
 //==============================================================================
 /// Allocates GPU memory.
 //==============================================================================
 void JGaugeSwl::AllocGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeSwlDataGpu& aug=AuxDataGpu[id];
   if(aug.GpuMemory)FreeGpuMemory(id);
-  fcuda::Malloc(&aug.Resultg,1);
+  fmusa::Malloc(&aug.Resultg,1);
   aug.GpuMemory=true; 
 }
 
@@ -849,7 +849,7 @@ void JGaugeSwl::CalculeGpu(const StDataGpu& datagpu){
       cugauge::Interaction_GaugeSwl(CSP,dvd,Point0,PointDir,PointNp,MassLimit
         ,posxy,posz,code,velrho,aug.Resultg);
       tfloat3 ptsurf=TFloat3(0);
-      cudaMemcpy(&ptsurf,aug.Resultg,sizeof(float3),cudaMemcpyDeviceToHost);
+      musaMemcpy(&ptsurf,aug.Resultg,sizeof(float3),musaMemcpyDeviceToHost);
       Check_CudaErroor("Failed in Swl calculation.");
       //-Stores calculated result.
       const double& timestep=datagpu.timestep;
@@ -920,7 +920,7 @@ void JGaugeMaxZ::ResetGpuMemory(){
 /// Configuration of initial limits of calculation area.
 //==============================================================================
 void JGaugeMaxZ::ConfigDomMCel(bool fixed){
-  if(!fixed)Run_Exceptioon("Unfixed calculation domain is invalid for MaxZ-Gauge.");
+  if(!fixed)Run_Exceptioon("Unfixed calculation domain is imtalid for MaxZ-Gauge.");
   FixedDomMCel=fixed;
   const unsigned ncel=unsigned(ceil(DistLimit/Scell));
   tuint3 mcel0=CalcMCelFromPos(Point0);
@@ -1096,7 +1096,7 @@ void JGaugeMaxZ::CalculeCpu(const StDataCpu& datacpu){
 /// Check if GPU memory was allocated.
 //==============================================================================
 bool JGaugeMaxZ::AllocatedGpuMemory(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].GpuMemory);
 }
 
@@ -1104,20 +1104,20 @@ bool JGaugeMaxZ::AllocatedGpuMemory(int id)const{
 /// Frees GPU memory.
 //==============================================================================
 void JGaugeMaxZ::FreeGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeMaxzDataGpu& aug=AuxDataGpu[id];
   aug.GpuMemory=false;
-  if(aug.Resultg)cudaFree(aug.Resultg); aug.Resultg=NULL;
+  if(aug.Resultg)musaFree(aug.Resultg); aug.Resultg=NULL;
 }
 
 //==============================================================================
 /// Allocates GPU memory.
 //==============================================================================
 void JGaugeMaxZ::AllocGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeMaxzDataGpu& aug=AuxDataGpu[id];
   if(aug.GpuMemory)FreeGpuMemory(id);
-  fcuda::Malloc(&aug.Resultg,1);
+  fmusa::Malloc(&aug.Resultg,1);
   aug.GpuMemory=true; 
 }
 
@@ -1154,7 +1154,7 @@ void JGaugeMaxZ::CalculeGpu(const StDataGpu& datagpu){
       cugauge::Interaction_GaugeMaxz(Point0,maxdist2,dvd
         ,cxini,cxfin,yini,yfin,zini,zfin,posxy,posz,code,aug.Resultg);
     }
-    cudaMemcpy(&ptsurf,aug.Resultg,sizeof(float3),cudaMemcpyDeviceToHost);
+    musaMemcpy(&ptsurf,aug.Resultg,sizeof(float3),musaMemcpyDeviceToHost);
     Check_CudaErroor("Failed in MaxZ calculation.");
     //-Stores calculated result.
     if(indomain==2){
@@ -1268,7 +1268,7 @@ void JGaugeMesh::SetMeshData(const jmsh::StMeshBasic& meshbas,std::string outdat
 }
 
 //==============================================================================
-/// Returns corrected datalist or "error" when it is invalid.
+/// Returns corrected datalist or "error" when it is imtalid.
 //==============================================================================
 std::string JGaugeMesh::CorrectDataList(std::string datalist){
   bool err=false;
@@ -1339,7 +1339,7 @@ JGaugeMesh::StInfo JGaugeMesh::GetInfo()const{
 /// Configuration of initial limits of calculation area.
 //==============================================================================
 void JGaugeMesh::ConfigDomMCel(bool fixed){
-  if(!fixed)Run_Exceptioon("Unfixed calculation domain is invalid for Mesh-Gauge.");
+  if(!fixed)Run_Exceptioon("Unfixed calculation domain is imtalid for Mesh-Gauge.");
   FixedDomMCel=fixed;
   const jmsh::StMeshPts& m=MeshPts;
   const tdouble3 ptref=m.ptref;
@@ -1473,7 +1473,7 @@ const float* JGaugeMesh::GetPtrDataZsurf()const{
 /// Returns internal pointer to save Zsurf results on GPU.
 //==============================================================================
 const float* JGaugeMesh::GetPtrDataZsurfg(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].DataZsurfg);
 }
 #endif
@@ -1613,7 +1613,7 @@ void JGaugeMesh::CalculeCpu(const StDataCpu& datacpu){
 /// Check if GPU memory was allocated.
 //==============================================================================
 bool JGaugeMesh::AllocatedGpuMemory(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].GpuMemory);
 }
 
@@ -1621,32 +1621,32 @@ bool JGaugeMesh::AllocatedGpuMemory(int id)const{
 /// Frees GPU memory.
 //==============================================================================
 void JGaugeMesh::FreeGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeMeshDataGpu& aug=AuxDataGpu[id];
   aug.GpuMemory=false;
-  //if(aug.Resultg   )cudaFree(aug.Resultg   ); aug.Resultg=NULL;
-  if(aug.DataRhopg )cudaFree(aug.DataRhopg ); aug.DataRhopg=NULL;
-  if(aug.DataVxyzg )cudaFree(aug.DataVxyzg ); aug.DataVxyzg=NULL;
-  if(aug.DataVdirg )cudaFree(aug.DataVdirg ); aug.DataVdirg=NULL;
-  if(aug.DataZsurfg)cudaFree(aug.DataZsurfg); aug.DataZsurfg=NULL;
-  if(aug.DataMassg )cudaFree(aug.DataMassg ); aug.DataMassg=NULL;
+  //if(aug.Resultg   )musaFree(aug.Resultg   ); aug.Resultg=NULL;
+  if(aug.DataRhopg )musaFree(aug.DataRhopg ); aug.DataRhopg=NULL;
+  if(aug.DataVxyzg )musaFree(aug.DataVxyzg ); aug.DataVxyzg=NULL;
+  if(aug.DataVdirg )musaFree(aug.DataVdirg ); aug.DataVdirg=NULL;
+  if(aug.DataZsurfg)musaFree(aug.DataZsurfg); aug.DataZsurfg=NULL;
+  if(aug.DataMassg )musaFree(aug.DataMassg ); aug.DataMassg=NULL;
 }
 
 //==============================================================================
 /// Allocates GPU memory.
 //==============================================================================
 void JGaugeMesh::AllocGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeMeshDataGpu& aug=AuxDataGpu[id];
   if(aug.GpuMemory)FreeGpuMemory(id);
-  //fcuda::Malloc(&aug.Resultg,1);
+  //fmusa::Malloc(&aug.Resultg,1);
   const unsigned npt12=MeshPts.npt1*MeshPts.npt2;
   const unsigned npt  =MeshPts.npt;
-  if(ComputeRhop  )fcuda::Malloc(&aug.DataRhopg ,npt);
-  if(ComputeVelxyz)fcuda::Malloc(&aug.DataVxyzg ,npt);
-  if(ComputeVeldir)fcuda::Malloc(&aug.DataVdirg ,npt);
-  if(ComputeZsurf )fcuda::Malloc(&aug.DataZsurfg,npt12);
-  if(ComputeZsurf )fcuda::Malloc(&aug.DataMassg ,npt);
+  if(ComputeRhop  )fmusa::Malloc(&aug.DataRhopg ,npt);
+  if(ComputeVelxyz)fmusa::Malloc(&aug.DataVxyzg ,npt);
+  if(ComputeVeldir)fmusa::Malloc(&aug.DataVdirg ,npt);
+  if(ComputeZsurf )fmusa::Malloc(&aug.DataZsurfg,npt12);
+  if(ComputeZsurf )fmusa::Malloc(&aug.DataMassg ,npt);
   aug.GpuMemory=true; 
 }
 
@@ -1680,10 +1680,10 @@ void JGaugeMesh::CalculeGpu(const StDataGpu& datagpu){
     //-Copy data from GPU memory.
     const unsigned npt12=MeshPts.npt1*MeshPts.npt2;
     const unsigned npt=MeshPts.npt;
-    if(aug.DataVxyzg )cudaMemcpy(datavxyz ,aug.DataVxyzg ,sizeof(float3)*npt  ,cudaMemcpyDeviceToHost);
-    if(aug.DataVdirg )cudaMemcpy(datavdir ,aug.DataVdirg ,sizeof(float )*npt  ,cudaMemcpyDeviceToHost);
-    if(aug.DataRhopg )cudaMemcpy(datarhop ,aug.DataRhopg ,sizeof(float )*npt  ,cudaMemcpyDeviceToHost);
-    if(aug.DataZsurfg)cudaMemcpy(datazsurf,aug.DataZsurfg,sizeof(float )*npt12,cudaMemcpyDeviceToHost);
+    if(aug.DataVxyzg )musaMemcpy(datavxyz ,aug.DataVxyzg ,sizeof(float3)*npt  ,musaMemcpyDeviceToHost);
+    if(aug.DataVdirg )musaMemcpy(datavdir ,aug.DataVdirg ,sizeof(float )*npt  ,musaMemcpyDeviceToHost);
+    if(aug.DataRhopg )musaMemcpy(datarhop ,aug.DataRhopg ,sizeof(float )*npt  ,musaMemcpyDeviceToHost);
+    if(aug.DataZsurfg)musaMemcpy(datazsurf,aug.DataZsurfg,sizeof(float )*npt12,musaMemcpyDeviceToHost);
     Check_CudaErroor("Failed in GaugeMesh calculation.");
     //-Stores calculated result.
     {
@@ -1767,7 +1767,7 @@ void JGaugeForce::ResetGpuMemory(){
 /// Configuration of initial limits of calculation area.
 //==============================================================================
 void JGaugeForce::ConfigDomMCel(bool fixed){
-  if(!fixed)Run_Exceptioon("Unfixed calculation domain is invalid for Force-Gauge.");
+  if(!fixed)Run_Exceptioon("Unfixed calculation domain is imtalid for Force-Gauge.");
   FixedDomMCel=fixed;
   DomMCelIni0=TUint3(0);
   DomMCelFin0=TUint3(UINT_MAX);
@@ -1923,7 +1923,7 @@ void JGaugeForce::CalculeCpu(const StDataCpu& datacpu){
 /// Check if GPU memory was allocated.
 //==============================================================================
 bool JGaugeForce::AllocatedGpuMemory(int id)const{
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   return(AuxDataGpu[id].GpuMemory);
 }
 
@@ -1931,25 +1931,25 @@ bool JGaugeForce::AllocatedGpuMemory(int id)const{
 /// Frees GPU memory.
 //==============================================================================
 void JGaugeForce::FreeGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeForceDataGpu& aug=AuxDataGpu[id];
   aug.GpuMemory=false;
-  if(aug.Resultg )cudaFree(aug.Resultg ); aug.Resultg=NULL;
-  if(aug.PartAceg)cudaFree(aug.PartAceg); aug.PartAceg=NULL;
-  if(aug.AuxSumg )cudaFree(aug.AuxSumg ); aug.AuxSumg=NULL;
+  if(aug.Resultg )musaFree(aug.Resultg ); aug.Resultg=NULL;
+  if(aug.PartAceg)musaFree(aug.PartAceg); aug.PartAceg=NULL;
+  if(aug.AuxSumg )musaFree(aug.AuxSumg ); aug.AuxSumg=NULL;
 }
 
 //==============================================================================
 /// Allocates GPU memory.
 //==============================================================================
 void JGaugeForce::AllocGpuMemory(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   StGaugeForceDataGpu& aug=AuxDataGpu[id];
   if(aug.GpuMemory)FreeGpuMemory(id);
-  fcuda::Malloc(&aug.Resultg,1);
-  fcuda::Malloc(&aug.PartAceg,Count);
+  fmusa::Malloc(&aug.Resultg,1);
+  fmusa::Malloc(&aug.PartAceg,Count);
   const unsigned saux=curedus::GetAuxSize_ReduSumFloat3(Count);
-  fcuda::Malloc(&aug.AuxSumg,saux);
+  fmusa::Malloc(&aug.AuxSumg,saux);
   aug.GpuMemory=true; 
 }
 
@@ -1976,7 +1976,7 @@ void JGaugeForce::CalculeGpu(const StDataGpu& datagpu){
     if(!aug.GpuMemory)AllocGpuMemory(id);
 
     //-Initializes acceleration array to zero.
-    cudaMemset(aug.PartAceg,0,sizeof(float3)*Count);
+    musaMemset(aug.PartAceg,0,sizeof(float3)*Count);
     const int n=int(TypeParts==TpPartFixed || TypeParts==TpPartMoving? npbok: np);
     //-Computes acceleration in selected boundary particles.
     cugauge::Interaction_GaugeForce(CSP,dvd,n,IdBegin,Code

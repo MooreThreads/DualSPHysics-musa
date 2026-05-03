@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -40,8 +40,8 @@ typedef struct{
   const typecode* code;
   const float*    press;
   const byte*     boundmode;    //<vs_m2dbc>
-  const tfloat3*  tangenvel;    //<vs_m2dbc>
-  const tfloat3*  motionvel;    //<vs_m2dbc>
+  const tfloat3*  tangemtel;    //<vs_m2dbc>
+  const tfloat3*  motiomtel;    //<vs_m2dbc>
   const tfloat3*  boundnormal;  //<vs_m2dbcNP> 
   tfloat4*   nopenshift;        //<vs_m2dbcNP> 
   const tfloat3*  dengradcorr;
@@ -66,8 +66,8 @@ inline stinterparmsc StInterparmsc(unsigned np,unsigned npb,unsigned npbok
   ,const tdouble3* pos,const tfloat4* velrho,const unsigned* idp
   ,const typecode* code,const float* press
   ,const byte*    boundmode    //<vs_m2dbc>
-  ,const tfloat3* tangenvel    //<vs_m2dbc>
-  ,const tfloat3* motionvel    //<vs_m2dbc>
+  ,const tfloat3* tangemtel    //<vs_m2dbc>
+  ,const tfloat3* motiomtel    //<vs_m2dbc>
   ,const tfloat3* boundnormal  //<vs_m2dbcNP> 
   ,tfloat4* nopenshift         //<vs_m2dbcNP> 
   ,const tfloat3* dengradcorr
@@ -83,7 +83,7 @@ inline stinterparmsc StInterparmsc(unsigned np,unsigned npb,unsigned npbok
     ,divdata,dcell
     ,pos,velrho,idp
     ,code,press
-    ,boundmode,tangenvel,motionvel //<vs_m2dbc>
+    ,boundmode,tangemtel,motiomtel //<vs_m2dbc>
     ,boundnormal,nopenshift       //<vs_m2dbcNP> 
     ,dengradcorr
     ,ar,ace,delta
@@ -262,7 +262,7 @@ protected:
     ,const tsymatrix3f* tau,tsymatrix3f* gradvel
     ,const tdouble3* pos,const tfloat4* velrho,const typecode* code
     ,const unsigned* idp,const float* press,const tfloat3* dengradcorr
-    ,const byte* boundmode,const tfloat3* tangenvel,const tfloat3* motionvel //<vs_m2dbc>
+    ,const byte* boundmode,const tfloat3* tangemtel,const tfloat3* motiomtel //<vs_m2dbc>
     ,const tfloat3* boundnormal //<vs_m2dbcNP> SHABA
     ,float& viscdt,float* ar,tfloat3* ace,float* delta
     ,TpShifting shiftmode,tfloat4* shiftposfs
@@ -320,18 +320,18 @@ protected:
   tfloat3 Mdbc2TangenVel(const tfloat3& boundnor,const tfloat3& velfinal)const;
   template<TpKernel tker,bool sim2d> void InteractionMdbc2CorrectionT2
     (unsigned n,const StDivDataCpu &divdata,const tdouble3* pos,const typecode* code
-    ,const unsigned* idp,const tfloat3* boundnor,const tfloat3* motionvel
-    ,const tfloat3* motionace,tfloat4* velrho,byte* boundmode,tfloat3* tangenvel);
+    ,const unsigned* idp,const tfloat3* boundnor,const tfloat3* motiomtel
+    ,const tfloat3* motionace,tfloat4* velrho,byte* boundmode,tfloat3* tangemtel);
   template<TpKernel tker> void Interaction_Mdbc2CorrectionT
     (const StDivDataCpu &divdata,const tdouble3* pos,const typecode* code
-    ,const unsigned* idp,const tfloat3* boundnor,const tfloat3* motionvel
-    ,const tfloat3* motionace,tfloat4* velrho,byte* boundmode,tfloat3* tangenvel);
+    ,const unsigned* idp,const tfloat3* boundnor,const tfloat3* motiomtel
+    ,const tfloat3* motionace,tfloat4* velrho,byte* boundmode,tfloat3* tangemtel);
   void Interaction_Mdbc2Correction(const StDivDataCpu& divdata
     ,const tdouble3* pos,const typecode* code,const unsigned* idp
-    ,const tfloat3* boundnor,const tfloat3* motionvel,const tfloat3* motionace
-    ,tfloat4* velrho,byte* boundmode,tfloat3* tangenvel);
+    ,const tfloat3* boundnor,const tfloat3* motiomtel,const tfloat3* motionace
+    ,tfloat4* velrho,byte* boundmode,tfloat3* tangemtel);
   void CopyMotionVelAce(unsigned nmoving,double dt,const unsigned* ridpmot
-    ,const tfloat4* velrho,tfloat3* motionvel,tfloat3* motionace)const;
+    ,const tfloat4* velrho,tfloat3* motiomtel,tfloat3* motionace)const;
   //------------------------------------------
   //<vs_m2dbc_end>
 
@@ -442,7 +442,7 @@ protected:
   template<TpKernel tker,TpVisco tvisco,TpMdbc2Mode mdbc2> void InteractionForcesFlexStruc(unsigned np,float visco
       ,StDivDataCpu divdata,const unsigned* dcell
       ,const tdouble3* pos,const tfloat4* velrhop,const float* press,const typecode* code
-      ,const byte* boundmode,const tfloat3* tangenvel
+      ,const byte* boundmode,const tfloat3* tangemtel
       ,const StFlexStrucData* flexstrucdata,const unsigned* flexstrucridp
       ,const tdouble3* pos0,const unsigned* numpairs,const unsigned* const* pairidx,const tmatrix3f* kercorr,const tmatrix3f* defgrad
       ,float& flexstrucdt,tfloat3* ace)const;

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -20,7 +20,7 @@
 
 #include "JMLPistonsGpu.h"
 #ifdef _WITHGPU
-  #include <cuda_runtime_api.h>
+  #include <musa_runtime_api.h>
 #endif
 
 using namespace std;
@@ -52,8 +52,8 @@ void JMLPistonsGpu::FreeMemoryGpu(){
   MemGpuFixed=0;
   #ifdef _WITHGPU
     //-GPU memory for List1d.
-    if(PistonIdg)cudaFree(PistonIdg);  PistonIdg=NULL;
-    if(MovVelg)  cudaFree(MovVelg);    MovVelg=NULL;
+    if(PistonIdg)musaFree(PistonIdg);  PistonIdg=NULL;
+    if(MovVelg)  musaFree(MovVelg);    MovVelg=NULL;
   #endif 
 }
 
@@ -64,9 +64,9 @@ void JMLPistonsGpu::PreparePiston1d(unsigned sizepistonid,const byte* pistonid
   ,unsigned sizemovvel)
 {
   #ifdef _WITHGPU
-    cudaMalloc((void**)&PistonIdg,sizeof(byte)*sizepistonid);
-    cudaMemcpy(PistonIdg,pistonid,sizeof(byte)*sizepistonid,cudaMemcpyHostToDevice);
-    cudaMalloc((void**)&MovVelg,sizeof(double)*sizemovvel);
+    musaMalloc((void**)&PistonIdg,sizeof(byte)*sizepistonid);
+    musaMemcpy(PistonIdg,pistonid,sizeof(byte)*sizepistonid,musaMemcpyHostToDevice);
+    musaMalloc((void**)&MovVelg,sizeof(double)*sizemovvel);
     MemGpuFixed=sizeof(byte)*sizepistonid;
     MemGpuFixed+=sizeof(double)*sizemovvel;
   #endif 
@@ -77,7 +77,7 @@ void JMLPistonsGpu::PreparePiston1d(unsigned sizepistonid,const byte* pistonid
 //==============================================================================
 void JMLPistonsGpu::CopyMovVel(unsigned sizemovvel,const double* movvel){
   #ifdef _WITHGPU
-    cudaMemcpy(MovVelg,movvel,sizeof(double)*sizemovvel,cudaMemcpyHostToDevice);
+    musaMemcpy(MovVelg,movvel,sizeof(double)*sizemovvel,musaMemcpyHostToDevice);
   #endif 
 }
 
@@ -107,7 +107,7 @@ JMLPiston2DGpu::~JMLPiston2DGpu(){
 void JMLPiston2DGpu::FreeMemoryGpu(){
   Size=0;
   #ifdef _WITHGPU
-    if(MovVelyzg)cudaFree(MovVelyzg);  MovVelyzg=NULL;
+    if(MovVelyzg)musaFree(MovVelyzg);  MovVelyzg=NULL;
   #endif 
 }
 
@@ -118,7 +118,7 @@ void JMLPiston2DGpu::AllocMemoryGpu(unsigned size){
   #ifdef _WITHGPU
     FreeMemoryGpu();
     Size=size;
-    cudaMalloc((void**)&MovVelyzg,sizeof(double)*Size);
+    musaMalloc((void**)&MovVelyzg,sizeof(double)*Size);
   #endif 
 }
 
@@ -127,7 +127,7 @@ void JMLPiston2DGpu::AllocMemoryGpu(unsigned size){
 //==============================================================================
 void JMLPiston2DGpu::CopyMovVelyz(const double* movvelyz){
   #ifdef _WITHGPU
-    cudaMemcpy(MovVelyzg,movvelyz,sizeof(double)*Size,cudaMemcpyHostToDevice);
+    musaMemcpy(MovVelyzg,movvelyz,sizeof(double)*Size,musaMemcpyHostToDevice);
   #endif 
 }
 

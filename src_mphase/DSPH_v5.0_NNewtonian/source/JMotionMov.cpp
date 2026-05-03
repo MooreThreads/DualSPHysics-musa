@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -329,7 +329,7 @@ void JMotionDataFile::LoadFileAng(std::string dirdata,std::string file,bool angd
     ValuesAng[r]=rdat.ReadNextDouble();
     //printf("FileData[%u]>  t:%f  ang:%f\n",r,time,ang);
   }
-  if(!angdegrees)for(unsigned r=0;r<rows;r++)ValuesAng[r]=ValuesAng[r]*TODEG; //-Convierte de radianes a grados.
+  if(!angdegrees)for(unsigned r=0;r<rows;r++)ValuesAng[r]=ValuesAng[r]*TODEG; //-Comtierte de radianes a grados.
   Count=rows;
   if(Count<2)Run_ExceptioonFile("Cannot be less than two angles.",file);
 }

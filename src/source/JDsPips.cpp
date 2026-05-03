@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -298,7 +298,7 @@ void JDsPips::ComputeGpu(unsigned nstep,double tstep,double tsim
     ResultAux=new ullong[SizeResultAux];
   }
   //-Copy final results from GPU memory.
-  if(n3size)cudaMemcpy(ResultAux,auxmem3,sizeof(ullong)*n3size*4,cudaMemcpyDeviceToHost);
+  if(n3size)musaMemcpy(ResultAux,auxmem3,sizeof(ullong)*n3size*4,musaMemcpyDeviceToHost);
   //-Sum total results.
   ullong totnrf=0,totnrb=0,totncf=0,totncb=0;
   for(unsigned c=0,c4=0;c<n3size;c++){

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -44,7 +44,7 @@ protected:
 
   void ResizeParticlesSizeData(unsigned ndatacpu,unsigned newsize,unsigned minsize,float oversize,bool updatedivide);
   unsigned PeriodicMakeList(unsigned np,unsigned pini,bool stable,unsigned nmax,tdouble3 perinc,const tdouble3* pos,const typecode* code,unsigned* listp)const;
-  void PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool inverse,double dx,double dy,double dz,tuint3 cellmax,tdouble3* pos,unsigned* dcell)const;
+  void PeriodicDuplicatePos(unsigned pnew,unsigned pcopy,bool imterse,double dx,double dy,double dz,tuint3 cellmax,tdouble3* pos,unsigned* dcell)const;
   void PeriodicDuplicateVerlet(unsigned np,unsigned pini,tuint3 cellmax,tdouble3 perinc,const unsigned* listp
     ,unsigned* idp,typecode* code,unsigned* dcell,tdouble3* pos,tfloat4* velrho,tsymatrix3f* spstau,tfloat4* velrhom1)const;
   void PeriodicDuplicateSymplectic(unsigned np,unsigned pini,tuint3 cellmax,tdouble3 perinc
@@ -52,7 +52,7 @@ protected:
     ,tfloat4* velrho,tsymatrix3f* spstau,tdouble3* pospre,tfloat4* velrhopre)const;
   void PeriodicDuplicateNormals(unsigned np,unsigned pini,tuint3 cellmax
     ,tdouble3 perinc,const unsigned* listp,tfloat3* normals
-    ,tfloat3* motionvel,tfloat3* motionace)const;
+    ,tfloat3* motiomtel,tfloat3* motionace)const;
   void PeriodicSaveParent(unsigned np,unsigned pini,const unsigned* listp,unsigned* periparent)const;
 
   void PeriodicIgnore(unsigned np,typecode* code)const;
@@ -88,7 +88,7 @@ protected:
     ,const tfloat6* fto_vellinang,const tdouble3* fto_center
     ,const unsigned* ridpmot,tdouble3* posc,tfloat4* velrhoc
     ,unsigned* dcellc,typecode* codec,tfloat3* boundnorc
-    ,tfloat3* motionvelc,tfloat3* motionacec)const;
+    ,tfloat3* motiomtelc,tfloat3* motionacec)const;
 
   void RunFirstGaugeSystem(double timestep);
   void RunGaugeSystem(double timestep);

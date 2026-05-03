@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -119,7 +119,7 @@ void JSphInOutZone::GetConfig(std::vector<std::string>& lines)const{
   lines.push_back(fun::PrintStr("Initial InOut particles: %s",KINT(NpartInit)));
   lines.push_back(fun::PrintStr("Layers: %u",Layers));
   lines.push_back(fun::PrintStr("Refilling mode: %s",(RefillingMode==InRefill_SimpleFull? "Simple-Full": (RefillingMode==InRefill_SimpleZsurf? "Simple-Zsurf": (RefillingMode==InRefill_Advanced? "Advanced": "???")))));
-  lines.push_back(fun::PrintStr("Input treatment: %s",(InputMode==InInput_Free? "Free (no changes)": (InputMode==InInput_Convert? "Convert fluid": (InputMode==InInput_Remove? "Remove fluid": "???")))));
+  lines.push_back(fun::PrintStr("Input treatment: %s",(InputMode==InInput_Free? "Free (no changes)": (InputMode==InInput_Comtert? "Comtert fluid": (InputMode==InInput_Remove? "Remove fluid": "???")))));
   lines.push_back(fun::PrintStr("Density mode: %s",(RhopMode==InRhop_Constant? "Constant": (RhopMode==InRhop_Hydrostatic? "Hydrostatic": (RhopMode==InRhop_Extrapolated? "Extrapolated": "???")))));
   InOutVel->GetConfig(lines);
   InOutZsurf->GetConfig(lines);
@@ -133,22 +133,22 @@ void JSphInOutZone::CheckConfig()const{
   const TpInBehaviour tvelb=InOutVel->GetInletBehaviour();
   if(RefillingMode==InRefill_SimpleFull && removezsurf)Log->PrintfWarning("Inlet/outlet %d: If RemoveZsurf==true then RefillingMode==SimpleFull is equivalent to SimpleZsurf.",IdZone);
   if(RefillingMode==InRefill_SimpleFull || RefillingMode==InRefill_SimpleZsurf){
-    if(tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: Velocity limits are unknown and RefillingMode==SimpleFull/SimpleZsurf is invalid for reverse flows.",IdZone);
-    if(tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull/SimpleZsurf is invalid for reverse flows.",IdZone));
+    if(tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: Velocity limits are unknown and RefillingMode==SimpleFull/SimpleZsurf is imtalid for reverse flows.",IdZone);
+    if(tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull/SimpleZsurf is imtalid for reverse flows.",IdZone));
   }
-  if(InputMode==InInput_Free    && tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Free is invalid for reverse flows (inlet & outlet).",IdZone));
-  if(InputMode==InInput_Remove  && tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Remove is invalid for reverse flows (inlet & outlet).",IdZone));
-  if(InputMode==InInput_Free    && tvelb==InVelB_Outlet )Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Free is invalid for outlet flows.",IdZone));
-  if(InputMode==InInput_Remove  && tvelb==InVelB_Outlet )Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Remove is invalid for outlet flows.",IdZone));
-  if(InputMode==InInput_Convert && tvelb==InVelB_Inlet  )Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Convert is not recommended for inlet flows.",IdZone);
-  if(InputMode==InInput_Free    && tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Free is not recommended for undefined flows since it is invalid for outlet flows.",IdZone);
-  if(InputMode==InInput_Remove  && tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Remove is not recommended for undefined flows since it is invalid for outlet flows.",IdZone);
+  if(InputMode==InInput_Free    && tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Free is imtalid for reverse flows (inlet & outlet).",IdZone));
+  if(InputMode==InInput_Remove  && tvelb==InVelB_Reverse)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Remove is imtalid for reverse flows (inlet & outlet).",IdZone));
+  if(InputMode==InInput_Free    && tvelb==InVelB_Outlet )Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Free is imtalid for outlet flows.",IdZone));
+  if(InputMode==InInput_Remove  && tvelb==InVelB_Outlet )Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: InputTreatment==Remove is imtalid for outlet flows.",IdZone));
+  if(InputMode==InInput_Comtert && tvelb==InVelB_Inlet  )Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Comtert is not recommended for inlet flows.",IdZone);
+  if(InputMode==InInput_Free    && tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Free is not recommended for undefined flows since it is imtalid for outlet flows.",IdZone);
+  if(InputMode==InInput_Remove  && tvelb==InVelB_Unknown)Log->PrintfWarning("Inlet/outlet %d: InputTreatment==Remove is not recommended for undefined flows since it is imtalid for outlet flows.",IdZone);
   if(RhopMode==InRhop_Hydrostatic && ZsurfMode==InZsurf_Undefined)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Z-Surface is undefined for hydrostatic density calculation.",IdZone));
   if(VelMode==InVelM_Extrapolated)Log->PrintfWarning("Inlet/outlet %d: VelocityMode==Extrapolated is not recommended for inlet (or reverse) flows.",IdZone);
-  if(ZsurfMode==InZsurf_Variable && RefillingMode==InRefill_SimpleZsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleZsurf is invalid with ZSurface==Variable.",IdZone));
-  if(ZsurfMode==InZsurf_Variable && RefillingMode==InRefill_SimpleFull && removezsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull is invalid with ZSurface==Variable and RemoveZsurf==true.",IdZone));
-  if(ZsurfMode==InZsurf_Calculated && RefillingMode==InRefill_SimpleZsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleZsurf is invalid with ZSurface==Calculated.",IdZone));
-  if(ZsurfMode==InZsurf_Calculated && RefillingMode==InRefill_SimpleFull && removezsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull is invalid with ZSurface==Calculated and RemoveZsurf==true.",IdZone));
+  if(ZsurfMode==InZsurf_Variable && RefillingMode==InRefill_SimpleZsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleZsurf is imtalid with ZSurface==Variable.",IdZone));
+  if(ZsurfMode==InZsurf_Variable && RefillingMode==InRefill_SimpleFull && removezsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull is imtalid with ZSurface==Variable and RemoveZsurf==true.",IdZone));
+  if(ZsurfMode==InZsurf_Calculated && RefillingMode==InRefill_SimpleZsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleZsurf is imtalid with ZSurface==Calculated.",IdZone));
+  if(ZsurfMode==InZsurf_Calculated && RefillingMode==InRefill_SimpleFull && removezsurf)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: RefillingMode==SimpleFull is imtalid with ZSurface==Calculated and RemoveZsurf==true.",IdZone));
 }
 
 //==============================================================================
@@ -187,8 +187,8 @@ void JSphInOutZone::ReadXml(const JXml* sxml,TiXmlElement* ele
   //-Checks old configuration.
   if(sxml->ExistsElement(ele,"userefilling")) Run_ExceptioonFile(fun::PrintStr(
     "Inlet/outlet zone %d: <userefilling> is not supported by current inlet/outlet version.",IdZone),sxml->ErrGetFileRow(ele,"userefilling"));
-  if(sxml->ExistsElement(ele,"convertfluid"))Run_ExceptioonFile(fun::PrintStr(
-    "Inlet/outlet zone %d: <convertfluid> is not supported by current inlet/outlet version.",IdZone),sxml->ErrGetFileRow(ele,"convertfluid"));
+  if(sxml->ExistsElement(ele,"comtertfluid"))Run_ExceptioonFile(fun::PrintStr(
+    "Inlet/outlet zone %d: <comtertfluid> is not supported by current inlet/outlet version.",IdZone),sxml->ErrGetFileRow(ele,"comtertfluid"));
   //-Checks element names.
   sxml->CheckElementNames(ele,true,"refilling inputtreatment layers zone2d zone3d imposevelocity imposerhop imposezsurf");
   //-Loads InputMode (InputTreatment).
@@ -196,7 +196,7 @@ void JSphInOutZone::ReadXml(const JXml* sxml,TiXmlElement* ele
     const unsigned imode=sxml->ReadElementUnsigned(ele,"inputtreatment","value");
     switch(imode){
       case 0:  InputMode=InInput_Free;     break;
-      case 1:  InputMode=InInput_Convert;  break;
+      case 1:  InputMode=InInput_Comtert;  break;
       case 2:  InputMode=InInput_Remove;   break;
       default: sxml->ErrReadElement(ele,"inputtreatment",false);
     }
@@ -236,7 +236,7 @@ void JSphInOutZone::ReadXml(const JXml* sxml,TiXmlElement* ele
   XmlShape=Points->GetXmlShape();
   Direction=Points->GetDirection();
   PtPlane=PtDom[8];
-  if(PtPlane==TDouble3(DBL_MAX))Run_Exceptioon("Reference point in inout plane is invalid.");
+  if(PtPlane==TDouble3(DBL_MAX))Run_Exceptioon("Reference point in inout plane is imtalid.");
   Plane=TPlane3f(fgeo::PlanePtVec(PtPlane,Direction));
   NptInit=Points->GetCount();
 
@@ -312,10 +312,10 @@ bool JSphInOutZone::Use_AwasVel()const{
 byte JSphInOutZone::GetConfigZone()const{
   TpInVelProfile velprofile=InOutVel->GetVelProfile();
   if(velprofile==InVelP_JetCircle)velprofile=InVelP_MASK;
-  if((velprofile&InVelP_MASK)!=velprofile)Run_Exceptioon("VelProfile value is invalid to code using mask.");
-  if((VelMode   &InVelM_MASK)!=VelMode   )Run_Exceptioon("VelMode value is invalid to code using mask.");
-  if((RhopMode  &InRhop_MASK)!=RhopMode  )Run_Exceptioon("RhopMode value is invalid to code using mask.");
-  //if(byte(ZsurfMode) >3)Run_Exceptioon("ZsurfMode value is invalid to code in 2 bits.");
+  if((velprofile&InVelP_MASK)!=velprofile)Run_Exceptioon("VelProfile value is imtalid to code using mask.");
+  if((VelMode   &InVelM_MASK)!=VelMode   )Run_Exceptioon("VelMode value is imtalid to code using mask.");
+  if((RhopMode  &InRhop_MASK)!=RhopMode  )Run_Exceptioon("RhopMode value is imtalid to code using mask.");
+  //if(byte(ZsurfMode) >3)Run_Exceptioon("ZsurfMode value is imtalid to code in 2 bits.");
   byte ret=byte(velprofile);
   ret|=byte(VelMode);
   ret|=byte(RhopMode);
@@ -338,7 +338,7 @@ byte JSphInOutZone::GetConfigUpdate()const{
   ret= ret|byte(RefillingMode==InRefill_SimpleFull? RefillSpFull_MASK  : 0);
   ret= ret|byte(InputMode==InInput_Remove         ? RemoveInput_MASK : 0);
   ret= ret|byte(InOutZsurf->GetRemoveZsurf()      ? RemoveZsurf_MASK : 0);
-  ret= ret|byte(InputMode==InInput_Convert        ? ConvertInput_MASK: 0);
+  ret= ret|byte(InputMode==InInput_Comtert        ? ComtertInput_MASK: 0);
   return(ret);
 }
 

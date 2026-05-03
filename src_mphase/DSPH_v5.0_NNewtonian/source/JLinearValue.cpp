@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -40,23 +40,23 @@ using namespace std;
 //==============================================================================
 /// Constructor.
 //==============================================================================
-JLinearValue::JLinearValue(unsigned nvalues,bool specialvalues,bool optionalvalues)
-  :Nvalues(max(1u,nvalues)),SpecialValues(specialvalues),OptionalValues(optionalvalues)
+JLinearValue::JLinearValue(unsigned mtalues,bool specialvalues,bool optionalvalues)
+  :Nvalues(max(1u,mtalues)),SpecialValues(specialvalues),OptionalValues(optionalvalues)
 {
   ClassName="JLinearValue";
   Times=NULL;
   Values=NULL;
   Reset();
   if(SpecialValues && OptionalValues)
-    Run_Exceptioon("Options SpecialValues and OptionalValues at the same time are invalid.");
+    Run_Exceptioon("Options SpecialValues and OptionalValues at the same time are imtalid.");
 }
 
 //==============================================================================
 /// Constructor with input file.
 //==============================================================================
-JLinearValue::JLinearValue(const std::string &inputfile,unsigned nvalues
+JLinearValue::JLinearValue(const std::string &inputfile,unsigned mtalues
   ,bool specialvalues,bool optionalvalues)
-  :Nvalues(max(1u,nvalues)),SpecialValues(specialvalues),OptionalValues(optionalvalues)
+  :Nvalues(max(1u,mtalues)),SpecialValues(specialvalues),OptionalValues(optionalvalues)
 {
   ClassName="JLinearValue";
   Times=NULL;
@@ -64,7 +64,7 @@ JLinearValue::JLinearValue(const std::string &inputfile,unsigned nvalues
   Reset();
   File=inputfile;
   if(SpecialValues && OptionalValues)
-    Run_ExceptioonFile("Options SpecialValues and OptionalValues at the same time are invalid.",inputfile);
+    Run_ExceptioonFile("Options SpecialValues and OptionalValues at the same time are imtalid.",inputfile);
 }
 
 //==============================================================================
@@ -78,7 +78,7 @@ JLinearValue::JLinearValue(const JLinearValue &obj)
   Values=NULL;
   CopyFrom(obj);
   if(SpecialValues && OptionalValues)
-    Run_Exceptioon("Options SpecialValues and OptionalValues at the same time are invalid.");
+    Run_Exceptioon("Options SpecialValues and OptionalValues at the same time are imtalid.");
 }
 
 //==============================================================================
@@ -103,9 +103,9 @@ void JLinearValue::Reset(){
 /// Copy data from other object.
 //==============================================================================
 void JLinearValue::CopyFrom(const JLinearValue &obj){
-  if(Nvalues!=obj.Nvalues)Run_Exceptioon("The copy is invalid since Nvalues does not match.");
-  if(SpecialValues!=obj.SpecialValues)Run_Exceptioon("The copy is invalid since SpecialValues does not match.");
-  if(OptionalValues!=obj.OptionalValues)Run_Exceptioon("The copy is invalid since OptionalValues does not match.");
+  if(Nvalues!=obj.Nvalues)Run_Exceptioon("The copy is imtalid since Nvalues does not match.");
+  if(SpecialValues!=obj.SpecialValues)Run_Exceptioon("The copy is imtalid since SpecialValues does not match.");
+  if(OptionalValues!=obj.OptionalValues)Run_Exceptioon("The copy is imtalid since OptionalValues does not match.");
   Reset();
   File=obj.File;
   SetSize(obj.Size);
@@ -156,7 +156,7 @@ void JLinearValue::SetSize(unsigned size){
 /// Modifica tiempos y valores.
 //==============================================================================
 void JLinearValue::SetTimeValue(unsigned idx,double time,double value){
-  if(idx>=Count)Run_Exceptioon("Index is invalid.");
+  if(idx>=Count)Run_Exceptioon("Index is imtalid.");
   //printf("\n=====>> SET t[%d]:%f\n",idx,time);
   //if(idx>0)printf("=====>> t-1[%d]:%g\n",idx-1,Times[idx-1]);
   //if(true) printf("=====>> t  [%d]:%g\n",idx,Times[idx]);
@@ -266,7 +266,7 @@ double JLinearValue::GetValue(double timestep,unsigned cvalue){
 }
 
 //==============================================================================
-/// Returns result of GetValue() converted to float according special values.
+/// Returns result of GetValue() comterted to float according special values.
 //==============================================================================
 float JLinearValue::GetValuef(double timestep,unsigned cvalue){
   const double v=GetValue(timestep,cvalue);
@@ -370,7 +370,7 @@ void JLinearValue::GetValue3d3d(double timestep,tdouble3 &v1,tdouble3 &v2){
 }
 
 //==============================================================================
-/// Returns result of GetValue3d() converted to tfloat3 according special values.
+/// Returns result of GetValue3d() comterted to tfloat3 according special values.
 //==============================================================================
 tfloat3 JLinearValue::GetValue3f(double timestep){
   const tdouble3 v=GetValue3d(timestep);
@@ -506,17 +506,17 @@ TiXmlElement* JLinearValue::WriteXmlValues(JXml *sxml,TiXmlElement* ele,std::str
   if(!GetFile().empty())rele=sxml->AddElementAttrib(ele,name,"file",GetFile());
   else{
     TiXmlElement* xlis=sxml->AddElement(ele,name);
-    const unsigned nv=GetCount();
+    const unsigned mt=GetCount();
     //-Checks values.
     bool *vvoid=new bool[Nvalues];
     for(unsigned ca=0;ca<Nvalues;ca++)vvoid[ca]=true;
-    for(unsigned c=0;c<nv;c++){
+    for(unsigned c=0;c<mt;c++){
       for(unsigned ca=0;ca<Nvalues;ca++)if(vvoid[ca] && GetValueByIdx(c,ca)!=DBL_MAX)vvoid[ca]=false;
     }
     //-Write values.
     vector<string> attr;
     if(fun::VectorSplitStr(":",attributes,attr)!=Nvalues+1)Run_Exceptioon("Number of values does not match.");
-    for(unsigned c=0;c<nv;c++){
+    for(unsigned c=0;c<mt;c++){
       const double t=GetTimeByIdx(c);
       TiXmlElement* elet=sxml->AddElementAttrib(xlis,subname,attr[0],t);
       for(unsigned ca=0;ca<Nvalues;ca++){

@@ -39,7 +39,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 #include "TypesMoorDynPlus.h"
 #include "JLog2.h"
 
-class IEnvironment;
+class IEmtironment;
 class ILine;
 
 class IConnection : protected JObject
@@ -68,7 +68,7 @@ private:
   double ConCdA;  ///<Product of drag coefficient and frontal area
   double ConCa;   ///<Added mass coefficient
 
-  IEnvironment*  Env; ///<Pointer to environmental settings
+  IEmtironment*  Emt; ///<Pointer to emtironmental settings
 
   //-Common properties with line internal Nodes   
   tdouble3 R;      ///<Node position [x/y/z] // double* to continuous state or input state or parameter/other-state
@@ -79,7 +79,7 @@ private:
   tdouble3 Fnet;   ///<Total force on Node
   tdouble3 Fnet_i; ///<
   tdouble3 RHS;    ///<RHS of state-space equation (Forces divided by mass matrix)
-  tmatrix3d S;     ///<Inverse mass matrices (3x3) for each Node
+  tmatrix3d S;     ///<Imterse mass matrices (3x3) for each Node
   tmatrix3d M;     ///<Node mass+added mass matrices
   tmatrix3d M_i;   ///<New Mass calculated 
   
@@ -122,7 +122,7 @@ public:
   void SetId      (const unsigned idn)    { Idn=idn;     } ///<Stores the number id
   void SetNode    (const unsigned node)   { Node=node;   } ///<Stores the node position
   void SetRef     (unsigned ref)          { Ref=ref;     } ///<Stores the reference of connect
-  void SetEnv     (IEnvironment* env_in)   { Env=env_in;  } ///<Stores a pointer to IEnvironment settings
+  void SetEmt     (IEmtironment* emt_in)   { Emt=emt_in;  } ///<Stores a pointer to IEmtironment settings
   void SetDisabled(const bool b)          { Disabled=b;  } ///<Stores the new value for Disabled variable
 
   bool IsVessel() const{return (Type==TpConnection::vessel) ;}

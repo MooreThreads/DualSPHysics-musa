@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -30,7 +30,7 @@
 #include "DualSphDef.h"
 #include "JSphTimersGpu.h"
 #include "JCellDivDataGpu.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 class JLog2;
 
@@ -130,7 +130,7 @@ typedef struct StrInterParmsg{
   //tsymatrix3f *gradvel;
   float4 *shiftposfs;
   //-Other values and objects.
-  cudaStream_t stm;
+  musaStream_t stm;
   StKerInfo *kerinfo;
   //<vs_non-Newtonian>
   float *viscetadt; //<vs_non-Newtonian>
@@ -161,7 +161,7 @@ typedef struct StrInterParmsg{
     ,float *viscdt_,float *viscetadt_,float* ar_,float3 *ace_,float *delta_
     ,float* visco_eta_, tsymatrix3f *spstau_, tsymatrix3f *spsgradvel_, tsymatrix3f *d_tensor_, float *auxnn_  //<vs_non-Newtonian>
     ,float4 *shiftposfs_
-    ,cudaStream_t stm_
+    ,musaStream_t stm_
     ,StKerInfo *kerinfo_)
   {
     //-Configuration options.
@@ -222,7 +222,7 @@ void Interaction_MdbcCorrection(TpKernel tkernel,bool simulate2d
   ,float mdbcthreshold,const StDivDataGpu &dvd,const tdouble3 &mapposmin
   ,const double2 *posxy,const double *posz,const float4 *poscell
   ,const typecode *code,const unsigned *idp,const float3 *boundnormal
-  ,const float3 *motionvel,float4 *velrhop);
+  ,const float3 *motiomtel,float4 *velrhop);
 
 //-Kernels for the calculation of the DEM forces.
 void Interaction_ForcesDem(unsigned bsize,unsigned nfloat
@@ -233,10 +233,10 @@ void Interaction_ForcesDem(unsigned bsize,unsigned nfloat
 
 //-Kernels for calculating the Laminar+SPS viscosity.
 void ComputeSpsTau(unsigned np,unsigned npb,float smag,float blin
-  ,const float4 *velrhop,const tsymatrix3f *gradvelg,tsymatrix3f *tau,cudaStream_t stm=NULL);
+  ,const float4 *velrhop,const tsymatrix3f *gradvelg,tsymatrix3f *tau,musaStream_t stm=NULL);
 
 //-Kernels for Delta-SPH.
-void AddDelta(unsigned n,const float *delta,float *ar,cudaStream_t stm=NULL);
+void AddDelta(unsigned n,const float *delta,float *ar,musaStream_t stm=NULL);
 
 //-Kernels for ComputeStep (position).
 void ComputeStepPos (byte periactive,bool floatings,unsigned np,unsigned npb
@@ -253,7 +253,7 @@ void MoveLinBound(byte periactive,unsigned np,unsigned ini,tdouble3 mvpos,tfloat
   ,const unsigned *ridp,double2 *posxy,double *posz,unsigned *dcell,float4 *velrhop,typecode *code);
 void MoveMatBound(byte periactive,bool simulate2d,unsigned np,unsigned ini,tmatrix4d m,double dt
   ,const unsigned *ridpmv,double2 *posxy,double *posz,unsigned *dcell,float4 *velrhop,typecode *code,float3 *boundnormal);
-void CopyMotionVel(unsigned nmoving,const unsigned *ridpmv,const float4 *velrhop,float3 *motionvel);
+void CopyMotionVel(unsigned nmoving,const unsigned *ridpmv,const float4 *velrhop,float3 *motiomtel);
 
 //-Kernels for MLPistons motion.
 void MovePiston1d(bool periactive,unsigned np,unsigned idini,double dp,double poszmin,unsigned poszcount,const byte *pistonid,const double* movx,const double* velx,const unsigned *ridpmv,double2 *posxy,double *posz,unsigned *dcell,float4 *velrhop,typecode *code);
@@ -289,7 +289,7 @@ void PeriodicDuplicateVerlet(unsigned n,unsigned pini,tuint3 domcells,tdouble3 p
 void PeriodicDuplicateSymplectic(unsigned n,unsigned pini
   ,tuint3 domcells,tdouble3 perinc,const unsigned *listp,unsigned *idp,typecode *code,unsigned *dcell
   ,double2 *posxy,double *posz,float4 *velrhop,tsymatrix3f *spstau,double2 *posxypre,double *poszpre,float4 *velrhoppre);
-void PeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motionvel);
+void PeriodicDuplicateNormals(unsigned n,unsigned pini,const unsigned *listp,float3 *normals,float3 *motiomtel);
 
 //-Kernels for Damping.
 void ComputeDamping(double dt,tdouble4 plane,float dist,float over,tfloat3 factorxyz,float redumax

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -196,10 +196,10 @@ void JDsInitializeOp_FluidVel::Run(unsigned np,unsigned npb,const tdouble3* pos
     //const float v=m2*float(pos[p].z)+b2;
   }
   else if(VelType==TVEL_Parabolic){
-    const tmatrix3f inv=fmath::InverseMatrix3x3(TMatrix3f(Posz1*Posz1,Posz1,1,Posz2*Posz2,Posz2,1,Posz3*Posz3,Posz3,1));
-    a3=inv.a11*Vel1+inv.a12*Vel2+inv.a13*Vel3;
-    b3=inv.a21*Vel1+inv.a22*Vel2+inv.a23*Vel3;
-    c3=inv.a31*Vel1+inv.a32*Vel2+inv.a33*Vel3;
+    const tmatrix3f imt=fmath::ImterseMatrix3x3(TMatrix3f(Posz1*Posz1,Posz1,1,Posz2*Posz2,Posz2,1,Posz3*Posz3,Posz3,1));
+    a3=imt.a11*Vel1+imt.a12*Vel2+imt.a13*Vel3;
+    b3=imt.a21*Vel1+imt.a22*Vel2+imt.a23*Vel3;
+    c3=imt.a31*Vel1+imt.a32*Vel2+imt.a33*Vel3;
     //const float v=a3*float(pos[p].z)*float(pos[p].z)+b3*float(pos[p].z)+c3;
   }
   else Run_Exceptioon("Velocity profile is unknown.");

@@ -56,7 +56,7 @@ IBody::~IBody() {
 void IBody::Reset() {
 	LineCount=0;
 	FairCount=0;
-	Env=NULL;
+	Emt=NULL;
 }
 
 //==============================================================================
@@ -99,9 +99,9 @@ ILine* IBody::GetLine(unsigned idl)const {
 //==========================================================================================
 /// Makes the setup for this IBody. Initializes the Outptfile if exists this option in XML
 //==========================================================================================
-void IBody::Setup(std::string &dir,IEnvironment* env_in,std::vector<ILine*> lines_in) {
+void IBody::Setup(std::string &dir,IEmtironment* emt_in,std::vector<ILine*> lines_in) {
 	std::string function="Setup";
-	Env=env_in;
+	Emt=emt_in;
 	Lines=lines_in;
 	LineCount=unsigned(Lines.size());
 	//-Stores the fairs connected to this body

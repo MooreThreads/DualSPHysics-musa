@@ -1,7 +1,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -109,10 +109,10 @@ bool JChronoObjects::UseDataDVI(word mkbound)const{
 bool JChronoObjects::ConfigBodyFloating(word mkbound,double mass
   ,const tdouble3 &center,const tmatrix3d &inertia
   ,const tint3 &translationfree,const tint3 &rotationfree
-  ,const tfloat3 &linvelini,const tfloat3 &angvelini)
+  ,const tfloat3 &limtelini,const tfloat3 &angvelini)
 {
   JChBodyFloating* body=(JChBodyFloating*)ChronoDataXml->GetBodyFloating(mkbound);
-  if(body)body->SetFloatingData(mass,center,inertia,translationfree,rotationfree,linvelini,angvelini);
+  if(body)body->SetFloatingData(mass,center,inertia,translationfree,rotationfree,limtelini,angvelini);
   return(body!=NULL);
 }
 
@@ -156,9 +156,9 @@ JChBody::TpModelNormal ReadXmlModelNormal(const JXml* sxml,TiXmlElement* ele){
   string mnormal=sxml->GetAttributeStr(ele,"modelnormal",true,"original");
   JChBody::TpModelNormal tnormal;
   if(fun::StrLower(mnormal)=="original")tnormal=JChBody::NorOriginal;
-  else if(fun::StrLower(mnormal)=="invert")tnormal=JChBody::NorInvert;
+  else if(fun::StrLower(mnormal)=="imtert")tnormal=JChBody::NorImtert;
   else if(fun::StrLower(mnormal)=="twoface")tnormal=JChBody::NorTwoFace;
-  else sxml->ErrReadAtrib(ele,"modelnormal",false,"The value is invalid");
+  else sxml->ErrReadAtrib(ele,"modelnormal",false,"The value is imtalid");
   return(tnormal);
 }
 
@@ -185,7 +185,7 @@ unsigned JChronoObjects::CreateObjFiles(std::string idname,const std::vector<uns
   byte tnormalx=0;
   switch((JChBody::TpModelNormal)normalmode){
     case JChBody::NorOriginal: tnormalx=1; break;
-    case JChBody::NorInvert:   tnormalx=2;   break;
+    case JChBody::NorImtert:   tnormalx=2;   break;
     case JChBody::NorTwoFace:  tnormalx=3;  break;
     default: Run_ExceptioonFile("Normal mode is unknown.",xmlrow);
   }
@@ -193,7 +193,7 @@ unsigned JChronoObjects::CreateObjFiles(std::string idname,const std::vector<uns
   const bool auto_actual=fun::StrUpper(mfile)=="AUTOACTUAL";
   const bool auto_dp=fun::StrUpper(mfile)=="AUTODP";
   if(mfext=="obj"){
-    if(nmkbounds>1)Run_ExceptioonFile("Model file OBJ is invalid for several MK values.",xmlrow);
+    if(nmkbounds>1)Run_ExceptioonFile("Model file OBJ is imtalid for several MK values.",xmlrow);
     if(tnormalx!=1)Run_ExceptioonFile("Only ModelNormal=Original is valid for Model file OBJ.",xmlrow);
     const string filein=datadir+mfile;
     const string fileout=diroutobj+idname+fun::PrintStr("_mkb%04u.obj",word(mkbounds[0]));
@@ -204,7 +204,7 @@ unsigned JChronoObjects::CreateObjFiles(std::string idname,const std::vector<uns
   else if(mfext=="vtk" || auto_actual || auto_dp){
     nfaces=JChronoGeoObj::CreateOBJsByMk(DirData+CaseName,mfile,diroutobj+idname,mkbounds,tnormalx);
   }
-  else Run_ExceptioonFile("Model file format is invalid.",xmlrow);
+  else Run_ExceptioonFile("Model file format is imtalid.",xmlrow);
   return(nfaces);
 }
 
@@ -506,10 +506,10 @@ void JChronoObjects::ReadScaleForces(const JXml* sxml,TiXmlElement* lis){
           //-Check the use of variable scale force
           if (scaleforce==TFloat3(FLT_MAX)) {
               ScaleForceV.resize(nb,NULL);
-              JLinearValue* sflinval=new JLinearValue(3,false);
-              sflinval->ReadXmlValues(sxml,eles,"body","scale","time:x:y:z");
-              if (!sflinval->GetFile().empty())sflinval->LoadFile(DirData+sflinval->GetFile());
-              ScaleForceV[pb]=sflinval;
+              JLinearValue* sflimtal=new JLinearValue(3,false);
+              sflimtal->ReadXmlValues(sxml,eles,"body","scale","time:x:y:z");
+              if (!sflimtal->GetFile().empty())sflimtal->LoadFile(DirData+sflimtal->GetFile());
+              ScaleForceV[pb]=sflimtal;
               body->SetUseVarScaleForce(true);
           }
           else body->SetScaleForce(scaleforce);
@@ -703,12 +703,12 @@ void JChronoObjects::Init(const JSphMk* mkinfo){
 //==============================================================================
 void JChronoObjects::CheckParams(const JChBody* body)const{
   const string objdesc=fun::PrintStr("Object mkbound=%u",body->MkBound);
-  if(body->GetKfric()  ==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Kfric is invalid.");
-  if(body->GetSfric()  ==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Sfric is invalid.");
-  if(body->GetRestitu()==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is invalid.");
+  if(body->GetKfric()  ==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Kfric is imtalid.");
+  if(body->GetSfric()  ==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Sfric is imtalid.");
+  if(body->GetRestitu()==FLT_MAX)  Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is imtalid.");
   if(UseChronoSMC){
-    if(body->GetYoung()  ==FLT_MAX)Run_Exceptioon(objdesc+" - Value of Young_Modulus is invalid.");
-    if(body->GetPoisson()==FLT_MAX)Run_Exceptioon(objdesc+" - Value of PoissonRatio is invalid.");
+    if(body->GetYoung()  ==FLT_MAX)Run_Exceptioon(objdesc+" - Value of Young_Modulus is imtalid.");
+    if(body->GetPoisson()==FLT_MAX)Run_Exceptioon(objdesc+" - Value of PoissonRatio is imtalid.");
   } 
 }
 
@@ -731,7 +731,7 @@ void JChronoObjects::VisuValues(const JChValues* values)const{
           case JChValues::TP_Int3:     vtx=fun::Int3Str(v->vint3);        break;
           case JChValues::TP_Uint3:    vtx=fun::Uint3Str(v->vuint3);      break;
           case JChValues::TP_Double3:  vtx=fun::Double3Str(v->vdouble3);  break;
-          default: Run_Exceptioon("Type of value is invalid.");
+          default: Run_Exceptioon("Type of value is imtalid.");
         }
         if(mode==0){
           int len=(int)fun::PrintStr("      %s <%s>",v->name.c_str(),JChValues::TypeToStr(v->type).c_str()).size();

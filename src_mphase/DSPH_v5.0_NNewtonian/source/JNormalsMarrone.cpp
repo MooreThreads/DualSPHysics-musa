@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -202,13 +202,13 @@ void JNormalsMarrone::LoadBoundParticles(){
       delete[] vidp; vidp=NULL;
     }
   }
-  //-In simulations 2D, if PosY is invalid then calculates starting from position of particles.
+  //-In simulations 2D, if PosY is imtalid then calculates starting from position of particles.
   if(Data2DPosY==DBL_MAX){
-    if(!SizePart)Run_Exceptioon("Number of particles is invalid to calculates Y in 2D simulations.");
+    if(!SizePart)Run_Exceptioon("Number of particles is imtalid to calculates Y in 2D simulations.");
     Data2DPosY=PartPos[0].y;
   }
   //-Checks data of boundary particles.
-  for(unsigned p=0;p<SizePart;p++)if(PartPos[p].x==DBL_MAX)Run_Exceptioon("Some postion of bound particles is invalid.");
+  for(unsigned p=0;p<SizePart;p++)if(PartPos[p].x==DBL_MAX)Run_Exceptioon("Some postion of bound particles is imtalid.");
 }
 
 //==============================================================================

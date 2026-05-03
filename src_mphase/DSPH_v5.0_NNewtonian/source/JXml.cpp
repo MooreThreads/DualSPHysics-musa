@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -225,7 +225,7 @@ void JXml::ErrReadElement(const TiXmlNode* node,const std::string &element,bool 
   std::string tex="Error reading xml - ";
   if(missing)tex=tex+"Some element is missing \'"+element+"\'";
   else{
-    tex=tex+"Element \'"+element+"\' is invalid.";
+    tex=tex+"Element \'"+element+"\' is imtalid.";
     if(!errortext.empty())tex=tex+" "+errortext;
   }
   Run_ExceptioonFile(tex,ErrGetFileRow(node));
@@ -241,7 +241,7 @@ void JXml::ErrReadAtrib(const TiXmlElement* ele,const std::string &atrib,bool mi
   std::string tex="Error reading xml - ";
   if(missing)tex=tex+"Attribute \'"+atrib+"\' is missing.";
   else{
-    tex=tex+"Value of \'"+atrib+"\' invalid.";
+    tex=tex+"Value of \'"+atrib+"\' imtalid.";
     if(!errortext.empty())tex=tex+" "+errortext;
   }
   Run_ExceptioonFile(tex,ErrGetFileRow(ele));
@@ -273,8 +273,8 @@ void JXml::CheckElementNames(const TiXmlElement* lis,bool checkrepeated,std::str
   //-Create list of elements.
   vector<string> vnames;
   vector<string> vnamesr;
-  const unsigned nv=fun::VectorSplitStr(" ",fun::StrTrimRepeated(names),vnames);
-  for(unsigned c=0;c<nv;c++){
+  const unsigned mt=fun::VectorSplitStr(" ",fun::StrTrimRepeated(names),vnames);
+  for(unsigned c=0;c<mt;c++){
     if(vnames[c][0]=='*'){
       vnames[c]=vnames[c].substr(1);
       vnamesr.push_back(vnames[c]);
@@ -339,7 +339,7 @@ int JXml::CheckElementAttributes(const TiXmlElement* ele,const std::string &name
 void JXml::CheckAttributeNames(TiXmlElement* ele,std::string names)const{
   //-Create list of elements.
   vector<string> vnames;
-  const unsigned nv=fun::VectorSplitStr(" ",fun::StrTrimRepeated(names),vnames);
+  const unsigned mt=fun::VectorSplitStr(" ",fun::StrTrimRepeated(names),vnames);
   vector<string> vused;
   TiXmlAttribute* att=ele->FirstAttribute();
   while(att){
@@ -688,7 +688,7 @@ unsigned JXml::ReadMatrixDouble(const TiXmlNode* node,const std::string &name
   TiXmlElement* ele=GetFirstElement(node,name);
   if(nrows>9 || ncols>9)ErrReadElement(ele,name,false,"Number number of columns or rows greater than 9.");
   if(nrows*ncols>ndata)ErrReadElement(ele,name,false,"Size of data is not enough to store the requested matrix.");
-  unsigned nvalues=0;
+  unsigned mtalues=0;
   //-Look for each value.
   for(unsigned cr=1;cr<=nrows;cr++)for(unsigned cc=1;cc<=ncols;cc++){
     unsigned n=0;
@@ -709,9 +709,9 @@ unsigned JXml::ReadMatrixDouble(const TiXmlNode* node,const std::string &name
     if(!n && optionalvalues)ErrReadElement(ele,name,false,string("Value \'")+value+"\' is missing.");
     if(n>1)ErrReadElement(ele,name,false,string("Value \'")+value+"\' is repeated.");
     data[(cr-1)*ncols+(cc-1)]=v;
-    if(n)nvalues++;
+    if(n)mtalues++;
   }
-  return(nvalues);
+  return(mtalues);
 }
 
 
@@ -723,7 +723,7 @@ unsigned JXml::ReadMatrixDouble(const TiXmlNode* node,const std::string &name
 //==============================================================================
 /// Returns a value of type double in text according to the requested format.
 /// \param v Real value.
-/// \param fmt Format to be converted into text (used by printf()).
+/// \param fmt Format to be comterted into text (used by printf()).
 //==============================================================================
 std::string JXml::ToStr(double v,const char* fmt){
   char cad[256];
@@ -736,7 +736,7 @@ std::string JXml::ToStr(double v,const char* fmt){
 /// \param ele Xml element.
 /// \param attrib Name of the attribute.
 /// \param v Value of the attribute.
-/// \param fmt Format to be converted into text (used by printf()).
+/// \param fmt Format to be comterted into text (used by printf()).
 //==============================================================================
 void JXml::AddAttribute(TiXmlElement* ele,const std::string &attrib,double v,const char* fmt){
   ele->SetAttribute(attrib.c_str(),ToStr(v,fmt).c_str());
@@ -832,7 +832,7 @@ TiXmlElement JXml::MakeElementMatrixDouble(const std::string &name
 /// \param name Name of the element.
 /// \param attrib Name of the attribute.
 /// \param v Value of the attribute.
-/// \param fmt Format to be converted into text (used by printf()).
+/// \param fmt Format to be comterted into text (used by printf()).
 //==============================================================================
 TiXmlElement JXml::MakeElementAttrib(const std::string &name,const std::string &attrib,double v,const char* fmt){
   TiXmlElement item(name.c_str());

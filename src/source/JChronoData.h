@@ -1,7 +1,7 @@
 /*
  <DSPHCHRONOLIB> Copyright (c) 2025 by I. Martinez-Estevez et al. (see https://doi.org/10.1016/j.cpc.2022.108581). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
 
  This file is part of DSPHChronoLib. 
 
@@ -193,7 +193,7 @@ class JChBody : public JChObject
 public:
   ///<Types of body.
   typedef enum{ BD_Floating,BD_Moving,BD_Fixed }TpBody;
-  typedef enum{ NorNull,NorOriginal,NorInvert,NorTwoFace }TpModelNormal;
+  typedef enum{ NorNull,NorOriginal,NorImtert,NorTwoFace }TpModelNormal;
 
   static std::string TypeToStr(TpBody type);
   static std::string NormalToStr(TpModelNormal tnor);
@@ -265,7 +265,7 @@ public:
   void SetModel(const std::string &file,TpModelNormal normal){ ModelFile=file; ModelNormal=normal; }
   void SetCollisionData(float kfric,float sfric,float restitu,float young,float poisson);
   
-  void SetVelIni(tfloat3 linvelini,tfloat3 angvelini);
+  void SetVelIni(tfloat3 limtelini,tfloat3 angvelini);
   
   void SetUseVarScaleForce(bool s){VarScaleForce=s;}
   bool GetUseVarScaleForce()const{return(VarScaleForce); }
@@ -296,7 +296,7 @@ public:
   JChBodyFloating(const JChBodyFloating &src);
   void Reset();
   void SetFloatingData(double mass,tdouble3 center,tmatrix3d inertia
-    ,tint3 translationfree,tint3 rotationfree,tfloat3 linvelini,tfloat3 angvelini);
+    ,tint3 translationfree,tint3 rotationfree,tfloat3 limtelini,tfloat3 angvelini);
 
   void ResetInputData(){ InputData=false; }
   void SetInputData(const tfloat3 &face,const tfloat3 &fomegaace)  { InputData=true; InputFace=face; InputFomegaAce=fomegaace; }

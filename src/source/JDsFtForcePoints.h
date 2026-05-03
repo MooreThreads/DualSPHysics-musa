@@ -4,7 +4,7 @@
  All rights reserved.
 
  DualSPHysics is an international collaboration between:
- - EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ - EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  - School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  Redistribution and use in source and binary forms, with or without modification, are permitted provided that 
@@ -92,7 +92,7 @@ private:
   tfloat3*  PtForce;  ///<Force [PtCount].
 
   word SelFtCount;      ///<Number of floating objects with force points.  
-  word* SelFtIndex;     ///<Index to selected floatings. Uses USHRT_MAX when index is invalid [FtCount].
+  word* SelFtIndex;     ///<Index to selected floatings. Uses USHRT_MAX when index is imtalid [FtCount].
   word* SelFtid;        ///<Id of floating [SelFtCount].
   tdouble3* SelFtCenter;   ///<Center of the selected floating [SelFtCount].
   tfloat3*  SelFtForceLin; ///<Total sum of linear forces of each selected floating [SelFtCount].

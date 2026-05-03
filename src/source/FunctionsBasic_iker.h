@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -25,14 +25,14 @@
 /// \file FunctionsBasic_iker.h \brief Implements basic functions for CUDA files.
 
 #include "TypesDef.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 #ifndef SPHBSIZE
   #define SPHBSIZE 256  //-CUDA blocksize by default.
 #endif
 
 //==============================================================================
-// Basic conversion functions.
+// Basic comtersion functions.
 //==============================================================================
 inline int3 Int3(const tint3& v){ int3 p={v.x,v.y,v.z}; return(p); }
 inline int4 Int4(const tint4& v){ int4 p={v.x,v.y,v.z,v.w}; return(p); }

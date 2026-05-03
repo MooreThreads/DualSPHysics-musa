@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -128,7 +128,7 @@ JMatrix4d JSphInOutPoints::ReadRotate2D(const JXml* sxml,TiXmlElement* ele
 
 //==============================================================================
 /// Returns direction vector starting from direction in text.
-/// Returns (0,0,0) for custom direction and (DBL_MAX,...) for invalid direction.
+/// Returns (0,0,0) for custom direction and (DBL_MAX,...) for imtalid direction.
 //==============================================================================
 tdouble3 JSphInOutPoints::DirectionFromStr(const std::string& strdir)const{
   bool custom=false;
@@ -155,7 +155,7 @@ std::string JSphInOutPoints::CheckParticlesDirection(const JSphMkBlock* pmk
   const unsigned ndir=(dir.z!=0? 1: 0)+(dir.y!=0? 1: 0)+(dir.x!=0? 1: 0);
   if(!ndir)error="The direction is null.";
   else if(ndir>1)error="The direction is not parallel to the axes.";
-  else if(dir.y!=0 && Simulate2D)error="The direction in Y is invalid for simulations 2D.";
+  else if(dir.y!=0 && Simulate2D)error="The direction in Y is imtalid for simulations 2D.";
   else if(dir.z!=0 && size.z!=0)error="Domain size of particles in direction Z is not zero.";
   else if(dir.y!=0 && size.y!=0)error="Domain size of particles in direction Y is not zero.";
   else if(dir.x!=0 && size.x!=0)error="Domain size of particles in direction X is not zero.";
@@ -455,7 +455,7 @@ JMatrix4d JSphInOutPoints::ReadRotate3D(const JXml* sxml,TiXmlElement* ele
       //-Loads axes and intrinsic.
       const string axes=fun::StrUpper(sxml->ReadElementStr(ele,"rotateadv","axes"));
       if(axes.size()!=3 || !JMatrix4d::CheckRotateAxes(axes.c_str()))
-        sxml->ErrReadElement(ele,"rotateadv",false,"The axes value is invalid."); 
+        sxml->ErrReadElement(ele,"rotateadv",false,"The axes value is imtalid."); 
       const bool intrinsic=sxml->ReadElementBool(ele,"rotateadv","intrinsic");
       //-Loads center.
       TiXmlElement* rot=ele->FirstChildElement("rotateadv");
@@ -837,7 +837,7 @@ void JSphInOutPoints::CheckPointsInLine(tdouble3 dir,unsigned np
     } 
     const string file=AppInfo.GetDirOut()+"ErrorInOut_InoutPointsInLine_Points.vtk";
     JSpVtkData::Save(file,arrays,"Pos");
-    Log->AddFileInfo(file,"Saves invalid InOut points (too far from the inlet line).");
+    Log->AddFileInfo(file,"Saves imtalid InOut points (too far from the inlet line).");
     Run_ExceptioonFile(fun::PrintStr("All inlet points must be on the same line orthogonal to the direction vector. Check distance to the inlet line in the VTK file \'%s\'.",file.c_str()),xmlrow);
   }
 }
@@ -906,7 +906,7 @@ void JSphInOutPoints::CheckPointsInPlane(tdouble3 dir,unsigned np
     } 
     const string file=AppInfo.GetDirOut()+"ErrorInOut_InoutPointsInPlane_Points.vtk";
     JSpVtkData::Save(file,arrays,"Pos");
-    Log->AddFileInfo(file,"Saves invalid InOut points (too far from the inlet plane).");
+    Log->AddFileInfo(file,"Saves imtalid InOut points (too far from the inlet plane).");
     Run_ExceptioonFile(fun::PrintStr("All inlet points must be on the same plane orthogonal to the direction vector. Check distance to the inlet plane in the VTK file \'%s\'.",file.c_str()),xmlrow);
   }
 }
@@ -954,7 +954,7 @@ void JSphInOutPoints::CheckPoints(const std::string& xmlrow){
     if(layer)  arrays.AddArray("Layer"  ,np,layer  ,false);
     const string file=AppInfo.GetDirOut()+"ErrorInOut_InoutPoints.vtk";
     JSpVtkData::Save(file,arrays,"Pos");
-    Log->AddFileInfo(file,"Saves invalid InOut points (outside the domain).");
+    Log->AddFileInfo(file,"Saves imtalid InOut points (outside the domain).");
     //-Frees memory.
     delete[] pos;     pos=NULL;
     delete[] layer;   layer=NULL;

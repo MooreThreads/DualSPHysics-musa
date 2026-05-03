@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -110,7 +110,7 @@ void JMeshTDatasDsVel::ConfigVel(std::string file,tdouble3 setpos
 #endif
   VelMagnitude=magnitude;
   VelDir=fgeo::VecUnitary(veldir);
-  if(VelMagnitude && VelDir==TFloat3(0))Run_Exceptioon("Direction vector for velocity is invalid.");
+  if(VelMagnitude && VelDir==TFloat3(0))Run_Exceptioon("Direction vector for velocity is imtalid.");
   VelReverse=reverse;
   SetVelMul=velmul;
   if(SetVelMul!=TDouble3(1)){
@@ -145,26 +145,26 @@ void JMeshTDatasDsVel::ResetGpu(){
 /// Frees memory on GPU.
 //==============================================================================
 void JMeshTDatasDsVel::FreeMemoryGpu(){
-   if(Vel1Data1g)cudaFree(Vel1Data1g);  Vel1Data1g=NULL;
-   if(Vel1Data2g)cudaFree(Vel1Data2g);  Vel1Data2g=NULL;
-   if(Vel1DataTg)cudaFree(Vel1DataTg);  Vel1DataTg=NULL;
-   if(Vel3Data1g)cudaFree(Vel3Data1g);  Vel3Data1g=NULL;
-   if(Vel3Data2g)cudaFree(Vel3Data2g);  Vel3Data2g=NULL;
-   if(Vel3DataTg)cudaFree(Vel3DataTg);  Vel3DataTg=NULL;
+   if(Vel1Data1g)musaFree(Vel1Data1g);  Vel1Data1g=NULL;
+   if(Vel1Data2g)musaFree(Vel1Data2g);  Vel1Data2g=NULL;
+   if(Vel1DataTg)musaFree(Vel1DataTg);  Vel1DataTg=NULL;
+   if(Vel3Data1g)musaFree(Vel3Data1g);  Vel3Data1g=NULL;
+   if(Vel3Data2g)musaFree(Vel3Data2g);  Vel3Data2g=NULL;
+   if(Vel3DataTg)musaFree(Vel3DataTg);  Vel3DataTg=NULL;
 }
 //==============================================================================
 /// Allocates memory on GPU.
 //==============================================================================
 void JMeshTDatasDsVel::AllocMemoryGpu(){
   if(FrType==TypeFloat){
-    fcuda::Malloc(&Vel1Data1g,FrSize);
-    fcuda::Malloc(&Vel1Data2g,FrSize);
-    fcuda::Malloc(&Vel1DataTg,FrSize);
+    fmusa::Malloc(&Vel1Data1g,FrSize);
+    fmusa::Malloc(&Vel1Data2g,FrSize);
+    fmusa::Malloc(&Vel1DataTg,FrSize);
   }
   else if(FrType==TypeFloat3){
-    fcuda::Malloc(&Vel3Data1g,FrSize);
-    fcuda::Malloc(&Vel3Data2g,FrSize);
-    fcuda::Malloc(&Vel3DataTg,FrSize);
+    fmusa::Malloc(&Vel3Data1g,FrSize);
+    fmusa::Malloc(&Vel3Data2g,FrSize);
+    fmusa::Malloc(&Vel3DataTg,FrSize);
   }
   else Run_Exceptioon("Type of data is not supported.");
 }
@@ -189,31 +189,31 @@ void JMeshTDatasDsVel::IntpComputeTimeGpu(double timestep){
       }
       if(GpuCtime1!=Position){
         const void* data=Datas[Position]->GetArrays()->GetArrayCte(0).ptr;
-        if(flt1)cudaMemcpy(Vel1Data1g,data,size,cudaMemcpyHostToDevice);
-        else    cudaMemcpy(Vel3Data1g,data,size,cudaMemcpyHostToDevice);
+        if(flt1)musaMemcpy(Vel1Data1g,data,size,musaMemcpyHostToDevice);
+        else    musaMemcpy(Vel3Data1g,data,size,musaMemcpyHostToDevice);
         GpuCtime1=Position;
       }
       if(GpuCtime2!=PositionNext){
         if(GpuCtime2==GpuCtime1){
-          if(flt1)cudaMemcpy(Vel1Data2g,Vel1Data1g,size,cudaMemcpyDeviceToDevice);
-          else    cudaMemcpy(Vel3Data2g,Vel3Data1g,size,cudaMemcpyDeviceToDevice);
+          if(flt1)musaMemcpy(Vel1Data2g,Vel1Data1g,size,musaMemcpyDeviceToDevice);
+          else    musaMemcpy(Vel3Data2g,Vel3Data1g,size,musaMemcpyDeviceToDevice);
         }
         else{
           const void* data=Datas[PositionNext]->GetArrays()->GetArrayCte(0).ptr;
-          if(flt1)cudaMemcpy(Vel1Data2g,data,size,cudaMemcpyHostToDevice);
-          else    cudaMemcpy(Vel3Data2g,data,size,cudaMemcpyHostToDevice);
+          if(flt1)musaMemcpy(Vel1Data2g,data,size,musaMemcpyHostToDevice);
+          else    musaMemcpy(Vel3Data2g,data,size,musaMemcpyHostToDevice);
         }
         GpuCtime2=PositionNext;
       }
     }
     //-Interpolate data on timestep.
     if(Position==PositionNext || TimeFactor==0){
-      if(flt1)cudaMemcpy(Vel1DataTg,Vel1Data1g,size,cudaMemcpyDeviceToDevice);
-      else    cudaMemcpy(Vel3DataTg,Vel3Data1g,size,cudaMemcpyDeviceToDevice);
+      if(flt1)musaMemcpy(Vel1DataTg,Vel1Data1g,size,musaMemcpyDeviceToDevice);
+      else    musaMemcpy(Vel3DataTg,Vel3Data1g,size,musaMemcpyDeviceToDevice);
     }
     else if(TimeFactor>=1){
-      if(flt1)cudaMemcpy(Vel1DataTg,Vel1Data2g,size,cudaMemcpyDeviceToDevice);
-      else    cudaMemcpy(Vel3DataTg,Vel3Data2g,size,cudaMemcpyDeviceToDevice);
+      if(flt1)musaMemcpy(Vel1DataTg,Vel1Data2g,size,musaMemcpyDeviceToDevice);
+      else    musaMemcpy(Vel3DataTg,Vel3Data2g,size,musaMemcpyDeviceToDevice);
     }
     else{
       if(flt1)cusphinout::InOutInterpolateDataTime(FrSize,tfactor,Vel1Data1g,Vel1Data2g,Vel1DataTg);
@@ -334,7 +334,7 @@ void JMeshTDatasDsVel::InterpolateInOutVelCpu(double t,unsigned izone,unsigned n
         }
       }
     }break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 
@@ -456,7 +456,7 @@ void JMeshTDatasDsVel::InterpolateRzVelCpu(double t,byte zoneid,unsigned np
         }
       }
     }break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 
@@ -495,7 +495,7 @@ void JMeshTDatasDsVel::InterpolateInOutVelGpu(double t,unsigned izone
         ,FrPla1,FrCmax1,FrPla2,FrCmax2,FrPla3,FrCmax3
         ,np,plistg,codeg,posxyg,poszg,velrhopg);
     }break;
-    default: Run_Exceptioon("Interpolation mode is invalid.");
+    default: Run_Exceptioon("Interpolation mode is imtalid.");
   }
 }
 #endif
@@ -506,7 +506,7 @@ void JMeshTDatasDsVel::InterpolateInOutVelGpu(double t,unsigned izone
 //==============================================================================
 StRnVelData JMeshTDatasDsVel::RnGetVelPtr(double time0,double time1){ 
   if(InConfigured!=IntpVar || (FrType!=TypeFloat && FrType!=TypeFloat3))
-    Run_Exceptioon("Operation is invalid because only Velocity magnintude mode is supported for now.");
+    Run_Exceptioon("Operation is imtalid because only Velocity magnintude mode is supported for now.");
   if(SizeTimes<2)Run_Exceptioon("The mesh-data must be defined with at least 2 data instants.");
   const bool vf3=(FrType==TypeFloat3);
   SizeTimes=2;

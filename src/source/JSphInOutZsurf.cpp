@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -237,7 +237,7 @@ TpInZsurfMode JSphInOutZsurf::ReadXml(const JXml* sxml,TiXmlElement* ele
         //gaugesystem->CalculeLastInput(0,GaugeMesh->Name);
         UpdateZsurf(-1);
       }//<vs_meeshdat_end>
-      else Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Initial Zsurf is invalid.",IdZone));
+      else Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Initial Zsurf is imtalid.",IdZone));
     }
   }
   ConfigZsurfResults();
@@ -331,9 +331,9 @@ void JSphInOutZsurf::MeshToZsurfLinePoints(jmsh::JMeshTDatas* mdatas){
   if(!Cpu){
     const unsigned tcount=max(2u,TimeCount);
     const unsigned n=Nptx*tcount;
-    fcuda::Malloc(&TimesZsurfg,n);
-    fcuda::Malloc(&CurrentZsurfg,Nptx);
-    cudaMemcpy(TimesZsurfg,TimesZsurf,sizeof(float)*n,cudaMemcpyHostToDevice);
+    fmusa::Malloc(&TimesZsurfg,n);
+    fmusa::Malloc(&CurrentZsurfg,Nptx);
+    musaMemcpy(TimesZsurfg,TimesZsurf,sizeof(float)*n,musaMemcpyHostToDevice);
   }
 #endif
 
@@ -363,7 +363,7 @@ void JSphInOutZsurf::InterpolateZsurfTime(double timestep,bool full){
     if(!Cpu){
       #ifdef _WITHGPU
       cusphinout::InOutInterpolateDataTime(Nptx,float(TimeFactor),TimesZsurfg+(Nptx*TimePosition),TimesZsurfg+(Nptx*TimePositionNext),CurrentZsurfg);
-      //cudaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,cudaMemcpyDeviceToHost);
+      //musaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,musaMemcpyDeviceToHost);
       #endif
     } //<vs_meeshdat_end>
   }
@@ -388,8 +388,8 @@ void JSphInOutZsurf::ResetTimes(){
   delete[] CurrentZsurf; CurrentZsurf=NULL;
 #ifdef _WITHGPU
   if(!Cpu){
-    cudaFree(TimesZsurfg);    TimesZsurfg=NULL;
-    cudaFree(CurrentZsurfg);  CurrentZsurfg=NULL;
+    musaFree(TimesZsurfg);    TimesZsurfg=NULL;
+    musaFree(CurrentZsurfg);  CurrentZsurfg=NULL;
   }
 #endif
 }
@@ -437,7 +437,7 @@ void JSphInOutZsurf::FindTime(double timestep){
 //==============================================================================
 void JSphInOutZsurf::ComputeZsurfLine(bool forgauge,bool forceuniform){
   //-Computes reference points (only for horizontal direction).
-  if(fabs(Direction.z)>0.0001)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is invalid for Zsurf calculation. Only horizontal direction is valid.",IdZone));
+  if(fabs(Direction.z)>0.0001)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is imtalid for Zsurf calculation. Only horizontal direction is valid.",IdZone));
   if(CSP.simulate2d){
     GaugePt0=ZonePosMin;
     GaugePtz=ZonePosMax;
@@ -560,7 +560,7 @@ void JSphInOutZsurf::ConfigZsurfResults(){
       //-Nothing to do since CurrentZsurf (for CPU and GPU) and CurrentZsurfg (only for GPU) contains the zsurf results.
     }
     #ifdef _WITHGPU
-      if(!Cpu && CurrentZsurfg!=NULL)cudaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,cudaMemcpyDeviceToHost);
+      if(!Cpu && CurrentZsurfg!=NULL)musaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,musaMemcpyDeviceToHost);
     #endif
     ZsurfResults.zsurf=CurrentZsurf;
   }
@@ -577,7 +577,7 @@ void JSphInOutZsurf::ConfigZsurfResults(){
 //==============================================================================
 const StZsurfResult& JSphInOutZsurf::GetZsurfResults()const{
   #ifdef _WITHGPU
-    if(!Cpu && CurrentZsurfg!=NULL)cudaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,cudaMemcpyDeviceToHost);
+    if(!Cpu && CurrentZsurfg!=NULL)musaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,musaMemcpyDeviceToHost);
   #endif
   return(ZsurfResults);
 }
@@ -703,13 +703,13 @@ void JSphInOutZsurf::RnSetZsurfUniform(double time0,double zsurf0
     }
     if(v.gpuptr){
      #ifdef _WITHGPU
-      cudaMemcpy(ptr,ptrc,sizeof(float)*v.npt*2,cudaMemcpyHostToDevice);
+      musaMemcpy(ptr,ptrc,sizeof(float)*v.npt*2,musaMemcpyHostToDevice);
       delete[] ptrc;
      #endif
     }
   }
   else{
-    if(!InputTime)Run_Exceptioon("Operation is invalid because Zsurf mode is not variable or uniform.");
+    if(!InputTime)Run_Exceptioon("Operation is imtalid because Zsurf mode is not variable or uniform.");
     InputTime->RnSetValues(time0,zsurf0,time1,zsurf1);
   }
 }
@@ -720,7 +720,7 @@ void JSphInOutZsurf::RnSetZsurfUniform(double time0,double zsurf0
 //==============================================================================
 StRnZsurfData JSphInOutZsurf::RnGetZsurfPtr(double time0,double time1){ 
   if(ZsurfMode!=InZsurf_Variable || GetUniformZsurf()==true)
-    Run_Exceptioon("Operation is invalid because Zsurf mode is not variable or non-uniform.");
+    Run_Exceptioon("Operation is imtalid because Zsurf mode is not variable or non-uniform.");
   TimeCount=2;
   TimePosition=UINT_MAX;
   Times[0]=time0;

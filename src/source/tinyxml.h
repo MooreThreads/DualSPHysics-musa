@@ -392,7 +392,7 @@ protected:
             return tolower( v );
         }
     }
-    static void ConvertUTF32ToUTF8( unsigned long input, char* output, int* length );
+    static void ComtertUTF32ToUTF8( unsigned long input, char* output, int* length );
 
 private:
     TiXmlBase( const TiXmlBase& );              // not implemented.
@@ -638,7 +638,7 @@ public:
         return const_cast< TiXmlNode* >( (const_cast< const TiXmlNode* >(this))->NextSibling( _next ) );
     }
 
-    /** Convenience function to get through elements.
+    /** Comtenience function to get through elements.
         Calls NextSibling and ToElement. Will skip all non-Element
         nodes. Returns 0 if there is not another element.
     */
@@ -647,7 +647,7 @@ public:
         return const_cast< TiXmlElement* >( (const_cast< const TiXmlNode* >(this))->NextSiblingElement() );
     }
 
-    /** Convenience function to get through elements.
+    /** Comtenience function to get through elements.
         Calls NextSibling and ToElement. Will skip all non-Element
         nodes. Returns 0 if there is not another element.
     */
@@ -661,13 +661,13 @@ public:
     TiXmlElement* NextSiblingElement( const std::string& _value)                {   return NextSiblingElement (_value.c_str ());    }   ///< STL std::string form.
     #endif
 
-    /// Convenience function to get through elements.
+    /// Comtenience function to get through elements.
     const TiXmlElement* FirstChildElement() const;
     TiXmlElement* FirstChildElement() {
         return const_cast< TiXmlElement* >( (const_cast< const TiXmlNode* >(this))->FirstChildElement() );
     }
 
-    /// Convenience function to get through elements.
+    /// Comtenience function to get through elements.
     const TiXmlElement* FirstChildElement( const char * _value ) const;
     TiXmlElement* FirstChildElement( const char * _value ) {
         return const_cast< TiXmlElement* >( (const_cast< const TiXmlNode* >(this))->FirstChildElement( _value ) );
@@ -814,8 +814,8 @@ public:
     #ifdef TIXML_USE_STL
     const std::string& ValueStr() const { return value; }               ///< Return the value of this attribute.
     #endif
-    int             IntValue() const;                                   ///< Return the value of this attribute, converted to an integer.
-    double          DoubleValue() const;                                ///< Return the value of this attribute, converted to a double.
+    int             IntValue() const;                                   ///< Return the value of this attribute, comterted to an integer.
+    double          DoubleValue() const;                                ///< Return the value of this attribute, comterted to a double.
 
     // Get the tinyxml string representation
     const TIXML_STRING& NameTStr() const { return name; }
@@ -965,7 +965,7 @@ public:
 
     /** Given an attribute name, Attribute() returns the value
         for the attribute of that name, or null if none exists.
-        If the attribute exists and can be converted to an integer,
+        If the attribute exists and can be comterted to an integer,
         the integer value will be put in the return 'i', if 'i'
         is non-null.
     */
@@ -973,7 +973,7 @@ public:
 
     /** Given an attribute name, Attribute() returns the value
         for the attribute of that name, or null if none exists.
-        If the attribute exists and can be converted to an double,
+        If the attribute exists and can be comterted to an double,
         the double value will be put in the return 'd', if 'd'
         is non-null.
     */
@@ -1077,14 +1077,14 @@ public:
     const TiXmlAttribute* LastAttribute()   const   { return attributeSet.Last(); }     ///< Access the last attribute in this element.
     TiXmlAttribute* LastAttribute()                 { return attributeSet.Last(); }
 
-    /** Convenience function for easy access to the text inside an element. Although easy
+    /** Comtenience function for easy access to the text inside an element. Although easy
         and concise, GetText() is limited compared to getting the TiXmlText child
         and accessing it directly.
     
         If the first child of 'this' is a TiXmlText, the GetText()
         returns the character string of the Text node, else null is returned.
 
-        This is a convenient method for getting the text of simple contained text:
+        This is a comtenient method for getting the text of simple contained text:
         @verbatim
         <foo>This is text</foo>
         const char* str = fooElement->GetText();

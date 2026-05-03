@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -135,7 +135,7 @@ void JCaseCtes::ReadXmlDef(JXml* sxml,TiXmlElement* node){
   SetGamma(sxml->ReadElementDouble(node,"gamma","value"));
   SetRhop0(sxml->ReadElementDouble(node,"rhop0","value"));
   const TpRhoGradient rhog=GetRhoGradientType(sxml->ReadElementInt(node,"rhopgradient","value",true,RhopGradientDef));
-  if(rhog==RHOG_None)Run_ExceptioonFile("Rho gradient configuration is invalid (rhopgradient).",sxml->ErrGetFileRow(node));
+  if(rhog==RHOG_None)Run_ExceptioonFile("Rho gradient configuration is imtalid (rhopgradient).",sxml->ErrGetFileRow(node));
   SetRhopGradient(rhog);
   EpsDefined=sxml->ExistsElement(node,"eps");
   SetEps(sxml->ReadElementDouble(node,"eps","value",true,0));

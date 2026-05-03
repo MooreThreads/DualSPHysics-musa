@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -66,7 +66,7 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Double
   #endif
   for(int p=0;p<n;p++){
     const unsigned p1=(unsigned)inoutpart[p];
-    if(!CODE_IsFluidInout(code[p1]))Run_Exceptioon("InOut particle is invalid.");
+    if(!CODE_IsFluidInout(code[p1]))Run_Exceptioon("InOut particle is imtalid.");
     const unsigned izone=CODE_GetIzoneFluidInout(code[p1]);
     const byte cfg=cfgzone[izone];
     const bool computerhop=(JSphInOutZone::GetConfigRhopMode(cfg)==InRhop_Extrapolated);
@@ -161,22 +161,22 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Double
       if(sim2d){
         const double determ=fmath::Determinant3x3(a_corr2);
         if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-          const tmatrix3d invacorr2=fmath::InverseMatrix3x3(a_corr2,determ);    //CHECKED
+          const tmatrix3d imtacorr2=fmath::ImterseMatrix3x3(a_corr2,determ);    //CHECKED
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE INFLOW OR OUTFLOW PARTICLES.
           if(computerhop){
-            const double rhoghost=rhopp1*invacorr2.a11 + gradrhopp1.x*invacorr2.a12 + gradrhopp1.z*invacorr2.a13;
-            const double grx=-(rhopp1*invacorr2.a21 + gradrhopp1.x*invacorr2.a22 + gradrhopp1.z*invacorr2.a23);
-            const double grz=-(rhopp1*invacorr2.a31 + gradrhopp1.x*invacorr2.a32 + gradrhopp1.z*invacorr2.a33);
+            const double rhoghost=rhopp1*imtacorr2.a11 + gradrhopp1.x*imtacorr2.a12 + gradrhopp1.z*imtacorr2.a13;
+            const double grx=-(rhopp1*imtacorr2.a21 + gradrhopp1.x*imtacorr2.a22 + gradrhopp1.z*imtacorr2.a23);
+            const double grz=-(rhopp1*imtacorr2.a31 + gradrhopp1.x*imtacorr2.a32 + gradrhopp1.z*imtacorr2.a33);
             velrhopfinal.w=float(rhoghost + grx*dpos.x + grz*dpos.z);
           }
           //-GHOST NODE VELOCITY ARE MIRRORED BACK TO THE OUTFLOW PARTICLES.
           if(computevel){
-            const double velghost_x=velp1.x*invacorr2.a11 + gradvelp1.a11*invacorr2.a12 + gradvelp1.a13*invacorr2.a13;
-            const double velghost_z=velp1.z*invacorr2.a11 + gradvelp1.a31*invacorr2.a12 + gradvelp1.a33*invacorr2.a13;
-            const double a11=-(velp1.x*invacorr2.a21 + gradvelp1.a11*invacorr2.a22 + gradvelp1.a13*invacorr2.a23);
-            const double a13=-(velp1.z*invacorr2.a21 + gradvelp1.a31*invacorr2.a22 + gradvelp1.a33*invacorr2.a23);
-            const double a31=-(velp1.x*invacorr2.a31 + gradvelp1.a11*invacorr2.a32 + gradvelp1.a13*invacorr2.a33);
-            const double a33=-(velp1.z*invacorr2.a31 + gradvelp1.a31*invacorr2.a32 + gradvelp1.a33*invacorr2.a33);
+            const double velghost_x=velp1.x*imtacorr2.a11 + gradvelp1.a11*imtacorr2.a12 + gradvelp1.a13*imtacorr2.a13;
+            const double velghost_z=velp1.z*imtacorr2.a11 + gradvelp1.a31*imtacorr2.a12 + gradvelp1.a33*imtacorr2.a13;
+            const double a11=-(velp1.x*imtacorr2.a21 + gradvelp1.a11*imtacorr2.a22 + gradvelp1.a13*imtacorr2.a23);
+            const double a13=-(velp1.z*imtacorr2.a21 + gradvelp1.a31*imtacorr2.a22 + gradvelp1.a33*imtacorr2.a23);
+            const double a31=-(velp1.x*imtacorr2.a31 + gradvelp1.a11*imtacorr2.a32 + gradvelp1.a13*imtacorr2.a33);
+            const double a33=-(velp1.z*imtacorr2.a31 + gradvelp1.a31*imtacorr2.a32 + gradvelp1.a33*imtacorr2.a33);
             velrhopfinal.x=float(velghost_x + a11*dpos.x + a31*dpos.z);
             velrhopfinal.z=float(velghost_z + a13*dpos.x + a33*dpos.z);
             velrhopfinal.y=0;
@@ -194,29 +194,29 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Double
       else{
         const double determ=fmath::Determinant4x4(a_corr3);
         if(fabs(determ)>=determlimit){
-          const tmatrix4d invacorr3=fmath::InverseMatrix4x4(a_corr3,determ);
+          const tmatrix4d imtacorr3=fmath::ImterseMatrix4x4(a_corr3,determ);
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE INFLOW OR OUTFLOW PARTICLES.
           if(computerhop){
-            const double rhoghost=rhopp1*invacorr3.a11 + gradrhopp1.x*invacorr3.a12 + gradrhopp1.y*invacorr3.a13 + gradrhopp1.z*invacorr3.a14;
-            const double grx=   -(rhopp1*invacorr3.a21 + gradrhopp1.x*invacorr3.a22 + gradrhopp1.y*invacorr3.a23 + gradrhopp1.z*invacorr3.a24);
-            const double gry=   -(rhopp1*invacorr3.a31 + gradrhopp1.x*invacorr3.a32 + gradrhopp1.y*invacorr3.a33 + gradrhopp1.z*invacorr3.a34);
-            const double grz=   -(rhopp1*invacorr3.a41 + gradrhopp1.x*invacorr3.a42 + gradrhopp1.y*invacorr3.a43 + gradrhopp1.z*invacorr3.a44);
+            const double rhoghost=rhopp1*imtacorr3.a11 + gradrhopp1.x*imtacorr3.a12 + gradrhopp1.y*imtacorr3.a13 + gradrhopp1.z*imtacorr3.a14;
+            const double grx=   -(rhopp1*imtacorr3.a21 + gradrhopp1.x*imtacorr3.a22 + gradrhopp1.y*imtacorr3.a23 + gradrhopp1.z*imtacorr3.a24);
+            const double gry=   -(rhopp1*imtacorr3.a31 + gradrhopp1.x*imtacorr3.a32 + gradrhopp1.y*imtacorr3.a33 + gradrhopp1.z*imtacorr3.a34);
+            const double grz=   -(rhopp1*imtacorr3.a41 + gradrhopp1.x*imtacorr3.a42 + gradrhopp1.y*imtacorr3.a43 + gradrhopp1.z*imtacorr3.a44);
             velrhopfinal.w=float(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
           }
           //-GHOST NODE VELOCITY ARE MIRRORED BACK TO THE OUTFLOW PARTICLES.
           if(computevel){
-            const double velghost_x=velp1.x*invacorr3.a11 + gradvelp1.a11*invacorr3.a12 + gradvelp1.a12*invacorr3.a13 + gradvelp1.a13*invacorr3.a14;
-            const double velghost_y=velp1.y*invacorr3.a11 + gradvelp1.a21*invacorr3.a12 + gradvelp1.a22*invacorr3.a13 + gradvelp1.a23*invacorr3.a14;
-            const double velghost_z=velp1.z*invacorr3.a11 + gradvelp1.a31*invacorr3.a12 + gradvelp1.a32*invacorr3.a13 + gradvelp1.a33*invacorr3.a14;
-            const double a11=-(velp1.x*invacorr3.a21 + gradvelp1.a11*invacorr3.a22 + gradvelp1.a12*invacorr3.a23 + gradvelp1.a13*invacorr3.a24);
-            const double a12=-(velp1.y*invacorr3.a21 + gradvelp1.a21*invacorr3.a22 + gradvelp1.a22*invacorr3.a23 + gradvelp1.a23*invacorr3.a24);
-            const double a13=-(velp1.z*invacorr3.a21 + gradvelp1.a31*invacorr3.a22 + gradvelp1.a32*invacorr3.a23 + gradvelp1.a33*invacorr3.a24);
-            const double a21=-(velp1.x*invacorr3.a31 + gradvelp1.a11*invacorr3.a32 + gradvelp1.a12*invacorr3.a33 + gradvelp1.a13*invacorr3.a34);
-            const double a22=-(velp1.y*invacorr3.a31 + gradvelp1.a21*invacorr3.a32 + gradvelp1.a22*invacorr3.a33 + gradvelp1.a23*invacorr3.a34);
-            const double a23=-(velp1.z*invacorr3.a31 + gradvelp1.a31*invacorr3.a32 + gradvelp1.a32*invacorr3.a33 + gradvelp1.a33*invacorr3.a34);
-            const double a31=-(velp1.x*invacorr3.a41 + gradvelp1.a11*invacorr3.a42 + gradvelp1.a12*invacorr3.a43 + gradvelp1.a13*invacorr3.a44);
-            const double a32=-(velp1.y*invacorr3.a41 + gradvelp1.a21*invacorr3.a42 + gradvelp1.a22*invacorr3.a43 + gradvelp1.a23*invacorr3.a44);
-            const double a33=-(velp1.z*invacorr3.a41 + gradvelp1.a31*invacorr3.a42 + gradvelp1.a32*invacorr3.a43 + gradvelp1.a33*invacorr3.a44);
+            const double velghost_x=velp1.x*imtacorr3.a11 + gradvelp1.a11*imtacorr3.a12 + gradvelp1.a12*imtacorr3.a13 + gradvelp1.a13*imtacorr3.a14;
+            const double velghost_y=velp1.y*imtacorr3.a11 + gradvelp1.a21*imtacorr3.a12 + gradvelp1.a22*imtacorr3.a13 + gradvelp1.a23*imtacorr3.a14;
+            const double velghost_z=velp1.z*imtacorr3.a11 + gradvelp1.a31*imtacorr3.a12 + gradvelp1.a32*imtacorr3.a13 + gradvelp1.a33*imtacorr3.a14;
+            const double a11=-(velp1.x*imtacorr3.a21 + gradvelp1.a11*imtacorr3.a22 + gradvelp1.a12*imtacorr3.a23 + gradvelp1.a13*imtacorr3.a24);
+            const double a12=-(velp1.y*imtacorr3.a21 + gradvelp1.a21*imtacorr3.a22 + gradvelp1.a22*imtacorr3.a23 + gradvelp1.a23*imtacorr3.a24);
+            const double a13=-(velp1.z*imtacorr3.a21 + gradvelp1.a31*imtacorr3.a22 + gradvelp1.a32*imtacorr3.a23 + gradvelp1.a33*imtacorr3.a24);
+            const double a21=-(velp1.x*imtacorr3.a31 + gradvelp1.a11*imtacorr3.a32 + gradvelp1.a12*imtacorr3.a33 + gradvelp1.a13*imtacorr3.a34);
+            const double a22=-(velp1.y*imtacorr3.a31 + gradvelp1.a21*imtacorr3.a32 + gradvelp1.a22*imtacorr3.a33 + gradvelp1.a23*imtacorr3.a34);
+            const double a23=-(velp1.z*imtacorr3.a31 + gradvelp1.a31*imtacorr3.a32 + gradvelp1.a32*imtacorr3.a33 + gradvelp1.a33*imtacorr3.a34);
+            const double a31=-(velp1.x*imtacorr3.a41 + gradvelp1.a11*imtacorr3.a42 + gradvelp1.a12*imtacorr3.a43 + gradvelp1.a13*imtacorr3.a44);
+            const double a32=-(velp1.y*imtacorr3.a41 + gradvelp1.a21*imtacorr3.a42 + gradvelp1.a22*imtacorr3.a43 + gradvelp1.a23*imtacorr3.a44);
+            const double a33=-(velp1.z*imtacorr3.a41 + gradvelp1.a31*imtacorr3.a42 + gradvelp1.a32*imtacorr3.a43 + gradvelp1.a33*imtacorr3.a44);
             velrhopfinal.x=float(velghost_x + a11*dpos.x + a21*dpos.y + a31*dpos.z);
             velrhopfinal.y=float(velghost_y + a12*dpos.x + a22*dpos.y + a32*dpos.z);
             velrhopfinal.z=float(velghost_z + a13*dpos.x + a23*dpos.y + a33*dpos.z);
@@ -253,7 +253,7 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Single
   #endif
   for(int p=0;p<n;p++){
     const unsigned p1=(unsigned)inoutpart[p];
-    if(!CODE_IsFluidInout(code[p1]))Run_Exceptioon("InOut particle is invalid.");
+    if(!CODE_IsFluidInout(code[p1]))Run_Exceptioon("InOut particle is imtalid.");
     const unsigned izone=CODE_GetIzoneFluidInout(code[p1]);
     const byte cfg=cfgzone[izone];
     const bool computerhop=(JSphInOutZone::GetConfigRhopMode(cfg)==InRhop_Extrapolated);
@@ -346,22 +346,22 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Single
       if(sim2d){
         const double determ=fmath::Determinant3x3(a_corr2);
         if(fabs(determ)>=determlimit){//-Use 1e-3f (first_order) or 1e+3f (zeroth_order).
-          const tmatrix3d invacorr2=fmath::InverseMatrix3x3(a_corr2,determ);    //CHECKED
+          const tmatrix3d imtacorr2=fmath::ImterseMatrix3x3(a_corr2,determ);    //CHECKED
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE INFLOW OR OUTFLOW PARTICLES.
           if(computerhop){
-            const float rhoghost=float(invacorr2.a11*rhopp1 + invacorr2.a12*gradrhopp1.x + invacorr2.a13*gradrhopp1.z);
-            const float grx=    -float(invacorr2.a21*rhopp1 + invacorr2.a22*gradrhopp1.x + invacorr2.a23*gradrhopp1.z);
-            const float grz=    -float(invacorr2.a31*rhopp1 + invacorr2.a32*gradrhopp1.x + invacorr2.a33*gradrhopp1.z);
+            const float rhoghost=float(imtacorr2.a11*rhopp1 + imtacorr2.a12*gradrhopp1.x + imtacorr2.a13*gradrhopp1.z);
+            const float grx=    -float(imtacorr2.a21*rhopp1 + imtacorr2.a22*gradrhopp1.x + imtacorr2.a23*gradrhopp1.z);
+            const float grz=    -float(imtacorr2.a31*rhopp1 + imtacorr2.a32*gradrhopp1.x + imtacorr2.a33*gradrhopp1.z);
             velrhopfinal.w=(rhoghost + grx*dpos.x + grz*dpos.z);
           }
           //-GHOST NODE VELOCITY ARE MIRRORED BACK TO THE OUTFLOW PARTICLES.
           if(computevel){
-            const float velghost_x=float(invacorr2.a11*velp1.x + invacorr2.a12*gradvelp1.a11 + invacorr2.a13*gradvelp1.a13);
-            const float velghost_z=float(invacorr2.a11*velp1.z + invacorr2.a12*gradvelp1.a31 + invacorr2.a13*gradvelp1.a33);
-            const float a11=-float(invacorr2.a21*velp1.x + invacorr2.a22*gradvelp1.a11 + invacorr2.a23*gradvelp1.a13);
-            const float a13=-float(invacorr2.a21*velp1.z + invacorr2.a22*gradvelp1.a31 + invacorr2.a23*gradvelp1.a33);
-            const float a31=-float(invacorr2.a31*velp1.x + invacorr2.a32*gradvelp1.a11 + invacorr2.a33*gradvelp1.a13);
-            const float a33=-float(invacorr2.a31*velp1.z + invacorr2.a32*gradvelp1.a31 + invacorr2.a33*gradvelp1.a33);
+            const float velghost_x=float(imtacorr2.a11*velp1.x + imtacorr2.a12*gradvelp1.a11 + imtacorr2.a13*gradvelp1.a13);
+            const float velghost_z=float(imtacorr2.a11*velp1.z + imtacorr2.a12*gradvelp1.a31 + imtacorr2.a13*gradvelp1.a33);
+            const float a11=-float(imtacorr2.a21*velp1.x + imtacorr2.a22*gradvelp1.a11 + imtacorr2.a23*gradvelp1.a13);
+            const float a13=-float(imtacorr2.a21*velp1.z + imtacorr2.a22*gradvelp1.a31 + imtacorr2.a23*gradvelp1.a33);
+            const float a31=-float(imtacorr2.a31*velp1.x + imtacorr2.a32*gradvelp1.a11 + imtacorr2.a33*gradvelp1.a13);
+            const float a33=-float(imtacorr2.a31*velp1.z + imtacorr2.a32*gradvelp1.a31 + imtacorr2.a33*gradvelp1.a33);
             velrhopfinal.x=(velghost_x + a11*dpos.x + a31*dpos.z);
             velrhopfinal.z=(velghost_z + a13*dpos.x + a33*dpos.z);
             velrhopfinal.y=0;
@@ -379,29 +379,29 @@ template<bool sim2d,TpKernel tker> void JSphCpu::InteractionInOutExtrap_Single
       else{
         const double determ=fmath::Determinant4x4(a_corr3);
         if(fabs(determ)>=determlimit){
-          const tmatrix4d invacorr3=fmath::InverseMatrix4x4(a_corr3,determ);
+          const tmatrix4d imtacorr3=fmath::ImterseMatrix4x4(a_corr3,determ);
           //-GHOST NODE DENSITY IS MIRRORED BACK TO THE INFLOW OR OUTFLOW PARTICLES.
           if(computerhop){
-            const float rhoghost=float(invacorr3.a11*rhopp1 + invacorr3.a12*gradrhopp1.x + invacorr3.a13*gradrhopp1.y + invacorr3.a14*gradrhopp1.z);
-            const float grx=    -float(invacorr3.a21*rhopp1 + invacorr3.a22*gradrhopp1.x + invacorr3.a23*gradrhopp1.y + invacorr3.a24*gradrhopp1.z);
-            const float gry=    -float(invacorr3.a31*rhopp1 + invacorr3.a32*gradrhopp1.x + invacorr3.a33*gradrhopp1.y + invacorr3.a34*gradrhopp1.z);
-            const float grz=    -float(invacorr3.a41*rhopp1 + invacorr3.a42*gradrhopp1.x + invacorr3.a43*gradrhopp1.y + invacorr3.a44*gradrhopp1.z);
+            const float rhoghost=float(imtacorr3.a11*rhopp1 + imtacorr3.a12*gradrhopp1.x + imtacorr3.a13*gradrhopp1.y + imtacorr3.a14*gradrhopp1.z);
+            const float grx=    -float(imtacorr3.a21*rhopp1 + imtacorr3.a22*gradrhopp1.x + imtacorr3.a23*gradrhopp1.y + imtacorr3.a24*gradrhopp1.z);
+            const float gry=    -float(imtacorr3.a31*rhopp1 + imtacorr3.a32*gradrhopp1.x + imtacorr3.a33*gradrhopp1.y + imtacorr3.a34*gradrhopp1.z);
+            const float grz=    -float(imtacorr3.a41*rhopp1 + imtacorr3.a42*gradrhopp1.x + imtacorr3.a43*gradrhopp1.y + imtacorr3.a44*gradrhopp1.z);
             velrhopfinal.w=(rhoghost + grx*dpos.x + gry*dpos.y + grz*dpos.z);
           }
           //-GHOST NODE VELOCITY ARE MIRRORED BACK TO THE OUTFLOW PARTICLES.
           if(computevel){
-            const float velghost_x=float(invacorr3.a11*velp1.x + invacorr3.a12*gradvelp1.a11 + invacorr3.a13*gradvelp1.a12 + invacorr3.a14*gradvelp1.a13);
-            const float velghost_y=float(invacorr3.a11*velp1.y + invacorr3.a12*gradvelp1.a21 + invacorr3.a13*gradvelp1.a22 + invacorr3.a14*gradvelp1.a23);
-            const float velghost_z=float(invacorr3.a11*velp1.z + invacorr3.a12*gradvelp1.a31 + invacorr3.a13*gradvelp1.a32 + invacorr3.a14*gradvelp1.a33);
-            const float a11=      -float(invacorr3.a21*velp1.x + invacorr3.a22*gradvelp1.a11 + invacorr3.a23*gradvelp1.a12 + invacorr3.a24*gradvelp1.a13);
-            const float a12=      -float(invacorr3.a21*velp1.y + invacorr3.a22*gradvelp1.a21 + invacorr3.a23*gradvelp1.a22 + invacorr3.a24*gradvelp1.a23);
-            const float a13=      -float(invacorr3.a21*velp1.z + invacorr3.a22*gradvelp1.a31 + invacorr3.a23*gradvelp1.a32 + invacorr3.a24*gradvelp1.a33);
-            const float a21=      -float(invacorr3.a31*velp1.x + invacorr3.a32*gradvelp1.a11 + invacorr3.a33*gradvelp1.a12 + invacorr3.a34*gradvelp1.a13);
-            const float a22=      -float(invacorr3.a31*velp1.y + invacorr3.a32*gradvelp1.a21 + invacorr3.a33*gradvelp1.a22 + invacorr3.a34*gradvelp1.a23);
-            const float a23=      -float(invacorr3.a31*velp1.z + invacorr3.a32*gradvelp1.a31 + invacorr3.a33*gradvelp1.a32 + invacorr3.a34*gradvelp1.a33);
-            const float a31=      -float(invacorr3.a41*velp1.x + invacorr3.a42*gradvelp1.a11 + invacorr3.a43*gradvelp1.a12 + invacorr3.a44*gradvelp1.a13);
-            const float a32=      -float(invacorr3.a41*velp1.y + invacorr3.a42*gradvelp1.a21 + invacorr3.a43*gradvelp1.a22 + invacorr3.a44*gradvelp1.a23);
-            const float a33=      -float(invacorr3.a41*velp1.z + invacorr3.a42*gradvelp1.a31 + invacorr3.a43*gradvelp1.a32 + invacorr3.a44*gradvelp1.a33);
+            const float velghost_x=float(imtacorr3.a11*velp1.x + imtacorr3.a12*gradvelp1.a11 + imtacorr3.a13*gradvelp1.a12 + imtacorr3.a14*gradvelp1.a13);
+            const float velghost_y=float(imtacorr3.a11*velp1.y + imtacorr3.a12*gradvelp1.a21 + imtacorr3.a13*gradvelp1.a22 + imtacorr3.a14*gradvelp1.a23);
+            const float velghost_z=float(imtacorr3.a11*velp1.z + imtacorr3.a12*gradvelp1.a31 + imtacorr3.a13*gradvelp1.a32 + imtacorr3.a14*gradvelp1.a33);
+            const float a11=      -float(imtacorr3.a21*velp1.x + imtacorr3.a22*gradvelp1.a11 + imtacorr3.a23*gradvelp1.a12 + imtacorr3.a24*gradvelp1.a13);
+            const float a12=      -float(imtacorr3.a21*velp1.y + imtacorr3.a22*gradvelp1.a21 + imtacorr3.a23*gradvelp1.a22 + imtacorr3.a24*gradvelp1.a23);
+            const float a13=      -float(imtacorr3.a21*velp1.z + imtacorr3.a22*gradvelp1.a31 + imtacorr3.a23*gradvelp1.a32 + imtacorr3.a24*gradvelp1.a33);
+            const float a21=      -float(imtacorr3.a31*velp1.x + imtacorr3.a32*gradvelp1.a11 + imtacorr3.a33*gradvelp1.a12 + imtacorr3.a34*gradvelp1.a13);
+            const float a22=      -float(imtacorr3.a31*velp1.y + imtacorr3.a32*gradvelp1.a21 + imtacorr3.a33*gradvelp1.a22 + imtacorr3.a34*gradvelp1.a23);
+            const float a23=      -float(imtacorr3.a31*velp1.z + imtacorr3.a32*gradvelp1.a31 + imtacorr3.a33*gradvelp1.a32 + imtacorr3.a34*gradvelp1.a33);
+            const float a31=      -float(imtacorr3.a41*velp1.x + imtacorr3.a42*gradvelp1.a11 + imtacorr3.a43*gradvelp1.a12 + imtacorr3.a44*gradvelp1.a13);
+            const float a32=      -float(imtacorr3.a41*velp1.y + imtacorr3.a42*gradvelp1.a21 + imtacorr3.a43*gradvelp1.a22 + imtacorr3.a44*gradvelp1.a23);
+            const float a33=      -float(imtacorr3.a41*velp1.z + imtacorr3.a42*gradvelp1.a31 + imtacorr3.a43*gradvelp1.a32 + imtacorr3.a44*gradvelp1.a33);
             velrhopfinal.x=(velghost_x + a11*dpos.x + a21*dpos.y + a31*dpos.z);
             velrhopfinal.y=(velghost_y + a12*dpos.x + a22*dpos.y + a32*dpos.z);
             velrhopfinal.z=(velghost_z + a13*dpos.x + a23*dpos.y + a33*dpos.z);
@@ -442,7 +442,7 @@ template<TpKernel tker> void JSphCpu::Interaction_InOutExtrapT(byte doublemode
     if(Simulate2D)InteractionInOutExtrap_Double<true ,tker> (inoutcount,inoutpart,cfgzone,planes,width,dirdata,determlimit,dvd,dcell,pos,code,idp,velrhop);
     else          InteractionInOutExtrap_Double<false,tker> (inoutcount,inoutpart,cfgzone,planes,width,dirdata,determlimit,dvd,dcell,pos,code,idp,velrhop);
   }
-  else Run_Exceptioon("Double mode calculation is invalid.");
+  else Run_Exceptioon("Double mode calculation is imtalid.");
 }
 
 //==============================================================================

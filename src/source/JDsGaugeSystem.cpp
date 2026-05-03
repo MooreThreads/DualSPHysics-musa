@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -47,7 +47,7 @@ JGaugeSystem::JGaugeSystem(int gpucount):Log(AppInfo.LogPtr())
   ,Cpu(gpucount==0),GpuCount(gpucount)
 {
   ClassName="JGaugeSystem";
-  if(unsigned(GpuCount)>MAXGPUS)Run_Exceptioon("Number of GPUs is invalid.");
+  if(unsigned(GpuCount)>MAXGPUS)Run_Exceptioon("Number of GPUs is imtalid.");
   Reset();
 }
 
@@ -103,7 +103,7 @@ bool JGaugeSystem::AllocatedMemoryGpu()const{
 /// Free GPU memory on gauges.
 //==============================================================================
 void JGaugeSystem::FreeMemoryGpu(int id){
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   //-Free gauges auxiliary memory on GPU.
   for(unsigned cg=0;cg<GetCount();cg++){
     Gauges[cg]->FreeGpuMemory(id);
@@ -272,7 +272,7 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
             case 2:  masslimit=CSP.massfluid*sxml->ReadElementFloat(ele,"masslimit","coef");  break;
             case 0:  masslimit=CSP.massfluid*(CSP.simulate2d? 0.4f: 0.5f);                        break;
           }
-          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is invalid.",masslimit),sxml->ErrGetFileRow(ele));
+          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is imtalid.",masslimit),sxml->ErrGetFileRow(ele));
           //-Reads pointdp.
           double pointdp=0;
           switch(sxml->CheckElementAttributes(ele,"pointdp","value coefdp",true,true)){
@@ -280,7 +280,7 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
             case 1:  pointdp=sxml->ReadElementFloat(ele,"pointdp","value");      break;
             case 2:  pointdp=CSP.dp*sxml->ReadElementFloat(ele,"pointdp","coefdp");  break;
           }
-          if(pointdp<=0)Run_ExceptioonFile(fun::PrintStr("The pointdp (%f) is invalid.",pointdp),sxml->ErrGetFileRow(ele));
+          if(pointdp<=0)Run_ExceptioonFile(fun::PrintStr("The pointdp (%f) is imtalid.",pointdp),sxml->ErrGetFileRow(ele));
           //-Reads point0 and point2.
           const tdouble3 pt0=sxml->ReadElementDouble3(ele,"point0");
           const tdouble3 pt2=sxml->ReadElementDouble3(ele,"point2");
@@ -298,7 +298,7 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
             case 2:  distlimit=float(CSP.dp*sxml->ReadElementFloat(ele,"distlimit","coefdp"));  break;
             case 3:  distlimit=float(CSP.kernelh*sxml->ReadElementFloat(ele,"distlimit","coefh"));   break;
           }
-          if(distlimit<=0)Run_ExceptioonFile(fun::PrintStr("The distlimit (%f) is invalid.",distlimit),sxml->ErrGetFileRow(ele));
+          if(distlimit<=0)Run_ExceptioonFile(fun::PrintStr("The distlimit (%f) is imtalid.",distlimit),sxml->ErrGetFileRow(ele));
           gau=AddGaugeMaxZ(name,cfg.computestart,cfg.computeend,cfg.computedt
             ,true,pt0,height,distlimit);
         }
@@ -331,7 +331,7 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
           string outdata=sxml->ReadElementStr(ele,"outputdata","value");
           outdata=JGaugeMesh::CorrectDataList(outdata);
           if(outdata.empty())Run_ExceptioonFile("No output data requested.",sxml->ErrGetFileRow(ele,"outputdata"));
-          if(outdata=="error")Run_ExceptioonFile("Output data requested is invalid.",sxml->ErrGetFileRow(ele,"outputdata"));
+          if(outdata=="error")Run_ExceptioonFile("Output data requested is imtalid.",sxml->ErrGetFileRow(ele,"outputdata"));
           unsigned tfmt=0;
           {
             string txdata=sxml->ReadElementStr(ele,"outputfmt","value",true,"csv");
@@ -341,7 +341,7 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
             for(unsigned c=0;c<nstr;c++)if(!vstr[c].empty()){
                    if(vstr[c]==jmsh::GetTpFormatKey(jmsh::TpFmtBin))tfmt|=jmsh::TpFmtBin;
               else if(vstr[c]==jmsh::GetTpFormatKey(jmsh::TpFmtCsv))tfmt|=jmsh::TpFmtCsv;
-              else Run_ExceptioonFile("The output format is invalid.",sxml->ErrGetFileRow(ele,"outputfmt"));
+              else Run_ExceptioonFile("The output format is imtalid.",sxml->ErrGetFileRow(ele,"outputfmt"));
             }
           }
           //-Reads buffersize.
@@ -361,12 +361,12 @@ void JGaugeSystem::ReadXml(const JXml* sxml,TiXmlElement* lis,const JSphMk* mkin
             case 2:  masslimit=CSP.massfluid*sxml->ReadElementFloat(ele,"masslimit","coef");  break;
             case 0:  masslimit=CSP.massfluid*(CSP.simulate2d? 0.4f: 0.5f);                        break;
           }
-          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is invalid.",masslimit),sxml->ErrGetFileRow(ele));
+          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is imtalid.",masslimit),sxml->ErrGetFileRow(ele));
           //-Creates gauge object.
           gau=AddGaugeMesh(name,cfg.computestart,cfg.computeend,cfg.computedt
             ,true,mesh,outdata,tfmt,buffersize,kclimit,kcdummy,masslimit);
         }  //<vs_meeshdat_end>
-        else Run_ExceptioonFile(fun::PrintStr("Gauge type \'%s\' is invalid.",cmd.c_str()),sxml->ErrGetFileRow(ele));
+        else Run_ExceptioonFile(fun::PrintStr("Gauge type \'%s\' is imtalid.",cmd.c_str()),sxml->ErrGetFileRow(ele));
         gau->SetSaveVtkPart(cfg.savevtkpart);
         //gau->ConfigComputeTiming(cfg.computestart,cfg.computeend,cfg.computedt);
         gau->ConfigOutputTiming (cfg.output,cfg.outputstart,cfg.outputend,cfg.outputdt);
@@ -480,7 +480,7 @@ JGaugeForce* JGaugeSystem::AddGaugeForce(std::string name,double computestart
   const JSphMkBlock* mkb=mkinfo->Mkblock(cmk);
   const TpParticles typeparts=mkb->Type;
   if(typeparts!=TpPartFixed && typeparts!=TpPartMoving)
-    Run_Exceptioon(fun::PrintStr("Type of boundary particles (Mkbound=%u) is invalid. Only fixed or moving particles are allowed.",mkbound));
+    Run_Exceptioon(fun::PrintStr("Type of boundary particles (Mkbound=%u) is imtalid. Only fixed or moving particles are allowed.",mkbound));
   const unsigned idbegin=mkb->Begin;
   const unsigned count=mkb->Count;
   const typecode code=mkb->Code;
@@ -623,7 +623,7 @@ void JGaugeSystem::ConfigArraysGpu(int id,const agdouble2* posxy
   ,const agdouble* posz,const agtypecode* code,const aguint* idp
   ,const agfloat4* velrho)
 {
-  if(id>=GpuCount)Run_Exceptioon("Id is invalid.");
+  if(id>=GpuCount)Run_Exceptioon("Id is imtalid.");
   DataGpu[id].ConfigArrays(posxy,posz,code,idp,velrho);
 }
 

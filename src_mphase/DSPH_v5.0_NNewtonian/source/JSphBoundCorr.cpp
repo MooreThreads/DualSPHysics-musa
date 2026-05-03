@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -262,18 +262,18 @@ void JSphBoundCorr::ReadXml(const JXml *sxml,TiXmlElement* lis){
         else if(autodirtx=="right" )autodir=JSphBoundCorrZone::DIR_Right;
         else if(autodirtx=="front" )autodir=JSphBoundCorrZone::DIR_Front;
         else if(autodirtx=="back"  )autodir=JSphBoundCorrZone::DIR_Back;
-        if(autodir==JSphBoundCorrZone::DIR_None)sxml->ErrReadElement(ele,"autoconfig",false,"Direction label is invalid.");
+        if(autodir==JSphBoundCorrZone::DIR_None)sxml->ErrReadElement(ele,"autoconfig",false,"Direction label is imtalid.");
       }
       else if(autolimitpoint){
         direction=sxml->ReadElementDouble3(ele,"direction");
-        if(direction==TDouble3(0))sxml->ErrReadElement(ele,"direction",false,"Direction vector is invalid.");
+        if(direction==TDouble3(0))sxml->ErrReadElement(ele,"direction",false,"Direction vector is imtalid.");
         else direction=fgeo::VecUnitary(direction);
         autodir=JSphBoundCorrZone::DIR_Defined;
         autodpfactor=sxml->ReadElementDouble(ele,"autolimitpoint","dpfactor");
       }
       else{
         direction=sxml->ReadElementDouble3(ele,"direction");
-        if(direction==TDouble3(0))sxml->ErrReadElement(ele,"direction",false,"Direction vector is invalid.");
+        if(direction==TDouble3(0))sxml->ErrReadElement(ele,"direction",false,"Direction vector is imtalid.");
         else direction=fgeo::VecUnitary(direction);
         limitpoint=sxml->ReadElementDouble3(ele,"limitpoint");
       }

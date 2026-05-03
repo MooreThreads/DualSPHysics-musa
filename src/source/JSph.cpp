@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -388,7 +388,7 @@ void JSph::ConfigDomainFixedValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainFixedMax.x=v;
   else if(keyend=="Ymax")CfgDomainFixedMax.y=v;
   else if(keyend=="Zmax")CfgDomainFixedMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -409,7 +409,7 @@ void JSph::ConfigDomainParticlesValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainParticlesMax.x=v;
   else if(keyend=="Ymax")CfgDomainParticlesMax.y=v;
   else if(keyend=="Zmax")CfgDomainParticlesMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -430,7 +430,7 @@ void JSph::ConfigDomainParticlesPrcValue(std::string key,double v){
   else if(keyend=="Xmax")CfgDomainParticlesPrcMax.x=v;
   else if(keyend=="Ymax")CfgDomainParticlesPrcMax.y=v;
   else if(keyend=="Zmax")CfgDomainParticlesPrcMax.z=v;
-  else Run_Exceptioon("Key for limit is invalid.");
+  else Run_Exceptioon("Key for limit is imtalid.");
 }
 
 //==============================================================================
@@ -438,8 +438,8 @@ void JSph::ConfigDomainParticlesPrcValue(std::string key,double v){
 //==============================================================================
 void JSph::ConfigDomainResize(std::string key,const JCaseEParms* eparms){
   const char axis=fun::StrLower(key)[0];
-  if(axis!='x' && axis!='y' && axis!='z')Run_Exceptioon("Axis value is invalid.");
-  if(key.substr(1,3)!="min" && key.substr(1,3)!="max")Run_Exceptioon("Key value is invalid.");
+  if(axis!='x' && axis!='y' && axis!='z')Run_Exceptioon("Axis value is imtalid.");
+  if(key.substr(1,3)!="min" && key.substr(1,3)!="max")Run_Exceptioon("Key value is imtalid.");
   if(key.substr(1,3)=="min"){
     JCaseEParms::JCaseEParmsPos ps=eparms->GetPosminValue(axis);
     switch(ps.mode){
@@ -1282,13 +1282,13 @@ void JSph::LoadCaseConfig(const JSphCfgRun* cfg){
       ,MkInfo,FtCount,FtObjs);
   } //<vs_outpaarts_end>
 
-  //-Checks invalid options for advanced shifting. //<vs_advshift_ini>
+  //-Checks imtalid options for advanced shifting. //<vs_advshift_ini>
   if(ShiftingAdv){
     if(TStep==STEP_Verlet)Run_Exceptioon("Advanced shifting is not allowed with Verlet.");
   } //<vs_advshift_end>
   
   //<vs_flexstruc_ini>
-  //-Checks invalid options for flexible structures.
+  //-Checks imtalid options for flexible structures.
   if(FlexStruc){
     if(PartBegin)   Run_Exceptioon("Simulation restart not allowed when flexible structures are used.");
     if(PeriActive)  Run_Exceptioon("Flexible structures are not allowed with periodic conditions.");
@@ -1314,11 +1314,11 @@ StDemData JSph::LoadDemData(bool checkdata,const JCasePartBlock* block)const{
   //-Checks necessary values for collisions using DEM or Chrono.
   if(checkdata){
     const string objdesc=fun::PrintStr("Object mk=%u (mkbound=%u)",mk,mkbound);
-    if(!block->ExistsSubValue("Kfric","value"))Run_Exceptioon(objdesc+" - Value of Kfric is invalid.");
-    //if(!block->ExistsSubValue("Sfric","value"))Run_Exceptioon(objdesc+" - Value of Sfric is invalid.");
-    if(!block->ExistsSubValue("Restitution_Coefficient","value"))Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is invalid.");
-    if(!block->ExistsSubValue("Young_Modulus","value"))Run_Exceptioon(objdesc+" - Value of Young_Modulus is invalid.");
-    if(!block->ExistsSubValue("PoissonRatio","value"))Run_Exceptioon(objdesc+" - Value of PoissonRatio is invalid.");
+    if(!block->ExistsSubValue("Kfric","value"))Run_Exceptioon(objdesc+" - Value of Kfric is imtalid.");
+    //if(!block->ExistsSubValue("Sfric","value"))Run_Exceptioon(objdesc+" - Value of Sfric is imtalid.");
+    if(!block->ExistsSubValue("Restitution_Coefficient","value"))Run_Exceptioon(objdesc+" - Value of Restitution_Coefficient is imtalid.");
+    if(!block->ExistsSubValue("Young_Modulus","value"))Run_Exceptioon(objdesc+" - Value of Young_Modulus is imtalid.");
+    if(!block->ExistsSubValue("PoissonRatio","value"))Run_Exceptioon(objdesc+" - Value of PoissonRatio is imtalid.");
   }
   //-Loads necessary values for collisions using DEM or Chrono.
   data.kfric=block->GetSubValueFloat("Kfric","value",true,FLT_MAX);
@@ -1585,7 +1585,7 @@ void JSph::VisuConfig(){
   //-StepAlgorithm. 
   Log->Print(fun::VarStr("StepAlgorithm",GetStepName(TStep)));
   ConfigInfo=ConfigInfo+sep+GetStepName(TStep);
-  if(TStep==STEP_None)Run_Exceptioon("StepAlgorithm value is invalid.");
+  if(TStep==STEP_None)Run_Exceptioon("StepAlgorithm value is imtalid.");
   if(TStep==STEP_Verlet){
     Log->Print(fun::VarStr("  VerletSteps",VerletSteps));
     ConfigInfo=ConfigInfo+sep+fun::PrintStr("(%d)",VerletSteps);
@@ -1876,7 +1876,7 @@ void JSph::FreePartsInit(){
 //==============================================================================
 void JSph::ConfigCellDivision(){
   if(CellMode!=CELLMODE_Full && CellMode!=CELLMODE_Half)
-    Run_Exceptioon("The CellMode is invalid.");
+    Run_Exceptioon("The CellMode is imtalid.");
   ScellDiv=(CellMode==CELLMODE_Full? 1: 2);
   Scell=KernelSize/ScellDiv;
   MovLimit=Scell*0.9f;
@@ -1903,11 +1903,11 @@ void JSph::SelecDomain(tuint3 celini,tuint3 celfin){
   DomCelFin=celfin;
   DomCells=DomCelFin-DomCelIni;
   if(DomCelIni.x>=Map_Cells.x || DomCelIni.y>=Map_Cells.y || DomCelIni.z>=Map_Cells.z )
-    Run_Exceptioon("DomCelIni is invalid.");
+    Run_Exceptioon("DomCelIni is imtalid.");
   if(DomCelFin.x>Map_Cells.x || DomCelFin.y>Map_Cells.y || DomCelFin.z>Map_Cells.z )
-    Run_Exceptioon("DomCelFin is invalid.");
+    Run_Exceptioon("DomCelFin is imtalid.");
   if(DomCells.x<1 || DomCells.y<1 || DomCells.z<1 )
-    Run_Exceptioon("The domain of cells is invalid.");
+    Run_Exceptioon("The domain of cells is imtalid.");
   //-Computes local domain limits.
   DomPosMin.x=Map_PosMin.x+(DomCelIni.x*Scell);
   DomPosMin.y=Map_PosMin.y+(DomCelIni.y*Scell);
@@ -1980,7 +1980,7 @@ void JSph::ConfigPosCellGpu(){
   //-Checks PosCellCode is enough for current simulation.
   if(nposcells.x>nx || nposcells.y>ny || nposcells.z>nz){
     Log->Printf("\n*** Attention ***");
-    string tx1="The static cell configuration for PosCell on GPU approach is invalid for the current domain";
+    string tx1="The static cell configuration for PosCell on GPU approach is imtalid for the current domain";
     string tx2="since the maximum number of cells for each axis is";
     Log->Printf("%s (%u x %u x %u cells), %s %u x %u x %u cells.",tx1.c_str()
       ,Map_Cells.x,Map_Cells.y,Map_Cells.z,tx2.c_str(),nx,ny,nz);
@@ -2009,7 +2009,7 @@ void JSph::ConfigPosCellGpu(){
     Log->Printf("    #define PSCEL1_MOVX %7u  //-Displacement to obaint X cell.",scells.y+scells.z);
     Log->Printf("    #define PSCEL1_MOVY %7u  //-Displacement to obaint Y cell.",scells.z);
     Log->Printf("  #else\n");
-    Run_Exceptioon("Current configuration for PosCell on GPU is invalid. More information above.");
+    Run_Exceptioon("Current configuration for PosCell on GPU is imtalid. More information above.");
   }
 }
 
@@ -2113,7 +2113,7 @@ void JSph::RestartCheckData(bool loadpsingle){
     const string filehead=fun::GetDirWithSlash(PartBeginDir)+parthead.GetFileName();
     //-Checks particle blocks information.
     const unsigned nmk=MkInfo->Size();
-    if(nmk!=parthead.MkBlockCount())Run_ExceptioonFile("Number of Mk blocks is invalid.",filehead);
+    if(nmk!=parthead.MkBlockCount())Run_ExceptioonFile("Number of Mk blocks is imtalid.",filehead);
     for(unsigned c=0;c<nmk;c++){
       const JSphMkBlock* pmk=MkInfo->Mkblock(c);
       const JPartDataHeadMkBlock& mbk=parthead.Mkblock(c);
@@ -2601,13 +2601,13 @@ void JSph::FtComputeAceVel(double dt,bool predictor,bool saveftvalues
         const tmatrix3f frot=fmath::RotMatrix3x3(fang);
         //-Compute the inertia tensor by rotating the initial tensor to the current orientation I=(R*I_0)*R^T.
         inert=fmath::MulMatrix3x3(fmath::MulMatrix3x3(frot,inert),fmath::TrasMatrix3x3(frot));
-        //-Calculates the inverse of the inertia matrix to compute the I^-1 * L= W
-        const tmatrix3f invinert=fmath::InverseMatrix3x3(inert);
-        //-Calculate total angular acceleration using invinert.
+        //-Calculates the imterse of the inertia matrix to compute the I^-1 * L= W
+        const tmatrix3f imtinert=fmath::ImterseMatrix3x3(inert);
+        //-Calculate total angular acceleration using imtinert.
         const tfloat3 forceang=fforceang + eforceang; //-Fluid angular force + external angular force.
-        aceang.x=(forceang.x*invinert.a11+forceang.y*invinert.a12+forceang.z*invinert.a13);
-        aceang.y=(forceang.x*invinert.a21+forceang.y*invinert.a22+forceang.z*invinert.a23);
-        aceang.z=(forceang.x*invinert.a31+forceang.y*invinert.a32+forceang.z*invinert.a33);
+        aceang.x=(forceang.x*imtinert.a11+forceang.y*imtinert.a12+forceang.z*imtinert.a13);
+        aceang.y=(forceang.x*imtinert.a21+forceang.y*imtinert.a22+forceang.z*imtinert.a23);
+        aceang.z=(forceang.x*imtinert.a31+forceang.y*imtinert.a32+forceang.z*imtinert.a33);
       }
 
       //-Saves computed floating data for FloatingInfo file.
@@ -2755,7 +2755,7 @@ void JSph::ConfigSaveData(unsigned piece,unsigned pieces,std::string div
     else if(div=="X")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_X);
     else if(div=="Y")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_Y);
     else if(div=="Z")DataBi4->ConfigSimDiv(JPartDataBi4::DIV_Z);
-    else Run_Exceptioon("The division configuration is invalid.");
+    else Run_Exceptioon("The division configuration is imtalid.");
     if(SvData&SDAT_Binx)Log->AddFileInfo(DirDataOut+"Part_????.bi4","Binary file with particle data in different instants.");
     if(SvData&SDAT_Info)Log->AddFileInfo(DirDataOut+"PartInfo.ibi4","Binary file with execution information for each instant (input for PartInfo program).");
   }
@@ -3043,9 +3043,9 @@ void JSph::SaveRunPartsCsvFinal()const{
     scsv << "# NpbSim:  Number of fixed and moving particles (includes periodic particles)." << jcsv::Endl();
     scsv << "# NpfSim:  Number of fluid and floating particles (includes periodic particles)." << jcsv::Endl();
     scsv << "# NpNormal:  Total number of particles without periodic particles." << jcsv::Endl();
-    scsv << "# NpOutPos:  Number of excluded particles due to invalid position." << jcsv::Endl();
-    scsv << "# NpOutRho:  Number of excluded particles due to invalid density." << jcsv::Endl();
-    scsv << "# NpOutMov:  Number of excluded particles due to invalid movement." << jcsv::Endl();
+    scsv << "# NpOutPos:  Number of excluded particles due to imtalid position." << jcsv::Endl();
+    scsv << "# NpOutRho:  Number of excluded particles due to imtalid density." << jcsv::Endl();
+    scsv << "# NpOutMov:  Number of excluded particles due to imtalid movement." << jcsv::Endl();
     scsv << "# DtMin [s]:  Minimum value of Dt since the previous PART." << jcsv::Endl();
     scsv << "# DtMax [s]:  Maximum value of Dt since the previous PART." << jcsv::Endl();
     scsv << "# MemCPU [MiB]:  Current CPU memory allocated (only includes the most memory intensive objects)." << jcsv::Endl();

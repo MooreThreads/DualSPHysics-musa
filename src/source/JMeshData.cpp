@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -140,8 +140,8 @@ void JMeshData::SetMulData(std::string varlist,double v2){
       Arrays->SetMulArrayData(ca,' ',v2);
     }
   }
-  const unsigned nv=unsigned(names.size());
-  for(unsigned cv=0;cv<nv;cv++){
+  const unsigned mt=unsigned(names.size());
+  for(unsigned cv=0;cv<mt;cv++){
     string namecc=names[cv];
     const string name=fun::StrSplit(".",namecc);
     const char namec=(namecc.size()>=1? namecc[0]: ' ') ;
@@ -169,8 +169,8 @@ void JMeshData::SetAddData(std::string varlist,double v2){
       Arrays->SetAddArrayData(ca,' ',v2);
     }
   }
-  const unsigned nv=unsigned(names.size());
-  for(unsigned cv=0;cv<nv;cv++){
+  const unsigned mt=unsigned(names.size());
+  for(unsigned cv=0;cv<mt;cv++){
     string namecc=names[cv];
     const string name=fun::StrSplit(".",namecc);
     const char namec=(namecc.size()>=1? namecc[0]: ' ') ;
@@ -369,7 +369,7 @@ unsigned JMeshData::GetVarCount()const{
 /// Returns name of requested variable in Arrays object.
 //==============================================================================
 std::string JMeshData::GetVarName(unsigned idx)const{
-  if(idx>=Arrays->Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Arrays->Count())Run_Exceptioon("Array idx is imtalid.");
   return(Arrays->GetArrayCte(idx).keyname);
 }
 
@@ -377,7 +377,7 @@ std::string JMeshData::GetVarName(unsigned idx)const{
 /// Returns tag of requested variable in Arrays object.
 //==============================================================================
 int JMeshData::GetVarTag(unsigned idx)const{
-  if(idx>=Arrays->Count())Run_Exceptioon("Array idx is invalid.");
+  if(idx>=Arrays->Count())Run_Exceptioon("Array idx is imtalid.");
   return(Arrays->GetArrayCte(idx).tag);
 }
 

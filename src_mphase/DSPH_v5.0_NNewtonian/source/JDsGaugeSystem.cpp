@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -74,7 +74,7 @@ void JGaugeSystem::Reset(){
   for(unsigned c=0;c<Gauges.size();c++)delete Gauges[c];
   Gauges.clear();
  #ifdef _WITHGPU
-  if(AuxMemoryg)cudaFree(AuxMemoryg); AuxMemoryg=NULL;
+  if(AuxMemoryg)musaFree(AuxMemoryg); AuxMemoryg=NULL;
  #endif
 }
 
@@ -231,7 +231,7 @@ void JGaugeSystem::ReadXml(const JXml *sxml,TiXmlElement* lis,const JSphMk* mkin
             case 2:  masslimit=CSP.massfluid*sxml->ReadElementFloat(ele,"masslimit","coef");  break;
             case 0:  masslimit=CSP.massfluid*(CSP.simulate2d? 0.4f: 0.5f);                        break;
           }
-          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is invalid.",masslimit),sxml->ErrGetFileRow(ele));
+          if(masslimit<=0)Run_ExceptioonFile(fun::PrintStr("The masslimit (%f) is imtalid.",masslimit),sxml->ErrGetFileRow(ele));
           //-Reads pointdp.
           double pointdp=0;
           switch(sxml->CheckElementAttributes(ele,"pointdp","value coefdp",true,true)){
@@ -239,7 +239,7 @@ void JGaugeSystem::ReadXml(const JXml *sxml,TiXmlElement* lis,const JSphMk* mkin
             case 1:  pointdp=sxml->ReadElementFloat(ele,"pointdp","value");      break;
             case 2:  pointdp=CSP.dp*sxml->ReadElementFloat(ele,"pointdp","coefdp");  break;
           }
-          if(pointdp<=0)Run_ExceptioonFile(fun::PrintStr("The pointdp (%f) is invalid.",pointdp),sxml->ErrGetFileRow(ele));
+          if(pointdp<=0)Run_ExceptioonFile(fun::PrintStr("The pointdp (%f) is imtalid.",pointdp),sxml->ErrGetFileRow(ele));
           //-Reads point0 and point2.
           const tdouble3 pt0=sxml->ReadElementDouble3(ele,"point0");
           const tdouble3 pt2=sxml->ReadElementDouble3(ele,"point2");
@@ -256,14 +256,14 @@ void JGaugeSystem::ReadXml(const JXml *sxml,TiXmlElement* lis,const JSphMk* mkin
             case 2:  distlimit=float(CSP.dp*sxml->ReadElementFloat(ele,"distlimit","coefdp"));  break;
             case 3:  distlimit=float(CSP.kernelh *sxml->ReadElementFloat(ele,"distlimit","coefh"));   break;
           }
-          if(distlimit<=0)Run_ExceptioonFile(fun::PrintStr("The distlimit (%f) is invalid.",distlimit),sxml->ErrGetFileRow(ele));
+          if(distlimit<=0)Run_ExceptioonFile(fun::PrintStr("The distlimit (%f) is imtalid.",distlimit),sxml->ErrGetFileRow(ele));
           gau=AddGaugeMaxZ(name,cfg.computestart,cfg.computeend,cfg.computedt,pt0,height,distlimit);
         }
         else if(cmd=="force"){
           const word mkbound=(word)sxml->ReadElementUnsigned(ele,"target","mkbound");
           gau=AddGaugeForce(name,cfg.computestart,cfg.computeend,cfg.computedt,mkinfo,mkbound);
         }
-        else Run_ExceptioonFile(fun::PrintStr("Gauge type \'%s\' is invalid.",cmd.c_str()),sxml->ErrGetFileRow(ele));
+        else Run_ExceptioonFile(fun::PrintStr("Gauge type \'%s\' is imtalid.",cmd.c_str()),sxml->ErrGetFileRow(ele));
         gau->SetSaveVtkPart(cfg.savevtkpart);
         //gau->ConfigComputeTiming(cfg.computestart,cfg.computeend,cfg.computedt);
         gau->ConfigOutputTiming (cfg.output,cfg.outputstart,cfg.outputend,cfg.outputdt);
@@ -342,7 +342,7 @@ JGaugeForce* JGaugeSystem::AddGaugeForce(std::string name,double computestart
   if(cmk>=mkinfo->Size())Run_Exceptioon(fun::PrintStr("Error loading boundary objects. Mkbound=%u is unknown.",mkbound));
   const JSphMkBlock* mkb=mkinfo->Mkblock(cmk);
   const TpParticles typeparts=mkb->Type;
-  if(typeparts!=TpPartFixed && typeparts!=TpPartMoving)Run_Exceptioon(fun::PrintStr("Type of boundary particles (Mkbound=%u) is invalid. Only fixed or moving particles are allowed.",mkbound));
+  if(typeparts!=TpPartFixed && typeparts!=TpPartMoving)Run_Exceptioon(fun::PrintStr("Type of boundary particles (Mkbound=%u) is imtalid. Only fixed or moving particles are allowed.",mkbound));
   const unsigned idbegin=mkb->Begin;
   const unsigned count=mkb->Count;
   const typecode code=mkb->Code;
@@ -481,7 +481,7 @@ void JGaugeSystem::CalculeGpu(double timestep,const StDivDataGpu &dvd
   ,bool saveinput)
 {
   //-Allocates GPU memory.
-  if(!AuxMemoryg)fcuda::Malloc(&AuxMemoryg,1);
+  if(!AuxMemoryg)fmusa::Malloc(&AuxMemoryg,1);
   //-Compute measures.
   const unsigned ng=GetCount();
   for(unsigned cg=0;cg<ng;cg++){
@@ -502,7 +502,7 @@ void JGaugeSystem::CalculeLastInputGpu(std::string gaugename){
   if(idx==UINT_MAX)Run_Exceptioon(fun::PrintStr("Requested gauge \'%s\' is missing.",gaugename.c_str()));
   if(!InputGpu.ready)Run_Exceptioon(fun::PrintStr("Input state to compute gauge \'%s\' is not available.",gaugename.c_str()));
   //-Allocates GPU memory.
-  if(!AuxMemoryg)fcuda::Malloc(&AuxMemoryg,1);
+  if(!AuxMemoryg)fmusa::Malloc(&AuxMemoryg,1);
   const StInputGpu &s=InputGpu;
   Gauges[idx]->CalculeGpu(s.timestep,s.dvd,s.npbok,s.npb,s.np,s.posxy,s.posz,s.code,s.idp,s.velrhop,AuxMemoryg);
 }

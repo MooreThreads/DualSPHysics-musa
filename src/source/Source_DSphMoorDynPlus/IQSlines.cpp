@@ -52,7 +52,7 @@ int IQSlines::Catenary(double XF,double ZF,double L,double EA,double W,double CB
 	double EA; // in -Extensional stiffness of line (N)
 	double W;  // in -Weight of line in fluid per unit length (N/m)
 	double CB; // in -Coefficient of seabed static friction drag (a negative value indicates no seabed) (-)
-	double Tol;// in -Convergence tolerance within Newton-Raphson iteration specified as a fraction of tension (-)
+	double Tol;// in -Comtergence tolerance within Newton-Raphson iteration specified as a fraction of tension (-)
 	double HF; // out-Effective horizontal tension in line at the fairlead (N)
 	double VF; // out-Effective vertical tension in line at the fairlead (N)
 	double HA; // out-Effective horizontal tension in line at the anchor   (N)
@@ -84,7 +84,7 @@ int IQSlines::Catenary(double XF,double ZF,double L,double EA,double W,double CB
 	const double WEA=W*EA;
 	const double LOvrEA=L/EA;
 	const double CBOvrEA=CB/EA;
-	//- Smaller tolerances may take more iterations, so choose a maximum inversely proportional to the tolerance
+	//- Smaller tolerances may take more iterations, so choose a maximum imtersely proportional to the tolerance
 	const int MaxIter=int(1.0/Tol);
 
 	//- More initialization
@@ -212,20 +212,20 @@ int IQSlines::Catenary(double XF,double ZF,double L,double EA,double W,double CB
 		dHF=(-dZFdVF*EXF+dXFdVF*EZF)/DET;  //  ! This is the incremental change in horizontal tension at the fairlead as predicted by Newton-Raphson
 		dVF=(dZFdHF*EXF-dXFdHF*EZF)/DET;  //  ! This is the incremental change in vertical   tension at the fairlead as predicted by Newton-Raphson
 
-		dHF=dHF*(1.0-Tol*I);           // ! Reduce dHF by factor (between 1 at I=1 and 0 at I=MaxIter) that reduces linearly with iteration count to ensure that we converge on a solution even in the case were we obtain a nonconvergent cycle about the correct solution (this happens, for example, if we jump to quickly between a taut and slack catenary)
-		dVF=dVF*(1.0-Tol*I);           // ! Reduce dHF by factor (between 1 at I=1 and 0 at I=MaxIter) that reduces linearly with iteration count to ensure that we converge on a solution even in the case were we obtain a nonconvergent cycle about the correct solution (this happens, for example, if we jump to quickly between a taut and slack catenary)
+		dHF=dHF*(1.0-Tol*I);           // ! Reduce dHF by factor (between 1 at I=1 and 0 at I=MaxIter) that reduces linearly with iteration count to ensure that we comterge on a solution even in the case were we obtain a noncomtergent cycle about the correct solution (this happens, for example, if we jump to quickly between a taut and slack catenary)
+		dVF=dVF*(1.0-Tol*I);           // ! Reduce dHF by factor (between 1 at I=1 and 0 at I=MaxIter) that reduces linearly with iteration count to ensure that we comterge on a solution even in the case were we obtain a noncomtergent cycle about the correct solution (this happens, for example, if we jump to quickly between a taut and slack catenary)
 
 		dHF=max(dHF,(Tol-1.0)*HF);   //! To avoid an ill-conditioned situation, make sure HF does not go less than or equal to zero by having a lower limit of Tol*HF [NOTE: the value of dHF=( Tol-1.0 )*HF comes from: HF=HF+dHF=Tol*HF when dHF=( Tol-1.0 )*HF]
-		// Check if we have converged on a solution, or restart the iteration, or
+		// Check if we have comterged on a solution, or restart the iteration, or
 		//   Abort if we cannot find a solution:
 
-		if((abs(dHF)<=abs(Tol*HF)) && (abs(dVF)<=abs(Tol*VF))) { // .TRUE. if we have converged; stop iterating! [The converge tolerance, Tol, is a fraction of tension]
-			 //cout << "converged" << endl;
+		if((abs(dHF)<=abs(Tol*HF)) && (abs(dVF)<=abs(Tol*VF))) { // .TRUE. if we have comterged; stop iterating! [The comterge tolerance, Tol, is a fraction of tension]
+			 //cout << "comterged" << endl;
 			break;
 		}
 
 		else if((I==MaxIter) && (FirstIter)) {  // .TRUE. if we've iterated MaxIter-times for the first time, try a new set of ICs;
-			/*  ! Perhaps we failed to converge because our initial guess was too far off.
+			/*  ! Perhaps we failed to comterge because our initial guess was too far off.
 			!   (This could happen, for example, while linearizing a model via large
 			!   perturbations in the DOFs.)  Instead, use starting values documented in:
 			!   Peyrot, Alain H. and Goulois, A. M., "Analysis Of Cable Structures,"
@@ -255,7 +255,7 @@ int IQSlines::Catenary(double XF,double ZF,double L,double EA,double W,double CB
 		}
 
 		else if((I==MaxIter) && (!FirstIter)) { // .TRUE. if we've iterated as much as we can take without finding a solution; Abort
-			Log->PrintfWarning("Warning from Catenary:: Iteration not convergent. Cannot solve quasi-static mooring line solution. Check ILine %d.",lineid);
+			Log->PrintfWarning("Warning from Catenary:: Iteration not comtergent. Cannot solve quasi-static mooring line solution. Check ILine %d.",lineid);
 			return -1;
 		}
 

@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -33,7 +33,7 @@
 #include <vector>
 #include <climits>
 #ifdef _WITHGPU
-  #include <cuda_runtime_api.h>
+  #include <musa_runtime_api.h>
 #endif
 
 class JXml;
@@ -82,7 +82,7 @@ public:
 public:
   const unsigned Id;
   const TpOutputParts Type;
-  const bool Inverse;       ///<Inverse selection.
+  const bool Imterse;       ///<Imterse selection.
   const bool CombineAnd;    ///<Combine with result using AND (instead of OR).
   const byte BitResult;     ///<Bit to save result (0-7).
   const byte BitResultPrev; ///<Bit of previous result to combine (0-7).
@@ -93,9 +93,9 @@ public:
 
 public:
   JDsOutputPartsOp(unsigned id,TpOutputParts type
-    ,bool inverse,bool cmband,byte bitres,byte bitprev
+    ,bool imterse,bool cmband,byte bitres,byte bitprev
     ,unsigned ftid,unsigned ftmkb=UINT_MAX,tdouble3 ftcen=TDouble3(0))
-    :Id(id),Type(type),Inverse(inverse),CombineAnd(cmband)
+    :Id(id),Type(type),Imterse(imterse),CombineAnd(cmband)
     ,BitResult(bitres),BitResultPrev(bitprev)
     ,FtFollowId(ftid),FtFollowMkb(ftmkb),FtFollowCen0(ftcen)
   { 
@@ -156,9 +156,9 @@ protected:
 
 public:
   JDsOutputPartsOp_GroupFin(unsigned id,bool selall
-    ,bool inverse,bool cmband,byte bitres,byte bitprev
+    ,bool imterse,bool cmband,byte bitres,byte bitprev
     ,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_GroupFin,inverse,cmband,bitres,bitprev,UINT_MAX)
+    :JDsOutputPartsOp(id,OPA_GroupFin,imterse,cmband,bitres,bitprev,UINT_MAX)
     ,SelAll(selall)
   { ReadXmlExtra(sxml,ele); } 
   void Reset(){}
@@ -188,10 +188,10 @@ protected:
   tdouble3 PosMax;
 
 public:
-  JDsOutputPartsOp_Pos(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Pos(unsigned id,bool imterse,bool cmband
     ,byte bitres,unsigned ftid,unsigned ftmkb,tdouble3 ftcen
     ,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_Pos,inverse,cmband,bitres,0
+    :JDsOutputPartsOp(id,OPA_Pos,imterse,cmband,bitres,0
       ,ftid,ftmkb,ftcen)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
@@ -223,10 +223,10 @@ protected:
   tplane3d Plane;
 
 public:
-  JDsOutputPartsOp_Plane(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Plane(unsigned id,bool imterse,bool cmband
     ,byte bitres,unsigned ftid,unsigned ftmkb,tdouble3 ftcen
     ,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_Plane,inverse,cmband,bitres,0
+    :JDsOutputPartsOp(id,OPA_Plane,imterse,cmband,bitres,0
       ,ftid,ftmkb,ftcen)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
@@ -256,10 +256,10 @@ protected:
   double Radius;
 
 public:
-  JDsOutputPartsOp_Sphere(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Sphere(unsigned id,bool imterse,bool cmband
     ,byte bitres,unsigned ftid,unsigned ftmkb,tdouble3 ftcen
     ,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_Sphere,inverse,cmband,bitres,0
+    :JDsOutputPartsOp(id,OPA_Sphere,imterse,cmband,bitres,0
       ,ftid,ftmkb,ftcen)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
@@ -293,10 +293,10 @@ protected:
   double Distance;
 
 public:
-  JDsOutputPartsOp_Cylinder(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Cylinder(unsigned id,bool imterse,bool cmband
     ,byte bitres,unsigned ftid,unsigned ftmkb,tdouble3 ftcen
     ,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_Cylinder,inverse,cmband,bitres,0
+    :JDsOutputPartsOp(id,OPA_Cylinder,imterse,cmband,bitres,0
       ,ftid,ftmkb,ftcen)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
@@ -324,9 +324,9 @@ protected:
   byte Types;
 
 public:
-  JDsOutputPartsOp_Type(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Type(unsigned id,bool imterse,bool cmband
     ,byte bitres,const JXml* sxml,const TiXmlElement* ele)
-    :JDsOutputPartsOp(id,OPA_Type,inverse,cmband,bitres,0,UINT_MAX)
+    :JDsOutputPartsOp(id,OPA_Type,imterse,cmband,bitres,0,UINT_MAX)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
   void ReadXmlExtra(const JXml* sxml,const TiXmlElement* ele);
@@ -355,10 +355,10 @@ protected:
   const JSphMk* MkInfo;
 
 public:
-  JDsOutputPartsOp_Mk(unsigned id,bool inverse,bool cmband
+  JDsOutputPartsOp_Mk(unsigned id,bool imterse,bool cmband
     ,byte bitres,const JXml* sxml,const TiXmlElement* ele
     ,const JSphMk* mkinfo)
-    :JDsOutputPartsOp(id,OPA_Mk,inverse,cmband,bitres,0,UINT_MAX),MkInfo(mkinfo)
+    :JDsOutputPartsOp(id,OPA_Mk,imterse,cmband,bitres,0,UINT_MAX),MkInfo(mkinfo)
   { ReadXmlExtra(sxml,ele); } 
   void Reset();
   void ReadXmlExtra(const JXml* sxml,const TiXmlElement* ele);

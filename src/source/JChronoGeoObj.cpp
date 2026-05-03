@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -105,16 +105,16 @@ void JChronoGeoObj::SavesFileObj(std::string fname,byte normalmode
     //-Saves triangles and quads.
     if(normalmode<1 || normalmode>3)Run_ExceptioonFile("Normal mode is unknown.",fname);
     const bool svnormal=(normalmode==1 || normalmode==3);
-    const bool svinvert=(normalmode==2 || normalmode==3);
+    const bool svimtert=(normalmode==2 || normalmode==3);
     for(unsigned cs=0;cs<ntri;cs++){
       const tuint3 t=vtri[cs];
       if(svnormal)pf << fun::PrintStr("f %u %u %u",t.x+1,t.y+1,t.z+1) << endl;
-      if(svinvert)pf << fun::PrintStr("f %u %u %u",t.x+1,t.z+1,t.y+1) << endl;
+      if(svimtert)pf << fun::PrintStr("f %u %u %u",t.x+1,t.z+1,t.y+1) << endl;
     }
     for(unsigned cs=0;cs<nqua;cs++){
       const tuint4 t=vqua[cs];
       if(svnormal)pf << fun::PrintStr("f %u %u %u %u",t.x+1,t.y+1,t.z+1,t.w+1) << endl;
-      if(svinvert)pf << fun::PrintStr("f %u %u %u %u",t.x+1,t.w+1,t.z+1,t.y+1) << endl;
+      if(svimtert)pf << fun::PrintStr("f %u %u %u %u",t.x+1,t.w+1,t.z+1,t.y+1) << endl;
     }
     if(pf.fail())Run_ExceptioonFile("File writing failure.",fname);
     pf.close();

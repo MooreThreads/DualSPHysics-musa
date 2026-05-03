@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -64,8 +64,8 @@ void JOutputCsv::SaveCsv(std::string fname,const JDataArrays &arrays,std::string
   if(fun::GetExtension(fname).empty())FileName=fname=fun::AddExtension(fname,".csv");
   const char csvsep=(CsvSepComa? ',': ';');
   const unsigned nf=arrays.Count();
-  const unsigned nv=arrays.GetDataCount(true);
-  if(nv!=arrays.GetDataCount(false))Run_ExceptioonFile("The number of values in arrays is not the same.",fname);
+  const unsigned mt=arrays.GetDataCount(true);
+  if(mt!=arrays.GetDataCount(false))Run_ExceptioonFile("The number of values in arrays is not the same.",fname);
   if(CreatPath)fun::MkdirPath(fun::GetDirParent(fname));
   ofstream pf;
   pf.open(fname.c_str());
@@ -79,7 +79,7 @@ void JOutputCsv::SaveCsv(std::string fname,const JDataArrays &arrays,std::string
       const int dim=arrays.GetArrayDim(cf);
       if(dim==1)pf << keyname << units << csvsep;
       else if(dim==3)for(unsigned c=0;c<3;c++)pf << keyname << (c? (c==2? ".z": ".y"): ".x") << units << csvsep;
-      else Run_ExceptioonFile(fun::PrintStr("Dimension %d of array \'%s\' is invalid.",dim,keyname.c_str()),fname);
+      else Run_ExceptioonFile(fun::PrintStr("Dimension %d of array \'%s\' is imtalid.",dim,keyname.c_str()),fname);
     }
     pf << endl;
     //-Creates vector with output format of arrays.
@@ -88,11 +88,11 @@ void JOutputCsv::SaveCsv(std::string fname,const JDataArrays &arrays,std::string
       string fmt=arrays.GetArrayFmt(cf);
       const int dim=arrays.GetArrayDim(cf);
       if(dim==3)fmt=fmt+csvsep+fmt+csvsep+fmt;
-      else if(dim!=1)Run_ExceptioonFile(fun::PrintStr("Dimension %d of array \'%s\' is invalid.",dim,arrays.GetArrayCte(cf).keyname.c_str()),fname);
+      else if(dim!=1)Run_ExceptioonFile(fun::PrintStr("Dimension %d of array \'%s\' is imtalid.",dim,arrays.GetArrayCte(cf).keyname.c_str()),fname);
       outfmt.push_back(fmt);
     }
     //-Saves data.
-    for(unsigned cv=0;cv<nv;cv++){
+    for(unsigned cv=0;cv<mt;cv++){
       for(unsigned cf=0;cf<nf;cf++){
         const JDataArrays::StDataArray& ar=arrays.GetArrayCte(cf);
         string fmt=outfmt[cf];
@@ -106,7 +106,7 @@ void JOutputCsv::SaveCsv(std::string fname,const JDataArrays &arrays,std::string
           case TypeUint3:  { const tuint3   *v=(tuint3  *)ar.ptr;  values=fun::PrintStr(fmt.c_str(),v[cv].x,v[cv].y,v[cv].z)+csvsep; }break;
           case TypeFloat3: { const tfloat3  *v=(tfloat3 *)ar.ptr;  values=fun::PrintStr(fmt.c_str(),v[cv].x,v[cv].y,v[cv].z)+csvsep; }break;
           case TypeDouble3:{ const tdouble3 *v=(tdouble3*)ar.ptr;  values=fun::PrintStr(fmt.c_str(),v[cv].x,v[cv].y,v[cv].z)+csvsep; }break;
-          default: Run_ExceptioonFile(fun::PrintStr("Type of array \'%s\' is invalid.",TypeToStr(ar.type)),fname);
+          default: Run_ExceptioonFile(fun::PrintStr("Type of array \'%s\' is imtalid.",TypeToStr(ar.type)),fname);
         }
         pf << values;
       }
@@ -176,7 +176,7 @@ template<typename T> void JOutputCsv::CalculateStatsArray3(unsigned ndata,T *dat
 //  if(fun::GetExtension(fname).empty())FileName=fname=fun::AddExtension(fname,".csv");
 //  const char csvsep=(CsvSepComa? ',': ';');
 //  const unsigned nf=arrays.GetCount();
-//  const unsigned nv=arrays.GetDataCount();
+//  const unsigned mt=arrays.GetDataCount();
 //  if(CreateDirs)fun::MkdirPath(fun::GetDirParent(fname));
 //  ofstream pf;
 //  if(create)pf.open(fname.c_str());
@@ -215,7 +215,7 @@ template<typename T> void JOutputCsv::CalculateStatsArray3(unsigned ndata,T *dat
 //    //-Saves data.
 //    pf << fun::PrintStr("%u",part)+csvsep;
 //    pf << fun::PrintStr("%20.12E",timestep)+csvsep;
-//    pf << fun::PrintStr("%u",nv)+csvsep;
+//    pf << fun::PrintStr("%u",mt)+csvsep;
 //    for(unsigned cf=0;cf<nf;cf++){
 //      const JDataArray* ar=arrays.GetArray(cf);
 //      if(ar->GetPointer() && !ar->GetHidden()){
@@ -224,21 +224,21 @@ template<typename T> void JOutputCsv::CalculateStatsArray3(unsigned ndata,T *dat
 //        double vmin,vmax,vmea;
 //        tdouble4 vmin3,vmax3,vmea3;
 //        switch(ar->GetType()){
-//          case JDataArraysDef::TpChar:   { const char     *v=ar->GetPointerChar();     CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpUchar:  { const byte     *v=ar->GetPointerUchar();    CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpShort:  { const short    *v=ar->GetPointerShort();    CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpUshort: { const word     *v=ar->GetPointerUshort();   CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpInt:    { const int      *v=ar->GetPointerInt();      CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpUint:   { const unsigned *v=ar->GetPointerUint();     CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpLlong:  { const llong    *v=ar->GetPointerLlong();    CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpUllong: { const ullong   *v=ar->GetPointerUllong();   CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpFloat:  { const float    *v=ar->GetPointerFloat();    CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpDouble: { const double   *v=ar->GetPointerDouble();   CalculateStatsArray1(nv,v,vmin,vmax,vmea); }break;
-//          case JDataArraysDef::TpInt3:   { const tint3    *v=ar->GetPointerInt3();     CalculateStatsArray3(nv,v,vmin3,vmax3,vmea3); }break;
-//          case JDataArraysDef::TpUint3:  { const tuint3   *v=ar->GetPointerUint3();    CalculateStatsArray3(nv,v,vmin3,vmax3,vmea3); }break;
-//          case JDataArraysDef::TpFloat3: { const tfloat3  *v=ar->GetPointerFloat3();   CalculateStatsArray3(nv,v,vmin3,vmax3,vmea3); }break;
-//          case JDataArraysDef::TpDouble3:{ const tdouble3 *v=ar->GetPointerDouble3();  CalculateStatsArray3(nv,v,vmin3,vmax3,vmea3); }break;
-//          default: Run_Exceptioon("Type of array is invalid.");
+//          case JDataArraysDef::TpChar:   { const char     *v=ar->GetPointerChar();     CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpUchar:  { const byte     *v=ar->GetPointerUchar();    CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpShort:  { const short    *v=ar->GetPointerShort();    CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpUshort: { const word     *v=ar->GetPointerUshort();   CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpInt:    { const int      *v=ar->GetPointerInt();      CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpUint:   { const unsigned *v=ar->GetPointerUint();     CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpLlong:  { const llong    *v=ar->GetPointerLlong();    CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpUllong: { const ullong   *v=ar->GetPointerUllong();   CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpFloat:  { const float    *v=ar->GetPointerFloat();    CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpDouble: { const double   *v=ar->GetPointerDouble();   CalculateStatsArray1(mt,v,vmin,vmax,vmea); }break;
+//          case JDataArraysDef::TpInt3:   { const tint3    *v=ar->GetPointerInt3();     CalculateStatsArray3(mt,v,vmin3,vmax3,vmea3); }break;
+//          case JDataArraysDef::TpUint3:  { const tuint3   *v=ar->GetPointerUint3();    CalculateStatsArray3(mt,v,vmin3,vmax3,vmea3); }break;
+//          case JDataArraysDef::TpFloat3: { const tfloat3  *v=ar->GetPointerFloat3();   CalculateStatsArray3(mt,v,vmin3,vmax3,vmea3); }break;
+//          case JDataArraysDef::TpDouble3:{ const tdouble3 *v=ar->GetPointerDouble3();  CalculateStatsArray3(mt,v,vmin3,vmax3,vmea3); }break;
+//          default: Run_Exceptioon("Type of array is imtalid.");
 //        }
 //        if(!ar->IsTriple())pf << fun::PrintStr(fmt.c_str(),vmin,vmax,vmea)+csvsep;
 //        else{

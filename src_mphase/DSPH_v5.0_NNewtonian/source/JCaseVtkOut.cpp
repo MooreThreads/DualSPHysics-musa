@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -121,7 +121,7 @@ unsigned JCaseVtkOut::GetByFileName(std::string fname)const{
 /// Returns the requested file by number.
 //==============================================================================
 std::string JCaseVtkOut::GetFile(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Number of requested file name is invalid.");
+  if(idx>=Count())Run_Exceptioon("Number of requested file name is imtalid.");
   return(Files[idx]->File);
 }
 
@@ -129,7 +129,7 @@ std::string JCaseVtkOut::GetFile(unsigned idx)const{
 /// Returns the requested file by number.
 //==============================================================================
 std::string JCaseVtkOut::GetFileListMk(unsigned idx)const{
-  if(idx>=Count())Run_Exceptioon("Number of requested file info is invalid.");
+  if(idx>=Count())Run_Exceptioon("Number of requested file info is imtalid.");
   return(Files[idx]->GetMks());
 }
 
@@ -163,9 +163,9 @@ std::string JCaseVtkOut::GetListMkType(bool bound,const std::string &mks)const{
   std::vector<unsigned> values;
   JRangeFilter rg(mks);
   rg.GetValues(values);
-  const unsigned nv=unsigned(values.size());
+  const unsigned mt=unsigned(values.size());
   string txmks;
-  for(unsigned c=0;c<nv;c++){
+  for(unsigned c=0;c<mt;c++){
     const word v=word(values[c]);
     if(bound  && v>=MkBoundFirst)txmks=txmks+","+fun::UintStr(v-MkBoundFirst);//-For mkbound.
     if(!bound && v>=MkFluidFirst && v<MkBoundFirst)txmks=txmks+","+fun::UintStr(v-MkFluidFirst);//-For mkfluid.

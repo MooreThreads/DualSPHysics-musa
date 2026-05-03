@@ -31,7 +31,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 /// \file IConnection.cpp \brief Implements the class \ref IConnection.
 
 #include "IConnection.h"
-#include "IEnvironment.h"
+#include "IEmtironment.h"
 #include "ILine.h"
 #include "FunMoorDynPlus.h"
 #include "Functions.h"
@@ -165,7 +165,7 @@ void IConnection::AddLineToConnect(ILine* line) {
 ////==============================================================================
 //void IConnection::GetFnet(tdouble3& fnet_out) {
 //	fnet_out=Fnet;
-//	//fnet[2] += M[0][0]*(-env.g); // add weight  NO this is already in Fnet !!! (removed Oct 20)
+//	//fnet[2] += M[0][0]*(-emt.g); // add weight  NO this is already in Fnet !!! (removed Oct 20)
 //	// should it include inertial "force"?  i.e.	for(int J=0; J<3; J++)  fnet += M[I][J]*acceleration[J] 	
 //}
 
@@ -222,7 +222,7 @@ void IConnection::GetNetForceAndMass() {
 	// add Constant quantities for IConnection if applicable from input file
 	Fnet.x+=ForceIni.x;
 	Fnet.y+=ForceIni.y;
-	Fnet.z+=ForceIni.z+ConV*(Env->GetRho_w())*(Env->GetG())-ConM*(Env->GetG());
+	Fnet.z+=ForceIni.z+ConV*(Emt->GetRho_w())*(Emt->GetG())-ConM*(Emt->GetG());
 	M=M+ConM;
 }
 
@@ -302,12 +302,12 @@ void IConnection::DoRHS(const double* X,double* Xd,const double time) {
 
 			//cout << "ConRHS: m: " << M[0][0] << ", f: " << Fnet[0] << " " << Fnet[1] << " " << Fnet[2] << endl;
 			// add dynamic quantities for connection as specified in input file (feature added 2015/01/15)
-			Fnet.x-=0.5*(Env->GetRho_w())*Rd.x*abs(Rd.x)*ConCdA;
-			Fnet.y-=0.5*(Env->GetRho_w())*Rd.y*abs(Rd.y)*ConCdA;
-			Fnet.z-=0.5*(Env->GetRho_w())*Rd.z*abs(Rd.z)*ConCdA;
-			M=M+ConV*(Env->GetRho_w())*ConCa;
-			// invert node mass matrix
-			S=fmath::InverseMatrix3x3(M);// invert node mass matrix (written to S[3x3]) 
+			Fnet.x-=0.5*(Emt->GetRho_w())*Rd.x*abs(Rd.x)*ConCdA;
+			Fnet.y-=0.5*(Emt->GetRho_w())*Rd.y*abs(Rd.y)*ConCdA;
+			Fnet.z-=0.5*(Emt->GetRho_w())*Rd.z*abs(Rd.z)*ConCdA;
+			M=M+ConV*(Emt->GetRho_w())*ConCa;
+			// imtert node mass matrix
+			S=fmath::ImterseMatrix3x3(M);// imtert node mass matrix (written to S[3x3]) 
 			fmdp::UpdateStates(3,X,Xd,S,Fnet);
 		}
 	}else	Run_Exceptioon(fun::PrintStr("Wrong connection Type given. Something's not right.")); 

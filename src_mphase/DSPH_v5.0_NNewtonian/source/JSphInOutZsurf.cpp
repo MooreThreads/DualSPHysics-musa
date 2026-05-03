@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -168,7 +168,7 @@ TpInZsurfMode JSphInOutZsurf::ReadXml(const JXml *sxml,TiXmlElement* ele
         gaugesystem->CalculeLastInput(GaugeSwl->Name);
         UpdateZsurf(-1);
       }
-      else Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Initial Zsurf is invalid.",IdZone));
+      else Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Initial Zsurf is imtalid.",IdZone));
     }
   }
   ConfigZsurfResults();
@@ -216,8 +216,8 @@ void JSphInOutZsurf::ResetTimes(){
   delete[] CurrentZsurf; CurrentZsurf=NULL;
 #ifdef _WITHGPU
   if(!Cpu){
-    cudaFree(TimesZsurfg);    TimesZsurfg=NULL;
-    cudaFree(CurrentZsurfg);  CurrentZsurfg=NULL;
+    musaFree(TimesZsurfg);    TimesZsurfg=NULL;
+    musaFree(CurrentZsurfg);  CurrentZsurfg=NULL;
   }
 #endif
 }
@@ -265,7 +265,7 @@ void JSphInOutZsurf::FindTime(double timestep){
 //==============================================================================
 void JSphInOutZsurf::ComputeZsurfLine(bool forgauge,bool forceuniform){
   //-Computes reference points (only for horizontal direction).
-  if(fabs(Direction.z)>0.0001)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is invalid for Zsurf calulation. Only horizontal direction is valid.",IdZone));
+  if(fabs(Direction.z)>0.0001)Run_Exceptioon(fun::PrintStr("Inlet/outlet %d: Direction is imtalid for Zsurf calulation. Only horizontal direction is valid.",IdZone));
   if(CSP.simulate2d){
     GaugePt0=ZonePosMin;
     GaugePtz=ZonePosMax;
@@ -356,7 +356,7 @@ void JSphInOutZsurf::ConfigZsurfResults(){
       //-Nothing to do since CurrentZsurf (for CPU and GPU) and CurrentZsurfg (only for GPU) contains the zsurf results.
     }
     #ifdef _WITHGPU
-      if(!Cpu && CurrentZsurfg!=NULL)cudaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,cudaMemcpyDeviceToHost);
+      if(!Cpu && CurrentZsurfg!=NULL)musaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,musaMemcpyDeviceToHost);
     #endif
     ZsurfResults.zsurf=CurrentZsurf;
   }
@@ -373,7 +373,7 @@ void JSphInOutZsurf::ConfigZsurfResults(){
 //==============================================================================
 const StZsurfResult& JSphInOutZsurf::GetZsurfResults()const{
   #ifdef _WITHGPU
-    if(!Cpu && CurrentZsurfg!=NULL)cudaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,cudaMemcpyDeviceToHost);
+    if(!Cpu && CurrentZsurfg!=NULL)musaMemcpy(CurrentZsurf,CurrentZsurfg,sizeof(float)*Nptx,musaMemcpyDeviceToHost);
   #endif
   return(ZsurfResults);
 }

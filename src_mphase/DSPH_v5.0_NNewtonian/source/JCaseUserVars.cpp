@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -66,8 +66,8 @@ bool JCaseUserVarsSort(const JCaseUserVars::StVar &a,const JCaseUserVars::StVar 
 void JCaseUserVars::LoadExportVars(const JNumexLib *nuxlib){
   Reset();
   std::vector<unsigned> vars;
-  const unsigned nv=nuxlib->GetExportVars(vars);
-  for(unsigned cv=0;cv<nv;cv++){
+  const unsigned mt=nuxlib->GetExportVars(vars);
+  for(unsigned cv=0;cv<mt;cv++){
     const unsigned idx=vars[cv];
     StVar v;
     v.name=nuxlib->GetVarName(idx);
@@ -114,8 +114,8 @@ void JCaseUserVars::ReadXml(const JXml *sxml,TiXmlElement* lis){
 //==============================================================================
 void JCaseUserVars::WriteXml(JXml *sxml,TiXmlElement* lis)const{
   lis->Clear();
-  const unsigned nv=unsigned(Vars.size());
-  for(unsigned cv=0;cv<nv;cv++){
+  const unsigned mt=unsigned(Vars.size());
+  for(unsigned cv=0;cv<mt;cv++){
     const StVar &v=Vars[cv];
     TiXmlElement item(v.isnum? "varnum": "varstr");
     JXml::AddAttribute(&item,"name",v.name);
@@ -155,7 +155,7 @@ void JCaseUserVars::SaveXml(JXml *sxml,const std::string &place)const{
 /// Returns data of requested variable according to index.
 //==============================================================================
 JCaseUserVars::StVar JCaseUserVars::GetVar(unsigned idx)const{
-  if(idx>=CountVars())Run_Exceptioon(fun::PrintStr("Index %d of variable is invalid.",idx));
+  if(idx>=CountVars())Run_Exceptioon(fun::PrintStr("Index %d of variable is imtalid.",idx));
   return(Vars[idx]);
 }
 

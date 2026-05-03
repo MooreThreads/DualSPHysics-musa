@@ -44,7 +44,7 @@ MoorDynPlus. If not, see <http://www.gnu.org/licenses/>.
 
 class IBody;
 class IConnection;
-class IEnvironment;
+class IEmtironment;
 class IQSlines;
 
 //********************************************************************************
@@ -104,7 +104,7 @@ private:
   double Depth;          ///<Depth of the water (m).
   double Zmin;           ///<Gets the minimum position at z for contacts with ground
   std::string FileName; ///<Pointer to file output name
-  IEnvironment* Env;      ///<Pointer to environmental settings
+  IEmtironment* Emt;      ///<Pointer to emtironmental settings
   unsigned* BodyId;      ///<Id of body and Floating object (used when there is a coupling with external software)
   std::vector<tdouble3> R;  ///<Node positions [i][x/y/z]
   std::vector<tdouble3> Rd; ///<Node velocities [i][x/y/z]
@@ -146,7 +146,7 @@ private:
 
   std::vector<tdouble3> Fnet; ///<total force on node
 
-  std::vector<tmatrix3d> S; ///<Inverse mass matrices (3x3) for each node
+  std::vector<tmatrix3d> S; ///<Imterse mass matrices (3x3) for each node
   std::vector<tmatrix3d> M; ///<Node mass+added mass matrix
 
   std::vector<double> F;    ///<VOF scalar for each segment (1=fully submerged,0=out of water)
@@ -186,8 +186,8 @@ private:
 
   std::vector<misc::doubleC> WGNC;///<
   std::vector<double> WaveS2Sdd;  ///<
-  misc::doubleC WGNC_Fact;        ///<This factor is needed by the discrete time inverse Fourier transform to ensure that the time series WGN process has unit variance // sqrt( PI/(dw*WaveDT) );   
-  double S2Sd_Fact;               ///<This factor is also needed by the discrete time inverse Fourier transform // 1.0/WaveDT;
+  misc::doubleC WGNC_Fact;        ///<This factor is needed by the discrete time imterse Fourier transform to ensure that the time series WGN process has unit variance // sqrt( PI/(dw*WaveDT) );   
+  double S2Sd_Fact;               ///<This factor is also needed by the discrete time imterse Fourier transform // 1.0/WaveDT;
   double*  Ucurrent;              ///<Constant uniform current to add (three components)
 
   // new additions for precalculating wave quantities
@@ -219,7 +219,7 @@ public:
 
   void LoadXml(JXml* sxml,const std::string& place,TiXmlElement* eleL
     ,const unsigned num_tag,std::vector<IConnection*> connects,ILineBase* lineDef=NULL);
-  void Setup(std::string& dir,IEnvironment* env_in,IBody* body=NULL);
+  void Setup(std::string& dir,IEmtironment* emt_in,IBody* body=NULL);
   void SetupWaves(double* Ucurrent_in,float dt_in);
   void Initialize(double* X);
   
@@ -244,7 +244,7 @@ public:
   void GetFairStuff(tdouble3 & fnet,tmatrix3d& mass);
   void BreakLine();
   void CheckTension();
-  void ConfigDepth(const IEnvironment* env, const IBody* b);
+  void ConfigDepth(const IEmtironment* emt, const IBody* b);
   void VisuConfig()const;
   void VisuIniTen()const;
 

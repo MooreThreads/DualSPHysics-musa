@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -79,7 +79,7 @@ JSphGpu::~JSphGpu(){
   FreeGpuMemoryFixed();
   delete ArraysGpu;
   TmgDestruction(Timers);
-  cudaDeviceReset();
+  musaDeviceReset();
 }
 
 //==============================================================================
@@ -87,9 +87,9 @@ JSphGpu::~JSphGpu(){
 //==============================================================================
 void JSphGpu::RunExceptioonCudaStatic(const std::string &srcfile,int srcline
   ,const std::string &method
-  ,cudaError_t cuerr,std::string msg)
+  ,musaError_t cuerr,std::string msg)
 {
-  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
   throw JException(srcfile,srcline,"JSphGpu",method,msg,"");
 }
 
@@ -99,8 +99,8 @@ void JSphGpu::RunExceptioonCudaStatic(const std::string &srcfile,int srcline
 void JSphGpu::CheckCudaErroorStatic(const std::string &srcfile,int srcline
   ,const std::string &method,std::string msg)
 {
-  const cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
+  const musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess)RunExceptioonCudaStatic(srcfile,srcline,method,cuerr,msg);
 }
 
 //==============================================================================
@@ -108,9 +108,9 @@ void JSphGpu::CheckCudaErroorStatic(const std::string &srcfile,int srcline
 //==============================================================================
 void JSphGpu::RunExceptioonCuda(const std::string &srcfile,int srcline
   ,const std::string &classname,const std::string &method
-  ,cudaError_t cuerr,std::string msg)const
+  ,musaError_t cuerr,std::string msg)const
 {
-  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,cudaGetErrorString(cuerr));
+  msg=msg+fun::PrintStr(" (CUDA error %d (%s)).\n",cuerr,musaGetErrorString(cuerr));
   throw JException(srcfile,srcline,classname,method,msg,"");
 }
 
@@ -122,8 +122,8 @@ void JSphGpu::CheckCudaErroor(const std::string &srcfile,int srcline
   ,const std::string &classname,const std::string &method
   ,std::string msg)const
 {
-  cudaError_t cuerr=cudaGetLastError();
-  if(cuerr!=cudaSuccess)RunExceptioonCuda(srcfile,srcline,classname,method,cuerr,msg);
+  musaError_t cuerr=musaGetLastError();
+  if(cuerr!=musaSuccess)RunExceptioonCuda(srcfile,srcline,classname,method,cuerr,msg);
 }
 
 //==============================================================================
@@ -204,22 +204,22 @@ void JSphGpu::AllocCpuMemoryFixed(){
 //==============================================================================
 void JSphGpu::FreeGpuMemoryFixed(){
   MemGpuFixed=0;
-  if(RidpMoveg)         cudaFree(RidpMoveg);          RidpMoveg=NULL;
-  if(FtRidpg)           cudaFree(FtRidpg);            FtRidpg=NULL;
-  if(FtoMasspg)         cudaFree(FtoMasspg);          FtoMasspg=NULL;
-  if(FtoDatpg)          cudaFree(FtoDatpg);           FtoDatpg=NULL;
-  if(FtoMassg)          cudaFree(FtoMassg);           FtoMassg=NULL;
-  if(FtoConstraintsg)   cudaFree(FtoConstraintsg);    FtoConstraintsg=NULL;
-  if(FtoForcesSumg)     cudaFree(FtoForcesSumg);      FtoForcesSumg=NULL;
-  if(FtoExtForcesg)     cudaFree(FtoExtForcesg);      FtoExtForcesg=NULL;
-  if(FtoForcesg)        cudaFree(FtoForcesg);         FtoForcesg=NULL;
-  if(FtoForcesResg)     cudaFree(FtoForcesResg);      FtoForcesResg=NULL;
-  if(FtoCenterg)        cudaFree(FtoCenterg);         FtoCenterg=NULL;
-  if(FtoAnglesg)        cudaFree(FtoAnglesg);         FtoAnglesg=NULL;
-  if(FtoVelAceg)        cudaFree(FtoVelAceg);         FtoVelAceg=NULL;
-  if(FtoInertiaini8g)   cudaFree(FtoInertiaini8g);    FtoInertiaini8g=NULL;
-  if(FtoInertiaini1g)   cudaFree(FtoInertiaini1g);    FtoInertiaini1g=NULL;
-  if(DemDatag)          cudaFree(DemDatag);           DemDatag=NULL;
+  if(RidpMoveg)         musaFree(RidpMoveg);          RidpMoveg=NULL;
+  if(FtRidpg)           musaFree(FtRidpg);            FtRidpg=NULL;
+  if(FtoMasspg)         musaFree(FtoMasspg);          FtoMasspg=NULL;
+  if(FtoDatpg)          musaFree(FtoDatpg);           FtoDatpg=NULL;
+  if(FtoMassg)          musaFree(FtoMassg);           FtoMassg=NULL;
+  if(FtoConstraintsg)   musaFree(FtoConstraintsg);    FtoConstraintsg=NULL;
+  if(FtoForcesSumg)     musaFree(FtoForcesSumg);      FtoForcesSumg=NULL;
+  if(FtoExtForcesg)     musaFree(FtoExtForcesg);      FtoExtForcesg=NULL;
+  if(FtoForcesg)        musaFree(FtoForcesg);         FtoForcesg=NULL;
+  if(FtoForcesResg)     musaFree(FtoForcesResg);      FtoForcesResg=NULL;
+  if(FtoCenterg)        musaFree(FtoCenterg);         FtoCenterg=NULL;
+  if(FtoAnglesg)        musaFree(FtoAnglesg);         FtoAnglesg=NULL;
+  if(FtoVelAceg)        musaFree(FtoVelAceg);         FtoVelAceg=NULL;
+  if(FtoInertiaini8g)   musaFree(FtoInertiaini8g);    FtoInertiaini8g=NULL;
+  if(FtoInertiaini1g)   musaFree(FtoInertiaini1g);    FtoInertiaini1g=NULL;
+  if(DemDatag)          musaFree(DemDatag);           DemDatag=NULL;
 }
 
 //==============================================================================
@@ -230,30 +230,30 @@ void JSphGpu::AllocGpuMemoryFixed(){
   //-Allocates memory for moving objects.
   if(CaseNmoving){
     size_t m=sizeof(unsigned)*CaseNmoving;
-    cudaMalloc((void**)&RidpMoveg,m);   MemGpuFixed+=m;
+    musaMalloc((void**)&RidpMoveg,m);   MemGpuFixed+=m;
   }
   //-Allocates memory for floating bodies.
   if(CaseNfloat){
     size_t m=0;
-    m=sizeof(unsigned)*CaseNfloat;  cudaMalloc((void**)&FtRidpg           ,m);  MemGpuFixed+=m;
-    m=sizeof(float)   *FtCount;     cudaMalloc((void**)&FtoMasspg         ,m);  MemGpuFixed+=m;
-    m=sizeof(float4)  *FtCount;     cudaMalloc((void**)&FtoDatpg          ,m);  MemGpuFixed+=m;
-    m=sizeof(float)   *FtCount;     cudaMalloc((void**)&FtoMassg          ,m);  MemGpuFixed+=m;
-    m=sizeof(byte)    *FtCount;     cudaMalloc((void**)&FtoConstraintsg   ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount*2;   cudaMalloc((void**)&FtoForcesSumg     ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount*2;   cudaMalloc((void**)&FtoExtForcesg     ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount*2;   cudaMalloc((void**)&FtoForcesg        ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount*2;   cudaMalloc((void**)&FtoForcesResg     ,m);  MemGpuFixed+=m;
-    m=sizeof(double3) *FtCount;     cudaMalloc((void**)&FtoCenterResg     ,m);  MemGpuFixed+=m;
-    m=sizeof(double3) *FtCount;     cudaMalloc((void**)&FtoCenterg        ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount;     cudaMalloc((void**)&FtoAnglesg        ,m);  MemGpuFixed+=m;
-    m=sizeof(float3)  *FtCount*4;   cudaMalloc((void**)&FtoVelAceg        ,m);  MemGpuFixed+=m;
-    m=sizeof(float4)  *FtCount*2;   cudaMalloc((void**)&FtoInertiaini8g   ,m);  MemGpuFixed+=m;
-    m=sizeof(float)   *FtCount;     cudaMalloc((void**)&FtoInertiaini1g   ,m);  MemGpuFixed+=m;
+    m=sizeof(unsigned)*CaseNfloat;  musaMalloc((void**)&FtRidpg           ,m);  MemGpuFixed+=m;
+    m=sizeof(float)   *FtCount;     musaMalloc((void**)&FtoMasspg         ,m);  MemGpuFixed+=m;
+    m=sizeof(float4)  *FtCount;     musaMalloc((void**)&FtoDatpg          ,m);  MemGpuFixed+=m;
+    m=sizeof(float)   *FtCount;     musaMalloc((void**)&FtoMassg          ,m);  MemGpuFixed+=m;
+    m=sizeof(byte)    *FtCount;     musaMalloc((void**)&FtoConstraintsg   ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount*2;   musaMalloc((void**)&FtoForcesSumg     ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount*2;   musaMalloc((void**)&FtoExtForcesg     ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount*2;   musaMalloc((void**)&FtoForcesg        ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount*2;   musaMalloc((void**)&FtoForcesResg     ,m);  MemGpuFixed+=m;
+    m=sizeof(double3) *FtCount;     musaMalloc((void**)&FtoCenterResg     ,m);  MemGpuFixed+=m;
+    m=sizeof(double3) *FtCount;     musaMalloc((void**)&FtoCenterg        ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount;     musaMalloc((void**)&FtoAnglesg        ,m);  MemGpuFixed+=m;
+    m=sizeof(float3)  *FtCount*4;   musaMalloc((void**)&FtoVelAceg        ,m);  MemGpuFixed+=m;
+    m=sizeof(float4)  *FtCount*2;   musaMalloc((void**)&FtoInertiaini8g   ,m);  MemGpuFixed+=m;
+    m=sizeof(float)   *FtCount;     musaMalloc((void**)&FtoInertiaini1g   ,m);  MemGpuFixed+=m;
   }
   if(UseDEM){ //(DEM)
     size_t m=sizeof(float4)*DemDataSize;
-    cudaMalloc((void**)&DemDatag,m);     MemGpuFixed+=m;
+    musaMalloc((void**)&DemDatag,m);     MemGpuFixed+=m;
   }
 }
 
@@ -390,7 +390,7 @@ void JSphGpu::ResizeGpuMemoryParticles(unsigned npnew){
   float4      *velrhoppre =SaveArrayGpu(Np,VelrhopPreg);
   tsymatrix3f *spstau     =SaveArrayGpu(Np,SpsTaug);
   float3      *boundnormal=SaveArrayGpu(Np,BoundNormalg);
-  float3      *motionvel  =SaveArrayGpu(Np,MotionVelg);
+  float3      *motiomtel  =SaveArrayGpu(Np,MotionVelg);
   float       *auxnn			=SaveArrayGpu(Np,AuxNNg);  //<vs_non-Newtonian>
   //-Frees pointers.
   ArraysGpu->Free(Idpg);
@@ -426,7 +426,7 @@ void JSphGpu::ResizeGpuMemoryParticles(unsigned npnew){
   if(velrhoppre) VelrhopPreg =ArraysGpu->ReserveFloat4();
   if(spstau)     SpsTaug     =ArraysGpu->ReserveSymatrix3f();
   if(boundnormal)BoundNormalg=ArraysGpu->ReserveFloat3();
-  if(motionvel)  MotionVelg  =ArraysGpu->ReserveFloat3();
+  if(motiomtel)  MotionVelg  =ArraysGpu->ReserveFloat3();
   if(auxnn)		AuxNNg	       = ArraysGpu->ReserveFloat();  //<vs_non-Newtonian>
   //-Restore data in GPU memory.
   RestoreArrayGpu(Np,idp,Idpg);
@@ -442,7 +442,7 @@ void JSphGpu::ResizeGpuMemoryParticles(unsigned npnew){
   RestoreArrayGpu(Np,velrhoppre,VelrhopPreg);
   RestoreArrayGpu(Np,spstau,SpsTaug);
   RestoreArrayGpu(Np,boundnormal,BoundNormalg);
-  RestoreArrayGpu(Np,motionvel,MotionVelg);
+  RestoreArrayGpu(Np,motiomtel,MotionVelg);
   RestoreArrayGpu(Np,auxnn,AuxNNg);	            //<vs_non-Newtonian>
   //-Updates values.
   GpuParticlesAllocs++;
@@ -462,7 +462,7 @@ template<class T> T* JSphGpu::TSaveArrayGpu(unsigned np,const T *datasrc)const{
     catch(const std::bad_alloc){
       Run_Exceptioon("Could not allocate the requested memory.");
     }
-    cudaMemcpy(data,datasrc,sizeof(T)*np,cudaMemcpyDeviceToHost);
+    musaMemcpy(data,datasrc,sizeof(T)*np,musaMemcpyDeviceToHost);
   }
   return(data);
 }
@@ -471,7 +471,7 @@ template<class T> T* JSphGpu::TSaveArrayGpu(unsigned np,const T *datasrc)const{
 /// Restores a GPU array (generic) from CPU memory. 
 //==============================================================================
 template<class T> void JSphGpu::TRestoreArrayGpu(unsigned np,T *data,T *datanew)const{
-  if(data&&datanew)cudaMemcpy(datanew,data,sizeof(T)*np,cudaMemcpyHostToDevice);
+  if(data&&datanew)musaMemcpy(datanew,data,sizeof(T)*np,musaMemcpyHostToDevice);
   delete[] data;
 }
 
@@ -589,14 +589,14 @@ void JSphGpu::ConstantDataUp(){
 /// Sube datos de particulas a la GPU.
 //==============================================================================
 void JSphGpu::ParticlesDataUp(unsigned n,const tfloat3 *boundnormal){
-  cudaMemcpy(Idpg    ,Idp    ,sizeof(unsigned)*n,cudaMemcpyHostToDevice);
-  cudaMemcpy(Codeg   ,Code   ,sizeof(typecode)*n,cudaMemcpyHostToDevice);
-  cudaMemcpy(Dcellg  ,Dcell  ,sizeof(unsigned)*n,cudaMemcpyHostToDevice);
-  cudaMemcpy(Posxyg  ,Posxy  ,sizeof(double2)*n ,cudaMemcpyHostToDevice);
-  cudaMemcpy(Poszg   ,Posz   ,sizeof(double)*n  ,cudaMemcpyHostToDevice);
-  cudaMemcpy(Velrhopg,Velrhop,sizeof(float4)*n  ,cudaMemcpyHostToDevice);
-  if(UseNormals)cudaMemcpy(BoundNormalg,boundnormal,sizeof(float3)*n,cudaMemcpyHostToDevice);
-  if(MultiPhase)cudaMemcpy(AuxNNg,AuxNN,sizeof(float)*n,cudaMemcpyHostToDevice); //<vs_non-Newtonian>
+  musaMemcpy(Idpg    ,Idp    ,sizeof(unsigned)*n,musaMemcpyHostToDevice);
+  musaMemcpy(Codeg   ,Code   ,sizeof(typecode)*n,musaMemcpyHostToDevice);
+  musaMemcpy(Dcellg  ,Dcell  ,sizeof(unsigned)*n,musaMemcpyHostToDevice);
+  musaMemcpy(Posxyg  ,Posxy  ,sizeof(double2)*n ,musaMemcpyHostToDevice);
+  musaMemcpy(Poszg   ,Posz   ,sizeof(double)*n  ,musaMemcpyHostToDevice);
+  musaMemcpy(Velrhopg,Velrhop,sizeof(float4)*n  ,musaMemcpyHostToDevice);
+  if(UseNormals)musaMemcpy(BoundNormalg,boundnormal,sizeof(float3)*n,musaMemcpyHostToDevice);
+  if(MultiPhase)musaMemcpy(AuxNNg,AuxNN,sizeof(float)*n,musaMemcpyHostToDevice); //<vs_non-Newtonian>
   Check_CudaErroor("Failed copying data to GPU.");
 }
 
@@ -613,12 +613,12 @@ void JSphGpu::ParticlesDataUp(unsigned n,const tfloat3 *boundnormal){
 //==============================================================================
 unsigned JSphGpu::ParticlesDataDown(unsigned n,unsigned pini,bool code,bool onlynormal){
   unsigned num=n;
-  cudaMemcpy(Idp    ,Idpg    +pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-  cudaMemcpy(Posxy  ,Posxyg  +pini,sizeof(double2) *n,cudaMemcpyDeviceToHost);
-  cudaMemcpy(Posz   ,Poszg   +pini,sizeof(double)  *n,cudaMemcpyDeviceToHost);
-  cudaMemcpy(Velrhop,Velrhopg+pini,sizeof(float4)  *n,cudaMemcpyDeviceToHost);
-  if(code || onlynormal)cudaMemcpy(Code,Codeg+pini,sizeof(typecode)*n,cudaMemcpyDeviceToHost);
-  //if (aux)cudaMemcpy(AuxNN, AuxNNg + pini, sizeof(float)*n, cudaMemcpyDeviceToHost);
+  musaMemcpy(Idp    ,Idpg    +pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+  musaMemcpy(Posxy  ,Posxyg  +pini,sizeof(double2) *n,musaMemcpyDeviceToHost);
+  musaMemcpy(Posz   ,Poszg   +pini,sizeof(double)  *n,musaMemcpyDeviceToHost);
+  musaMemcpy(Velrhop,Velrhopg+pini,sizeof(float4)  *n,musaMemcpyDeviceToHost);
+  if(code || onlynormal)musaMemcpy(Code,Codeg+pini,sizeof(typecode)*n,musaMemcpyDeviceToHost);
+  //if (aux)musaMemcpy(AuxNN, AuxNNg + pini, sizeof(float)*n, musaMemcpyDeviceToHost);
   Check_CudaErroor("Failed copying data from GPU.");
   //-Eliminates abnormal particles (periodic and others). | Elimina particulas no normales (periodicas y otras).
   if(onlynormal){
@@ -637,7 +637,7 @@ unsigned JSphGpu::ParticlesDataDown(unsigned n,unsigned pini,bool code,bool only
     }
     num-=ndel;
   }
-  //-Converts data to a simple format. | Convierte datos a formato simple.
+  //-Comterts data to a simple format. | Comtierte datos a formato simple.
   for(unsigned p=0;p<n;p++){
     AuxPos[p]=TDouble3(Posxy[p].x,Posxy[p].y,Posz[p]);
     AuxVel[p]=TFloat3(Velrhop[p].x,Velrhop[p].y,Velrhop[p].z);
@@ -654,23 +654,23 @@ void JSphGpu::SelecDevice(int gpuid){
   Log->Print("[Select CUDA Device]");
   //-Get and show GPU information.
   vector<string> gpuinfo;
-  vector<fcuda::StGpuInfo> gpuprops;
-  const int devcount=fcuda::GetCudaDevicesInfo(&gpuinfo,&gpuprops);
+  vector<fmusa::StGpuInfo> gpuprops;
+  const int devcount=fmusa::GetCudaDevicesInfo(&gpuinfo,&gpuprops);
   Log->Print(gpuinfo);
   Log->Print(" ");
   //-GPU selection.
   GpuSelect=-1;
   if(devcount){
-    if(gpuid>=0)cudaSetDevice(gpuid);
+    if(gpuid>=0)musaSetDevice(gpuid);
     else{
       unsigned *ptr=NULL;
-      cudaMalloc((void**)&ptr,sizeof(unsigned)*100);
-      cudaFree(ptr);
+      musaMalloc((void**)&ptr,sizeof(unsigned)*100);
+      musaFree(ptr);
     }
-    cudaDeviceProp devp;
+    musaDeviceProp devp;
     int dev;
-    cudaGetDevice(&dev);
-    cudaGetDeviceProperties(&devp,dev);
+    musaGetDevice(&dev);
+    musaGetDeviceProperties(&devp,dev);
     GpuSelect=dev;
     GpuName=devp.name;
     GpuGlobalMem=devp.totalGlobalMem;
@@ -786,7 +786,7 @@ void JSphGpu::InitFloating(){
   {
     float *massp=new float[FtCount];
     for(unsigned cf=0;cf<FtCount;cf++)massp[cf]=FtObjs[cf].massp;
-    cudaMemcpy(FtoMasspg,massp,sizeof(float)*FtCount,cudaMemcpyHostToDevice);
+    musaMemcpy(FtoMasspg,massp,sizeof(float)*FtCount,musaMemcpyHostToDevice);
     delete[] massp;
   }
   //-Copies floating values to GPU.
@@ -824,14 +824,14 @@ void JSphGpu::InitFloating(){
       inert8[cf*2+1]=TFloat4(v.a22,v.a23,v.a31,v.a32);
       inert1[cf]    =v.a33;
     }
-    cudaMemcpy(FtoDatpg       ,datp  ,sizeof(float4)   *FtCount  ,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoMassg       ,ftmass,sizeof(float)    *FtCount  ,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoConstraintsg,constr,sizeof(byte)     *FtCount  ,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoCenterg     ,center,sizeof(double3)  *FtCount  ,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoAnglesg     ,angles,sizeof(float3)   *FtCount  ,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoVelAceg     ,velace,sizeof(float3)   *FtCount*4,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoInertiaini8g,inert8,sizeof(float4)   *FtCount*2,cudaMemcpyHostToDevice);
-    cudaMemcpy(FtoInertiaini1g,inert1,sizeof(float)    *FtCount  ,cudaMemcpyHostToDevice);
+    musaMemcpy(FtoDatpg       ,datp  ,sizeof(float4)   *FtCount  ,musaMemcpyHostToDevice);
+    musaMemcpy(FtoMassg       ,ftmass,sizeof(float)    *FtCount  ,musaMemcpyHostToDevice);
+    musaMemcpy(FtoConstraintsg,constr,sizeof(byte)     *FtCount  ,musaMemcpyHostToDevice);
+    musaMemcpy(FtoCenterg     ,center,sizeof(double3)  *FtCount  ,musaMemcpyHostToDevice);
+    musaMemcpy(FtoAnglesg     ,angles,sizeof(float3)   *FtCount  ,musaMemcpyHostToDevice);
+    musaMemcpy(FtoVelAceg     ,velace,sizeof(float3)   *FtCount*4,musaMemcpyHostToDevice);
+    musaMemcpy(FtoInertiaini8g,inert8,sizeof(float4)   *FtCount*2,musaMemcpyHostToDevice);
+    musaMemcpy(FtoInertiaini1g,inert1,sizeof(float)    *FtCount  ,musaMemcpyHostToDevice);
     delete[] datp;
     delete[] ftmass;
     delete[] center;
@@ -849,7 +849,7 @@ void JSphGpu::InitFloating(){
       data[c].z=DemData[c].kfric;
       data[c].w=DemData[c].restitu;
     }
-    cudaMemcpy(DemDatag,data,sizeof(float4)*DemDataSize,cudaMemcpyHostToDevice);
+    musaMemcpy(DemDatag,data,sizeof(float4)*DemDataSize,musaMemcpyHostToDevice);
     delete[] data;
   }
 }
@@ -862,10 +862,10 @@ void JSphGpu::InitRunGpu(){
   ParticlesDataDown(Np,0,false,false);
   InitRun(Np,Idp,AuxPos);
 
-  if(TStep==STEP_Verlet)cudaMemcpy(VelrhopM1g,Velrhopg,sizeof(float4)*Np,cudaMemcpyDeviceToDevice);
-  if(!MultiPhase && TVisco==VISCO_LaminarSPS)cudaMemset(SpsTaug,0,sizeof(tsymatrix3f)*Np); //<vs_non-Newtonian>
+  if(TStep==STEP_Verlet)musaMemcpy(VelrhopM1g,Velrhopg,sizeof(float4)*Np,musaMemcpyDeviceToDevice);
+  if(!MultiPhase && TVisco==VISCO_LaminarSPS)musaMemset(SpsTaug,0,sizeof(tsymatrix3f)*Np); //<vs_non-Newtonian>
   if(CaseNfloat)InitFloating();
-  if(MotionVelg)cudaMemset(MotionVelg,0,sizeof(float3)*Np);
+  if(MotionVelg)musaMemset(MotionVelg,0,sizeof(float3)*Np);
   Check_CudaErroor("Failed initializing variables for execution.");
 }
 
@@ -876,18 +876,18 @@ void JSphGpu::InitRunGpu(){
 void JSphGpu::PreInteractionVars_Forces(unsigned np,unsigned npb){
   //-Initialise arrays.
   const unsigned npf=np-npb;
-  cudaMemset(ViscDtg,0,sizeof(float)*np);                                //ViscDtg[]=0
-  cudaMemset(Arg,0,sizeof(float)*np);                                    //Arg[]=0
-  if(Deltag)cudaMemset(Deltag,0,sizeof(float)*np);                       //Deltag[]=0
-  cudaMemset(Aceg,0,sizeof(tfloat3)*np);                                 //Aceg[]=(0,0,0)
+  musaMemset(ViscDtg,0,sizeof(float)*np);                                //ViscDtg[]=0
+  musaMemset(Arg,0,sizeof(float)*np);                                    //Arg[]=0
+  if(Deltag)musaMemset(Deltag,0,sizeof(float)*np);                       //Deltag[]=0
+  musaMemset(Aceg,0,sizeof(tfloat3)*np);                                 //Aceg[]=(0,0,0)
   //-Select particles for shifting.
   if(ShiftPosfsg)Shifting->InitGpu(npf,npb,Posxyg,Poszg,ShiftPosfsg);
   //<vs_non-Newtonian>
-  if(ViscEtaDtg)cudaMemset(ViscEtaDtg,0,sizeof(float)*np);             //ViscEtaDtg[]=0 //<vs_non-Newtonian>
-  if(SpsGradvelg)cudaMemset(SpsGradvelg,0,sizeof(tsymatrix3f)*np);    //SpsGradvelg[]=(0,0,0,0,0,0). 
-  if(SpsTaug)	cudaMemset(SpsTaug,0,sizeof(tsymatrix3f)*np);
-  if(D_tensorg)cudaMemset(D_tensorg,0,sizeof(tsymatrix3f)*np);
-  if(Visco_etag)cudaMemset(Visco_etag,0,sizeof(float)*np);
+  if(ViscEtaDtg)musaMemset(ViscEtaDtg,0,sizeof(float)*np);             //ViscEtaDtg[]=0 //<vs_non-Newtonian>
+  if(SpsGradvelg)musaMemset(SpsGradvelg,0,sizeof(tsymatrix3f)*np);    //SpsGradvelg[]=(0,0,0,0,0,0). 
+  if(SpsTaug)	musaMemset(SpsTaug,0,sizeof(tsymatrix3f)*np);
+  if(D_tensorg)musaMemset(D_tensorg,0,sizeof(tsymatrix3f)*np);
+  if(Visco_etag)musaMemset(Visco_etag,0,sizeof(float)*np);
 
 
 
@@ -925,8 +925,8 @@ void JSphGpu::PreInteraction_Forces(){
   cusph::ComputeVelMod(Np-pini,Velrhopg+pini,ViscDtg);
   float velmax=cusph::ReduMaxFloat(Np-pini,0,ViscDtg,CellDiv->GetAuxMem(cusph::ReduMaxFloatSize(Np-pini)));
   VelMax=sqrt(velmax);
-  cudaMemset(ViscDtg,0,sizeof(float)*Np);           //ViscDtg[]=0
-  //cudaMemset(ViscEtaDtg, 0, sizeof(float)*Np);      //ViscEtaDtg[]=0  //<vs_non-Newtonian>
+  musaMemset(ViscDtg,0,sizeof(float)*Np);           //ViscDtg[]=0
+  //musaMemset(ViscEtaDtg, 0, sizeof(float)*Np);      //ViscEtaDtg[]=0  //<vs_non-Newtonian>
   ViscDtMax=0;
   ViscEtaDtMax=0; //<vs_non-Newtonian>
   Check_CudaErroor("Failed calculating VelMax.");
@@ -1026,8 +1026,8 @@ void JSphGpu::ComputeSymplecticPre(double dt){
   ArraysGpu->Free(movzg);    movzg=NULL;
   //-Copies previous position of the boundaries.
   //-Copia posicion anterior del contorno.
-  cudaMemcpy(Posxyg,PosxyPreg,sizeof(double2)*Npb,cudaMemcpyDeviceToDevice);
-  cudaMemcpy(Poszg,PoszPreg,sizeof(double)*Npb,cudaMemcpyDeviceToDevice);
+  musaMemcpy(Posxyg,PosxyPreg,sizeof(double2)*Npb,musaMemcpyDeviceToDevice);
+  musaMemcpy(Poszg,PoszPreg,sizeof(double)*Npb,musaMemcpyDeviceToDevice);
   TmgStop(Timers,TMG_SuComputeStep);
 }
 
@@ -1135,8 +1135,8 @@ void JSphGpu::RunMotion(double stepdt){
     for(unsigned ref=0;ref<nref;ref++){
       const StMotionData& m=DsMotion->GetMotionData(ref);
       if(m.type==MOTT_Linear){//-Linear movement.
-        if(motsim)cusph::MoveLinBound   (PeriActive,m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.linvel),RidpMoveg,Posxyg,Poszg,Dcellg,Velrhopg,Codeg);
-        //else    cusph::MoveLinBoundAce(PeriActive,m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.linvel),ToTFloat3(m.linace),RidpMoveg,Posxyg,Poszg,Dcellg,Velrhopg,Codeg);
+        if(motsim)cusph::MoveLinBound   (PeriActive,m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.limtel),RidpMoveg,Posxyg,Poszg,Dcellg,Velrhopg,Codeg);
+        //else    cusph::MoveLinBoundAce(PeriActive,m.count,m.idbegin-CaseNfixed,m.linmov,ToTFloat3(m.limtel),ToTFloat3(m.linace),RidpMoveg,Posxyg,Poszg,Dcellg,Velrhopg,Codeg);
       }
       if(m.type==MOTT_Matrix){//-Matrix movement (for rotations).
         if(motsim)cusph::MoveMatBound   (PeriActive,Simulate2D,m.count,m.idbegin-CaseNfixed,m.matmov,stepdt,RidpMoveg,Posxyg,Poszg,Dcellg,Velrhopg,Codeg,boundnormal);
@@ -1211,9 +1211,9 @@ void JSphGpu::SaveVtkNormalsGpu(std::string filename,int numfile,unsigned np,uns
 {
   //-Allocates memory.
   unsigned n=npb;
-  tdouble3 *pos=fcuda::ToHostPosd3(0,n,posxyg,poszg);
-  unsigned *idp=fcuda::ToHostUint(0,n,idpg);
-  tfloat3  *nor=fcuda::ToHostFloat3(0,n,boundnormalg);
+  tdouble3 *pos=fmusa::ToHostPosd3(0,n,posxyg,poszg);
+  unsigned *idp=fmusa::ToHostUint(0,n,idpg);
+  tfloat3  *nor=fmusa::ToHostFloat3(0,n,boundnormalg);
   //-Generates VTK file.
   SaveVtkNormals(filename,numfile,np,npb,pos,idp,nor);
   //-Frees memory.
@@ -1254,14 +1254,14 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
 {
   const unsigned np=pfin-pini;
   //-Copy data to CPU memory.
-  tdouble3 *posh=fcuda::ToHostPosd3(pini,np,posxyg,poszg);
+  tdouble3 *posh=fmusa::ToHostPosd3(pini,np,posxyg,poszg);
   #ifdef CODE_SIZE4
-    typecode *codeh=fcuda::ToHostUint(pini,np,codeg);
+    typecode *codeh=fmusa::ToHostUint(pini,np,codeg);
   #else
-    typecode *codeh=fcuda::ToHostWord(pini,np,codeg);
+    typecode *codeh=fmusa::ToHostWord(pini,np,codeg);
   #endif
-  unsigned *idph=fcuda::ToHostUint(pini,np,idpg);
-  tfloat4  *velrhoph=fcuda::ToHostFloat4(pini,np,velrhopg);
+  unsigned *idph=fmusa::ToHostUint(pini,np,idpg);
+  tfloat4  *velrhoph=fmusa::ToHostFloat4(pini,np,velrhopg);
   //-Creates VTK file.
   DgSaveVtkParticlesCpu(filename,numfile,0,np,posh,codeh,idph,velrhoph);
   //-Deallocates memory.
@@ -1286,8 +1286,8 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
   {
     tdouble2 *pxy=new tdouble2[n];
     double *pz=new double[n];
-    cudaMemcpy(pxy,posxyg+pini,sizeof(double2)*n,cudaMemcpyDeviceToHost);
-    cudaMemcpy(pz,poszg+pini,sizeof(double)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(pxy,posxyg+pini,sizeof(double2)*n,musaMemcpyDeviceToHost);
+    musaMemcpy(pz,poszg+pini,sizeof(double)*n,musaMemcpyDeviceToHost);
     for(unsigned p=0;p<n;p++)pos[p]=TFloat3(float(pxy[p].x),float(pxy[p].y),float(pz[p]));
     delete[] pxy;
     delete[] pz;
@@ -1296,14 +1296,14 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
   unsigned *idp=NULL;
   if(idpg){
     idp=new unsigned[n];
-    cudaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
   }
   //-Loads dcel.
   tuint3 *dcel=NULL;
   if(dcelg){
     dcel=new tuint3[n];
     unsigned *aux=new unsigned[n];
-    cudaMemcpy(aux,dcelg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(aux,dcelg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
     for(unsigned p=0;p<n;p++)dcel[p]=TUint3(unsigned(PC__Cellx(cellcode,aux[p])),unsigned(PC__Celly(cellcode,aux[p])),unsigned(PC__Cellz(cellcode,aux[p])));
     delete[] aux;
   }
@@ -1314,7 +1314,7 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
     vel=new tfloat3[n];
     rhop=new float[n];
     tfloat4 *aux=new tfloat4[n];
-    cudaMemcpy(aux,velrhopg+pini,sizeof(float4)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(aux,velrhopg+pini,sizeof(float4)*n,musaMemcpyDeviceToHost);
     for(unsigned p=0;p<n;p++){ vel[p]=TFloat3(aux[p].x,aux[p].y,aux[p].z); rhop[p]=aux[p].w; }
     delete[] aux;
   }
@@ -1325,7 +1325,7 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
     velm1=new tfloat3[n];
     rhopm1=new float[n];
     tfloat4 *aux=new tfloat4[n];
-    cudaMemcpy(aux,velrhopm1g+pini,sizeof(float4)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(aux,velrhopm1g+pini,sizeof(float4)*n,musaMemcpyDeviceToHost);
     for(unsigned p=0;p<n;p++){ velm1[p]=TFloat3(aux[p].x,aux[p].y,aux[p].z); rhopm1[p]=aux[p].w; }
     delete[] aux;
   }
@@ -1333,14 +1333,14 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
   tfloat3 *ace=NULL;
   if(aceg){
     ace=new tfloat3[n];
-    cudaMemcpy(ace,aceg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(ace,aceg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
   }
   //-Loads type.
   byte *type=NULL;
   if(codeg){
     type=new byte[n];
     typecode *aux=new typecode[n];
-    cudaMemcpy(aux,codeg+pini,sizeof(typecode)*n,cudaMemcpyDeviceToHost);
+    musaMemcpy(aux,codeg+pini,sizeof(typecode)*n,musaMemcpyDeviceToHost);
     for(unsigned p=0;p<n;p++){ 
       const typecode cod=aux[p];
       byte tp=99;
@@ -1432,11 +1432,11 @@ void JSphGpu::DgSaveVtkParticlesGpu(std::string filename,int numfile,unsigned pi
   if(velg)vel=new tfloat3[n];
   if(rhopg)rhop=new float[n];
   //-Copies data from GPU.
-  cudaMemcpy(pos,posg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(checkg)cudaMemcpy(check,checkg+pini,sizeof(byte)*n,cudaMemcpyDeviceToHost);
-  if(idpg)cudaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-  if(velg)cudaMemcpy(vel,velg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(rhopg)cudaMemcpy(rhop,rhopg+pini,sizeof(float)*n,cudaMemcpyDeviceToHost);
+  musaMemcpy(pos,posg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(checkg)musaMemcpy(check,checkg+pini,sizeof(byte)*n,musaMemcpyDeviceToHost);
+  if(idpg)musaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+  if(velg)musaMemcpy(vel,velg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(rhopg)musaMemcpy(rhop,rhopg+pini,sizeof(float)*n,musaMemcpyDeviceToHost);
   //-Generates VTK file.
   DgSaveVtkParticlesCpu(filename,numfile,0,n,pos,check,idp,vel,rhop);
   //-Frees memory.
@@ -1462,13 +1462,13 @@ void JSphGpu::DgSaveCsvParticlesGpu(std::string filename,int numfile,unsigned pi
   tfloat3 *ace=NULL;   if(aceg)ace=new tfloat3[n];
   tfloat3 *vcorr=NULL; if(vcorrg)vcorr=new tfloat3[n];
   //-Copies data from GPU.
-  if(idpg)cudaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-  if(posg)cudaMemcpy(pos,posg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(velg)cudaMemcpy(vel,velg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(rhopg)cudaMemcpy(rhop,rhopg+pini,sizeof(float)*n,cudaMemcpyDeviceToHost);
-  if(arg)cudaMemcpy(ar,arg+pini,sizeof(float)*n,cudaMemcpyDeviceToHost);
-  if(aceg)cudaMemcpy(ace,aceg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(vcorrg)cudaMemcpy(vcorr,vcorrg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
+  if(idpg)musaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+  if(posg)musaMemcpy(pos,posg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(velg)musaMemcpy(vel,velg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(rhopg)musaMemcpy(rhop,rhopg+pini,sizeof(float)*n,musaMemcpyDeviceToHost);
+  if(arg)musaMemcpy(ar,arg+pini,sizeof(float)*n,musaMemcpyDeviceToHost);
+  if(aceg)musaMemcpy(ace,aceg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(vcorrg)musaMemcpy(vcorr,vcorrg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
   Check_CudaErroor("Failed copying data from GPU.");
   //-Generates CSV file.
   DgSaveCsvParticlesCpu(filename,numfile,0,n,head,pos,idp,vel,rhop,ar,ace,vcorr);
@@ -1496,12 +1496,12 @@ void JSphGpu::DgSaveCsvParticlesGpu2(std::string filename,int numfile,unsigned p
   tfloat4 *pospres=NULL;  if(pospresg)pospres=new tfloat4[n];
   tfloat4 *velrhop=NULL;  if(velrhopg)velrhop=new tfloat4[n];
   //-Copies data from GPU.
-  if(idpg)cudaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,cudaMemcpyDeviceToHost);
-  if(posg)cudaMemcpy(pos,posg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(velg)cudaMemcpy(vel,velg+pini,sizeof(float3)*n,cudaMemcpyDeviceToHost);
-  if(rhopg)cudaMemcpy(rhop,rhopg+pini,sizeof(float)*n,cudaMemcpyDeviceToHost);
-  if(pospresg)cudaMemcpy(pospres,pospresg+pini,sizeof(float4)*n,cudaMemcpyDeviceToHost);
-  if(velrhopg)cudaMemcpy(velrhop,velrhopg+pini,sizeof(float4)*n,cudaMemcpyDeviceToHost);
+  if(idpg)musaMemcpy(idp,idpg+pini,sizeof(unsigned)*n,musaMemcpyDeviceToHost);
+  if(posg)musaMemcpy(pos,posg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(velg)musaMemcpy(vel,velg+pini,sizeof(float3)*n,musaMemcpyDeviceToHost);
+  if(rhopg)musaMemcpy(rhop,rhopg+pini,sizeof(float)*n,musaMemcpyDeviceToHost);
+  if(pospresg)musaMemcpy(pospres,pospresg+pini,sizeof(float4)*n,musaMemcpyDeviceToHost);
+  if(velrhopg)musaMemcpy(velrhop,velrhopg+pini,sizeof(float4)*n,musaMemcpyDeviceToHost);
   Check_CudaErroor("Failed copying data from GPU.");
   //-Generates CSV file.
   DgSaveCsvParticles2(filename,numfile,0,n,head,pos,idp,vel,rhop,pospres,velrhop);

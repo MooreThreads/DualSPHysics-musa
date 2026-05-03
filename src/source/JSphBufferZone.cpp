@@ -24,14 +24,14 @@ JSphBufferZone::JSphBufferZone(bool cpu,const StCteSph &csp,bool inner,unsigned 
 
   if(!IsSimple){
     tmatrix4d mat=Mat.GetMatrix4d();
-    tmatrix4d mat_inv= TMatrix4d(mat.a11,mat.a21,mat.a31,0,mat.a12,mat.a22,mat.a32,0,mat.a13,mat.a23,mat.a33,0,0,0,0,1);
-    mat_inv.a14=-(mat.a14*mat.a11+mat.a24*mat.a21+mat.a34*mat.a31);
-    mat_inv.a24=-(mat.a14*mat.a12+mat.a24*mat.a22+mat.a34*mat.a32);
-    mat_inv.a34=-(mat.a14*mat.a13+mat.a24*mat.a23+mat.a34*mat.a33);
-    BoxLimitMinInner= MatrixMulPoint(mat_inv,BoxLimitMinInner);       
-    BoxLimitMaxInner= MatrixMulPoint(mat_inv,BoxLimitMaxInner);
-    BoxLimitMinOuter= MatrixMulPoint(mat_inv,BoxLimitMinOuter);       
-    BoxLimitMaxOuter= MatrixMulPoint(mat_inv,BoxLimitMaxOuter);      
+    tmatrix4d mat_imt= TMatrix4d(mat.a11,mat.a21,mat.a31,0,mat.a12,mat.a22,mat.a32,0,mat.a13,mat.a23,mat.a33,0,0,0,0,1);
+    mat_imt.a14=-(mat.a14*mat.a11+mat.a24*mat.a21+mat.a34*mat.a31);
+    mat_imt.a24=-(mat.a14*mat.a12+mat.a24*mat.a22+mat.a34*mat.a32);
+    mat_imt.a34=-(mat.a14*mat.a13+mat.a24*mat.a23+mat.a34*mat.a33);
+    BoxLimitMinInner= MatrixMulPoint(mat_imt,BoxLimitMinInner);       
+    BoxLimitMaxInner= MatrixMulPoint(mat_imt,BoxLimitMaxInner);
+    BoxLimitMinOuter= MatrixMulPoint(mat_imt,BoxLimitMinOuter);       
+    BoxLimitMaxOuter= MatrixMulPoint(mat_imt,BoxLimitMaxOuter);      
     }
 
     BoxLimitMin=(Inner? BoxLimitMinInner : BoxLimitMinOuter);
@@ -53,8 +53,8 @@ void JSphBufferZone::Config(){
     CalculatePointsNormals();
     if(!IsSimple){
         tmatrix4d mat=Mat.GetMatrix4d();
-        tmatrix4d mat_inv= TMatrix4d(mat.a11,mat.a21,mat.a31,0,mat.a12,mat.a22,mat.a32,0,mat.a13,mat.a23,mat.a33,0,0,0,0,1);
-        JMatrix4d matrot= JMatrix4d(mat_inv);
+        tmatrix4d mat_imt= TMatrix4d(mat.a11,mat.a21,mat.a31,0,mat.a12,mat.a22,mat.a32,0,mat.a13,mat.a23,mat.a33,0,0,0,0,1);
+        JMatrix4d matrot= JMatrix4d(mat_imt);
         Mat.MulArray(Ntot,Points);
         Mat.MulArray(Ntot,Normals);        
     }    
@@ -133,11 +133,11 @@ void JSphBufferZone::ComputeInterface() {
     for (unsigned m = 0; m < 6; m++) {
         // permutation column
         int col[3] = {(m % 3) != 0, (m % 3) != 1, (m % 3) != 2};
-        int colinv[3] = {(m % 3) == 0, (m % 3) == 1, (m % 3) == 2};
+        int colimt[3] = {(m % 3) == 0, (m % 3) == 1, (m % 3) == 2};
         double shiftS[3] = {shift.x * col[0], shift.y * col[1], shift.z * col[2]};
         tdouble3 pointmin = (Inner ? BoxLimitMinOuter : BoxLimitMinInner);
         tdouble3 startpoint = pointmin;
-        if (m > 2) startpoint = pointmin + TDouble3(double(colinv[0]) * length.x, double(colinv[1]) * length.y, double(colinv[2]) * length.z);
+        if (m > 2) startpoint = pointmin + TDouble3(double(colimt[0]) * length.x, double(colimt[1]) * length.y, double(colimt[2]) * length.z);
 
         unsigned np[3] = {NPoints.x * col[0], NPoints.y * col[1], NPoints.z * col[2]};
 
@@ -150,7 +150,7 @@ void JSphBufferZone::ComputeInterface() {
             for (int j = 0; j < np[1]; j++)
                 for (int k = 0; k < np[2]; k++) {
                     tdouble3 point = TDouble3(startpoint.x + i * CSP.dp + shiftS[0], startpoint.y + j * CSP.dp + shiftS[1], startpoint.z + k * CSP.dp + shiftS[2]);
-                    tdouble3 normal = TDouble3(colinv[0], colinv[1], colinv[2]);
+                    tdouble3 normal = TDouble3(colimt[0], colimt[1], colimt[2]);
                     // if (CSP.simulate2d) point.y = 0.0;
 
                     normal = normal + (Inner == (m < 3) ? normal * (-2.0) : TDouble3(0.0));

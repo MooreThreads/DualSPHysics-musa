@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -38,7 +38,7 @@
 #include "JSphInOutDef.h"
 
 #ifdef _WITHGPU
-  #include <cuda_runtime_api.h>
+  #include <musa_runtime_api.h>
 #endif
 
 class JXml;
@@ -74,7 +74,7 @@ public:
   static const unsigned RefillSpFull_MASK  =0x02;  ///<Mask to obtain value (0000 0010).
   static const unsigned RemoveInput_MASK   =0x04;  ///<Mask to obtain value (0000 0100).
   static const unsigned RemoveZsurf_MASK   =0x08;  ///<Mask to obtain value (0000 1000).
-  static const unsigned ConvertInput_MASK  =0x10;  ///<Mask to obtain value (0001 0000).
+  static const unsigned ComtertInput_MASK  =0x10;  ///<Mask to obtain value (0001 0000).
 
 private:
   const bool Cpu;

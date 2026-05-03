@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -24,7 +24,7 @@
 #include "DualSphDef.h"
 #include "JCellDivDataGpu.h"
 #include "JSphGpu_ker.h"
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 /// Implements a set of functions and CUDA kernels for preloop.
 namespace cusph{
@@ -34,23 +34,23 @@ void ComputeFSNormals(TpKernel tkernel,bool simulate2d,unsigned bsfluid
   ,const double2* posxy,const double* posz,const float4* poscell
   ,const float4* velrho,const typecode* code,const float* ftomassp
   ,float4* shiftposfs,unsigned* fstype,float3* fsnormal,unsigned* listp
-  ,cudaStream_t stm);
+  ,musaStream_t stm);
     
 void ComputeUmbrellaRegion(TpKernel tkernel,bool simulate2d
   ,unsigned bsfluid,unsigned fluidini,unsigned fluidnum,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const typecode* code
-  ,const float3* fsnormal,unsigned* listp,unsigned* fstype,cudaStream_t stm);
+  ,const float3* fsnormal,unsigned* listp,unsigned* fstype,musaStream_t stm);
 
 void PreLoopInteraction(TpKernel tkernel,bool simulate2d,bool shiftadv
   ,unsigned bsfluid,unsigned fluidnum,unsigned fluidini,StDivDataGpu& dvd
   ,const unsigned* dcell,const float4* poscell,const float4* velrho
   ,const typecode* code,const float* ftomassp,float4* shiftvel,unsigned* fstype
-  ,float3* fsnormal,float* fsmindist,cudaStream_t stm);
+  ,float3* fsnormal,float* fsmindist,musaStream_t stm);
 
 void ComputeShiftingVel(unsigned bsfluid,unsigned fluidnum,unsigned fluidini
   ,bool sim2d,float shiftcoef,bool ale,float dt,const unsigned* fstype
   ,const float3* fsnormal,const float* fsmindist,float4* shiftvel
-  ,cudaStream_t stm);    
+  ,musaStream_t stm);    
 
 void PeriodicSaveParent(unsigned n,unsigned pini,const unsigned* listp
   ,unsigned* periparent);

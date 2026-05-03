@@ -77,7 +77,7 @@ void LUdecomp_Single(double (&A)[m_dim*m_dim],int (&p)[m_dim]
 
   double ia[m_dim*m_dim] = {0};
 
-  //-Compute inverse matrix
+  //-Compute imterse matrix
   for (int j=0;j<m_dim;j++) {
     for (int i=0;i<m_dim;i++) {
       ia[i*m_dim+j]= p[i]==j ? 1.0 : 0.0;
@@ -90,7 +90,7 @@ void LUdecomp_Single(double (&A)[m_dim*m_dim],int (&p)[m_dim]
     }
   }
 
-  //-Compute norm of inverse matrix
+  //-Compute norm of imterse matrix
   double maxs1 = 0;
   for (int i=0;i<m_dim;i++) {
     double sum=0;
@@ -729,7 +729,7 @@ template<TpKernel tker,bool sim2d> void InteractionComputeFSNormals
     unsigned neigh=0;                                   //-Number of neighbours.
       
     tmatrix3f lcorr;        lcorr=TMatrix3f(0);         //-Correction matrix.
-    tmatrix3f lcorr_inv;    lcorr_inv=TMatrix3f(0);     //-Inverse of the correction matrix.
+    tmatrix3f lcorr_imt;    lcorr_imt=TMatrix3f(0);     //-Imterse of the correction matrix.
 
     float Nzero=0;
     float ks2=csp.kernelsize2;
@@ -851,27 +851,27 @@ template<TpKernel tker,bool sim2d> void InteractionComputeFSNormals
     }
     fstype[p1]=fstypep1;
     
-    //-Calculation of the inverse of the correction matrix (Don't think there is a better way, create function for Determinant2x2 for clarity?).
+    //-Calculation of the imterse of the correction matrix (Don't think there is a better way, create function for Determinant2x2 for clarity?).
     if(sim2d){
       tmatrix2f lcorr2d;
-      tmatrix2f lcorr2d_inv;
+      tmatrix2f lcorr2d_imt;
       lcorr2d.a11=lcorr.a11; lcorr2d.a12=lcorr.a13;
       lcorr2d.a21=lcorr.a31; lcorr2d.a22=lcorr.a33;
       float lcorr_det=(lcorr2d.a11*lcorr2d.a22-lcorr2d.a12*lcorr2d.a21);
-      lcorr2d_inv.a11=lcorr2d.a22/lcorr_det; lcorr2d_inv.a12=-lcorr2d.a12/lcorr_det; lcorr2d_inv.a22=lcorr2d.a11/lcorr_det; lcorr2d_inv.a21=-lcorr2d.a21/lcorr_det;
-      lcorr_inv.a11=lcorr2d_inv.a11;  lcorr_inv.a13=lcorr2d_inv.a12;
-      lcorr_inv.a31=lcorr2d_inv.a21;  lcorr_inv.a33=lcorr2d_inv.a22;
+      lcorr2d_imt.a11=lcorr2d.a22/lcorr_det; lcorr2d_imt.a12=-lcorr2d.a12/lcorr_det; lcorr2d_imt.a22=lcorr2d.a11/lcorr_det; lcorr2d_imt.a21=-lcorr2d.a21/lcorr_det;
+      lcorr_imt.a11=lcorr2d_imt.a11;  lcorr_imt.a13=lcorr2d_imt.a12;
+      lcorr_imt.a31=lcorr2d_imt.a21;  lcorr_imt.a33=lcorr2d_imt.a22;
     }
     else{
       const float determ=fmath::Determinant3x3(lcorr);
-      lcorr_inv=fmath::InverseMatrix3x3(lcorr,determ);
+      lcorr_imt=fmath::ImterseMatrix3x3(lcorr,determ);
     }
 
     //-Correction of the gradient of concentration.
     tfloat3 gradc1=TFloat3(0);    
-    gradc1.x=gradc.x*lcorr_inv.a11+gradc.y*lcorr_inv.a12+gradc.z*lcorr_inv.a13;
-    gradc1.y=gradc.x*lcorr_inv.a21+gradc.y*lcorr_inv.a22+gradc.z*lcorr_inv.a23;
-    gradc1.z=gradc.x*lcorr_inv.a31+gradc.y*lcorr_inv.a32+gradc.z*lcorr_inv.a33;    
+    gradc1.x=gradc.x*lcorr_imt.a11+gradc.y*lcorr_imt.a12+gradc.z*lcorr_imt.a13;
+    gradc1.y=gradc.x*lcorr_imt.a21+gradc.y*lcorr_imt.a22+gradc.z*lcorr_imt.a23;
+    gradc1.z=gradc.x*lcorr_imt.a31+gradc.y*lcorr_imt.a32+gradc.z*lcorr_imt.a33;    
     float gradc_norm=sqrt(gradc1.x*gradc1.x+gradc1.y*gradc1.y+gradc1.z*gradc1.z);
     //-Set normal.
     fsnormal[p1].x=-gradc1.x/gradc_norm;

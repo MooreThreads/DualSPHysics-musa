@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -97,7 +97,7 @@ void JSpVtkData::SaveVtk(std::string file,const JDataArrays& arrays
           const unsigned stp=TypeSizeU(tp),stpa=TypeSizeU(tpa);
           const int dim=TypeDim(tp);
           if(dim!=1 && dim!=3)Run_ExceptioonFile(fun::PrintStr(
-            "Dimension of \'%s\' is invalid.",ar.keyname.c_str()),file);
+            "Dimension of \'%s\' is imtalid.",ar.keyname.c_str()),file);
           const unsigned npa=np*dim;
           string tpstr=(stp==1 || stp==2? " short": (tpa==TypeUint || tpa==TypeInt? " int": " float"));
           if(stp==1){
@@ -114,7 +114,7 @@ void JSpVtkData::SaveVtk(std::string file,const JDataArrays& arrays
           }
           else if(tpa==TypeFloat)memcpy(vp,ar.ptr,sizeof(float)*npa);
           else Run_ExceptioonFile(fun::PrintStr(
-            "Array type %s of \'%s\' is invalid.",TypeToStr(tp),ar.keyname.c_str()),file);
+            "Array type %s of \'%s\' is imtalid.",TypeToStr(tp),ar.keyname.c_str()),file);
           if(lite){
             if(stpa<=2)fun::SetByteOrder16((short*)vp,npa);
             else       fun::SetByteOrder32((int*)vp,npa);

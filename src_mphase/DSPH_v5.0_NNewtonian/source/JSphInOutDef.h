@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -27,7 +27,7 @@
 ///Defines the treatment of fluid particles entering a inlet/outlet zone.
 typedef enum{ 
    InInput_Free=0     ///<Free input mode (no changes).
-  ,InInput_Convert=1  ///<Convert fluid to inlet/outlet.
+  ,InInput_Comtert=1  ///<Comtert fluid to inlet/outlet.
   ,InInput_Remove=2   ///<Remove fluid.
 }TpInInput;
 

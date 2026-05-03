@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -62,7 +62,7 @@ __global__ void KerUpdatePosCell(unsigned np,double3 posmin,float poscellsize
 /// Actualiza PosCellg[] segun la posicion de las particulas.
 //==============================================================================
 void UpdatePosCell(unsigned np,tdouble3 posmin,float poscellsize
-  ,const double2* posxy,const double* posz,float4* poscell,cudaStream_t stm)
+  ,const double2* posxy,const double* posz,float4* poscell,musaStream_t stm)
 {
   const dim3 sgrid=GetSimpleGridSize(np,SPHBSIZE);
   if(np)KerUpdatePosCell <<<sgrid,SPHBSIZE,0,stm>>> (np,Double3(posmin),poscellsize,posxy,posz,poscell);
@@ -85,7 +85,7 @@ __global__ void KerInitAceGravity(unsigned np,unsigned npb,float3 gravity
 /// Inicializa el array ace con 0 para contorno y gravity para fluido.
 //==============================================================================
 void InitAceGravity(unsigned np,unsigned npb,tfloat3 gravity,float3* ace
-  ,cudaStream_t stm)
+  ,musaStream_t stm)
 {
   if(np){
     dim3 sgrid=GetSimpleGridSize(np,SPHBSIZE);
@@ -110,7 +110,7 @@ __global__ void KerResety(unsigned n,unsigned ini,float3* v)
 /// Sets v[].y to zero.
 /// Pone v[].y a cero.
 //==============================================================================
-void Resety(unsigned n,unsigned ini,float3* v,cudaStream_t stm){
+void Resety(unsigned n,unsigned ini,float3* v,musaStream_t stm){
   if(n){
     dim3 sgrid=GetSimpleGridSize(n,SPHBSIZE);
     KerResety <<<sgrid,SPHBSIZE,0,stm>>> (n,ini,v);
@@ -232,7 +232,7 @@ void ComputeStepVerlet(bool floating,bool shift,bool inout,TpMdbc2Mode mdbc2
   ,const byte* boundmode,const float* ar,const float3* ace
   ,const float4* shiftposfs,const float3* indirvel,const float4* nopenshift,double dt,double dt2
   ,float rhopzero,float rhopoutmin,float rhopoutmax,tfloat3 gravity
-  ,typecode* code,double2* movxy,double* movz,float4* velrhonew,cudaStream_t stm)
+  ,typecode* code,double2* movxy,double* movz,float4* velrhonew,musaStream_t stm)
 {
   double dt205=(0.5*dt*dt);
   if(np){
@@ -360,7 +360,7 @@ void ComputeStepSymplecticPre(bool floating,bool shift,bool inout,TpMdbc2Mode md
   ,const float* ar,const float3* ace,const float4* shiftposfs,const float3* indirvel
   ,double dtm,float rhopzero,float rhopoutmin,float rhopoutmax,tfloat3 gravity
   ,typecode* code,double2* movxy,double* movz,float4* velrho
-  ,float* psiclean,const float* psicleanpre,const float* psicleanrhs,bool divclean,cudaStream_t stm)  //<vs_divclean>
+  ,float* psiclean,const float* psicleanpre,const float* psicleanrhs,bool divclean,musaStream_t stm)  //<vs_divclean>
 {
   if(np){
     dim3 sgrid=GetSimpleGridSize(np,SPHBSIZE);
@@ -521,7 +521,7 @@ void ComputeStepSymplecticCor(bool floating,bool shift,bool shiftadv,bool inout,
   ,const float3* indirvel,const float4* nopenshift,const float4* shiftvel,double dtm,double dt
   ,float rhopzero,float rhopoutmin,float rhopoutmax,tfloat3 gravity
   ,typecode* code,double2* movxy,double* movz,float4* velrho
-  ,float* psiclean,const float* psicleanpre,const float* psicleanrhs,bool divclean,cudaStream_t stm)  //<vs_divclean>
+  ,float* psiclean,const float* psicleanpre,const float* psicleanrhs,bool divclean,musaStream_t stm)  //<vs_divclean>
 {
   if(np){
     dim3 sgrid=GetSimpleGridSize(np,SPHBSIZE);
@@ -558,13 +558,13 @@ void ComputeStepSymplecticCor(bool floating,bool shift,bool shiftadv,bool inout,
 /// Copie la velocidad de movimiento de partículas de estructura flexible.
 //==============================================================================
 __global__ void KerCopyMotionVelFlexStruc(unsigned n,const typecode* code,const unsigned* flexstrucridp
-    ,const float3* motionvel,float4* velrhop)
+    ,const float3* motiomtel,float4* velrhop)
 {
   unsigned p=blockIdx.x*blockDim.x + threadIdx.x; //-Number of particle.
   if(p<n){
     const unsigned p1=flexstrucridp[p]; //-Number of particle.
     if(CODE_IsFlexStrucFlex(code[p1])){
-      const float3 mvel=motionvel[p1];
+      const float3 mvel=motiomtel[p1];
       velrhop[p1]=make_float4(mvel.x,mvel.y,mvel.z,velrhop[p1].w);
     }
   }
@@ -575,11 +575,11 @@ __global__ void KerCopyMotionVelFlexStruc(unsigned n,const typecode* code,const 
 /// Copie la velocidad de movimiento de partículas de estructura flexible.
 //==============================================================================
 void CopyMotionVelFlexStruc(unsigned npfs,const typecode* code,const unsigned* flexstrucridp
-    ,const float3* motionvel,float4* velrhop)
+    ,const float3* motiomtel,float4* velrhop)
 {
   if(npfs){
     dim3 sgrid=GetSimpleGridSize(npfs,SPHBSIZE);
-    KerCopyMotionVelFlexStruc <<<sgrid,SPHBSIZE>>> (npfs,code,flexstrucridp,motionvel,velrhop);
+    KerCopyMotionVelFlexStruc <<<sgrid,SPHBSIZE>>> (npfs,code,flexstrucridp,motiomtel,velrhop);
   }
 }
 
@@ -623,7 +623,7 @@ __global__ void KerComputeStepFlexStrucSemiImplicitEuler(unsigned n,const float4
 //==============================================================================
 void ComputeStepFlexStrucSemiImplicitEuler(unsigned npfs,const float4* velrhop,const typecode* code,const unsigned* flexstrucridp
     ,const float3* ace,double dt,tfloat3 gravity
-    ,double2* movxy,double* movz,float4* velrhopnew,cudaStream_t stm)
+    ,double2* movxy,double* movz,float4* velrhopnew,musaStream_t stm)
 {
   if(npfs){
     dim3 sgrid=GetSimpleGridSize(npfs,SPHBSIZE);
@@ -671,7 +671,7 @@ __global__ void KerComputeStepFlexStrucSymplecticPre(unsigned n,const float4* ve
 //==============================================================================
 void ComputeStepFlexStrucSymplecticPre(unsigned npfs,const float4* velrhoppre,const typecode* code,const unsigned* flexstrucridp
     ,const float3* ace,double dtm,tfloat3 gravity
-    ,double2* movxy,double* movz,float4* velrhop,cudaStream_t stm)
+    ,double2* movxy,double* movz,float4* velrhop,musaStream_t stm)
 {
   if(npfs){
     dim3 sgrid=GetSimpleGridSize(npfs,SPHBSIZE);
@@ -719,7 +719,7 @@ __global__ void KerComputeStepFlexStrucSymplecticCor(unsigned n,const float4* ve
 //==============================================================================
 void ComputeStepFlexStrucSymplecticCor(unsigned npfs,const float4* velrhoppre,const typecode* code,const unsigned* flexstrucridp
     ,const float3* ace,double dtm,double dt,tfloat3 gravity
-    ,double2* movxy,double* movz,float4* velrhop,cudaStream_t stm)
+    ,double2* movxy,double* movz,float4* velrhop,musaStream_t stm)
 {
   if(npfs){
     dim3 sgrid=GetSimpleGridSize(npfs,SPHBSIZE);

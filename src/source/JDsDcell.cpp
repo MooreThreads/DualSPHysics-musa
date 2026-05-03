@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -57,7 +57,7 @@ tuint3 JDsDcell::CalcCellDistribution(const tuint3& ncells,const unsigned maxbit
 }
 
 //==============================================================================
-/// Selects an adequate code for cell configuration or 0 for invalid cell number.
+/// Selects an adequate code for cell configuration or 0 for imtalid cell number.
 //==============================================================================
 unsigned JDsDcell::CalcCellCode(const tuint3& ncells){
   const tuint3 nbits=CalcCellDistribution(ncells,31);
@@ -67,9 +67,9 @@ unsigned JDsDcell::CalcCellCode(const tuint3& ncells){
 }
 
 //==============================================================================
-/// Returns true when cellcode is invalid for the number of cells.
+/// Returns true when cellcode is imtalid for the number of cells.
 //==============================================================================
-bool JDsDcell::InvalidCellCode(unsigned dcc,const tuint3& ncells){
+bool JDsDcell::ImtalidCellCode(unsigned dcc,const tuint3& ncells){
   return(dcc==0
       || DCEL_MaxCellx(dcc)<ncells.x 
       || DCEL_MaxCelly(dcc)<ncells.y 

@@ -138,10 +138,10 @@ class TiXmlString
     }
 
 
-    // Convert a TiXmlString into a null-terminated char *
+    // Comtert a TiXmlString into a null-terminated char *
     const char * c_str () const { return rep_->str; }
 
-    // Convert a TiXmlString into a char * (need not be null terminated).
+    // Comtert a TiXmlString into a char * (need not be null terminated).
     const char * data () const { return rep_->str; }
 
     // Return the length of a TiXmlString

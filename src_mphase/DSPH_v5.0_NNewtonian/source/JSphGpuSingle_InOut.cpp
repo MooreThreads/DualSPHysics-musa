@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -66,11 +66,11 @@ void JSphGpuSingle::InOutIgnoreFluidDef(const std::vector<unsigned> &mkfluidlist
 void JSphGpuSingle::InOutCheckProximity(unsigned newnp){
   if(Np && newnp){
     //-Obtain particle data from GPU memory.
-    if(Np!=ParticlesDataDown(Np,0,true,false))Run_Exceptioon("The number of particles is invalid.");
+    if(Np!=ParticlesDataDown(Np,0,true,false))Run_Exceptioon("The number of particles is imtalid.");
     //-Check proximity on CPU.
     InOut->InitCheckProximity(Np,newnp,Scell,AuxPos,Idp,Code);
     //-Uploads updated code of particles to the GPU.
-    cudaMemcpy(Codeg,Code,sizeof(typecode)*Np,cudaMemcpyHostToDevice);
+    musaMemcpy(Codeg,Code,sizeof(typecode)*Np,musaMemcpyHostToDevice);
   }
 }
 
@@ -111,17 +111,17 @@ void JSphGpuSingle::InOutInit(double timestepini){
     Posz [p]=AuxPos[p].z;
   }
   //-Copy data to GPU memory.
-  cudaMemcpy(Idpg    +Np,Idp    ,sizeof(unsigned)*newnp,cudaMemcpyHostToDevice);
-  cudaMemcpy(Codeg   +Np,Code   ,sizeof(typecode)*newnp,cudaMemcpyHostToDevice);
-  cudaMemcpy(Posxyg  +Np,Posxy  ,sizeof(double2) *newnp,cudaMemcpyHostToDevice);
-  cudaMemcpy(Poszg   +Np,Posz   ,sizeof(double)  *newnp,cudaMemcpyHostToDevice);
-  cudaMemcpy(Velrhopg+Np,Velrhop,sizeof(float4)  *newnp,cudaMemcpyHostToDevice);
+  musaMemcpy(Idpg    +Np,Idp    ,sizeof(unsigned)*newnp,musaMemcpyHostToDevice);
+  musaMemcpy(Codeg   +Np,Code   ,sizeof(typecode)*newnp,musaMemcpyHostToDevice);
+  musaMemcpy(Posxyg  +Np,Posxy  ,sizeof(double2) *newnp,musaMemcpyHostToDevice);
+  musaMemcpy(Poszg   +Np,Posz   ,sizeof(double)  *newnp,musaMemcpyHostToDevice);
+  musaMemcpy(Velrhopg+Np,Velrhop,sizeof(float4)  *newnp,musaMemcpyHostToDevice);
 
   //-Checks position of new particles and calculates cell.
   cusphinout::UpdatePosFluid(PeriActive,newnp,Np,Posxyg,Poszg,Dcellg,Codeg);
 
   //-Updates new particle values for Laminar+SPS.
-  if(SpsTaug)cudaMemset(SpsTaug+Np,0,sizeof(tsymatrix3f)*newnp);
+  if(SpsTaug)musaMemset(SpsTaug+Np,0,sizeof(tsymatrix3f)*newnp);
   if(DBG_INOUT_PARTINIT)DgSaveVtkParticlesGpu("CfgInOut_InletIni.vtk",0,Np,Np+newnp,Posxyg,Poszg,Codeg,Idpg,Velrhopg);
 
   //-Updates number of particles.
@@ -135,7 +135,7 @@ void JSphGpuSingle::InOutInit(double timestepini){
 
   //-Shows configuration.
   InOut->VisuConfig("\nInOut configuration:"," ");
-  //-Checks invalid options for symmetry. //<vs_syymmetry>
+  //-Checks imtalid options for symmetry. //<vs_syymmetry>
   if(Symmetry && InOut->Use_ExtrapolatedData())Run_Exceptioon("Symmetry is not allowed with inlet/outlet conditions when extrapolate option is enabled."); //<vs_syymmetry>
 
   //-Updates divide information.
@@ -217,7 +217,7 @@ void JSphGpuSingle::InOutComputeStep(double stepdt){
   }
 
   //-Updates new particle values for Laminar+SPS.
-  if(SpsTaug)cudaMemset(SpsTaug+Np,0,sizeof(tsymatrix3f)*newnp);
+  if(SpsTaug)musaMemset(SpsTaug+Np,0,sizeof(tsymatrix3f)*newnp);
 
   //-Updates number of particles.
   if(newnp){

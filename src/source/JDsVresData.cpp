@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -226,7 +226,7 @@ tmatrix4d JDsVResDataLoad::GetMat(){
   tmatrix4d mat=TMatrix4d();
   JBinaryDataArray* ar=Data->GetArray("Mat");
   if(!ar || ar->GetCount()!=16)
-    Run_ExceptioonFile("Matrix data is missing or invalid.",FileData);
+    Run_ExceptioonFile("Matrix data is missing or imtalid.",FileData);
   memcpy(&mat,ar->GetDataPointer(),sizeof(tmatrix4d));
   return(mat);
 }

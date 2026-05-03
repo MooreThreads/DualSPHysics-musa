@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2025 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -217,8 +217,8 @@ void JSphGpuSingle_VRes::ComputeStepBuffer(double dt,std::vector<JMatrix4d> mat,
       ,vresdata.ptposxy,vresdata.ptposz,vresdata.normals,vresdata.mass);
 		
     int *newpart=NULL;
-		cudaMalloc((void**)&newpart, sizeof(int)*(vresdata.ntot+1));
-		cudaMemset(newpart,0,vresdata.ntot*sizeof(int));
+		musaMalloc((void**)&newpart, sizeof(int)*(vresdata.ntot+1));
+		musaMemset(newpart,0,vresdata.ntot*sizeof(int));
 
 
     unsigned newnp = VRes->NewPartListCreate(newpart,i);
@@ -244,7 +244,7 @@ void JSphGpuSingle_VRes::ComputeStepBuffer(double dt,std::vector<JMatrix4d> mat,
       TotalNp+=newnp;
       IdMax=unsigned(TotalNp-1);
     }      
-    cudaFree(newpart);  newpart=NULL; 
+    musaFree(newpart);  newpart=NULL; 
 	}
 }
 
@@ -365,7 +365,7 @@ JMatrix4d JSphGpuSingle_VRes::CalcVelMotion(unsigned trackingmk,double dt){
 JMatrix4d JSphGpuSingle_VRes::CalcMotionMoving(const StMotionData m,double dt){
   JMatrix4d mat;
   if(m.type==MOTT_Linear){
-    mat.Move(TDouble3(dt*m.linvel.x,dt*m.linvel.y,dt*m.linvel.z));
+    mat.Move(TDouble3(dt*m.limtel.x,dt*m.limtel.y,dt*m.limtel.z));
     mat.IsMovMatrix();
   } else if (m.type==MOTT_Matrix) {
     mat=m.matmov;
@@ -484,7 +484,7 @@ double JSphGpuSingle_VRes::ComputeStepVRes(){
   Interaction_Forces(InterStep);                //-Interaction.
   const double dt_p=DtVariable(false);          //-Calculate dt of predictor step.
   if(Shifting)RunShifting(dt*.5);               //-Shifting.
-  ComputeSymplecticPre(dt);                     //-Apply Symplectic-Predictor to particles (periodic particles become invalid).
+  ComputeSymplecticPre(dt);                     //-Apply Symplectic-Predictor to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt*.5,true);        //-Control of floating bodies.
   PosInteraction_Forces();                      //-Free memory used for interaction.
   //-Corrector
@@ -499,7 +499,7 @@ double JSphGpuSingle_VRes::ComputeStepVRes(){
   Interaction_Forces(InterStep);                //-Interaction.
   const double dt_c=DtVariable(true);           //-Calculate dt of corrector step.
   if(Shifting)RunShifting(dt);                  //-Shifting.
-  ComputeSymplecticCorr(dt);                    //-Apply Symplectic-Corrector to particles (periodic particles become invalid).
+  ComputeSymplecticCorr(dt);                    //-Apply Symplectic-Corrector to particles (periodic particles become imtalid).
   if(CaseNfloat)RunFloating(dt,false);          //-Control of floating bodies.
   PosInteraction_Forces();                      //-Free memory used for interaction.
   if(Damping)RunDamping(dt);                    //-Aplies Damping.

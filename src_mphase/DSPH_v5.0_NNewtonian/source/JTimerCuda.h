@@ -2,7 +2,7 @@
 /*
  <DUALSPHYSICS>  Copyright (c) 2020 by Dr Jose M. Dominguez et al. (see http://dual.sphysics.org/index.php/developers/). 
 
- EPHYSLAB Environmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
+ EPHYSLAB Emtironmental Physics Laboratory, Universidade de Vigo, Ourense, Spain.
  School of Mechanical, Aerospace and Civil Engineering, University of Manchester, Manchester, U.K.
 
  This file is part of DualSPHysics. 
@@ -20,7 +20,7 @@
 //:# Cambios:
 //:# =========
 //:# - Implementacion de una clase para medir con precision intervalos de tiempo
-//:#   reducidos mediante la GPU usando cudaEvent de CUDA. (10-01-2011)
+//:#   reducidos mediante la GPU usando musaEvent de CUDA. (10-01-2011)
 //:# - Traduccion de comentarios al ingles. (10-02-2012)
 //:#############################################################################
 
@@ -29,40 +29,40 @@
 #ifndef _JTimerCuda_
 #define _JTimerCuda_
 
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 
 //##############################################################################
 //# JTimerCuda
 //##############################################################################
-/// \brief Defines a class to measure short time intervals on the GPU using cudaEvent.
+/// \brief Defines a class to measure short time intervals on the GPU using musaEvent.
 
 class JTimerCuda
 {
 private:
   bool Stopped;
-  cudaEvent_t EventIni,EventEnd;
+  musaEvent_t EventIni,EventEnd;
 
 public:
   JTimerCuda(){ EventIni=NULL; EventEnd=NULL; Stopped=false; }
   ~JTimerCuda(){ Reset(); }
   void Reset(){
-    if(EventIni)cudaEventDestroy(EventIni); EventIni=NULL;
-    if(EventEnd)cudaEventDestroy(EventEnd); EventEnd=NULL;
+    if(EventIni)musaEventDestroy(EventIni); EventIni=NULL;
+    if(EventEnd)musaEventDestroy(EventEnd); EventEnd=NULL;
     Stopped=false;
   }
   void Start(){
-    if(!EventIni)cudaEventCreate(&EventIni);
-    cudaEventRecord(EventIni,0);
+    if(!EventIni)musaEventCreate(&EventIni);
+    musaEventRecord(EventIni,0);
   }
   void Stop(){
-    if(!EventEnd)cudaEventCreate(&EventEnd);
-    cudaEventRecord(EventEnd,0); 
-    cudaEventSynchronize(EventEnd);
+    if(!EventEnd)musaEventCreate(&EventEnd);
+    musaEventRecord(EventEnd,0); 
+    musaEventSynchronize(EventEnd);
     Stopped=true;
   }
   //-Returns time in miliseconds.
   float GetElapsedTimeF(){ 
-    float elapsed=0; if(Stopped&&EventIni&&EventEnd)cudaEventElapsedTime(&elapsed,EventIni,EventEnd);
+    float elapsed=0; if(Stopped&&EventIni&&EventEnd)musaEventElapsedTime(&elapsed,EventIni,EventEnd);
     return(elapsed); 
   }
   double GetElapsedTimeD(){ return(GetElapsedTimeF()); }

@@ -1,107 +1,59 @@
+# DualSPHysics-musa
 
-<h1 align="center">
-  <br>
-  <a href="http://dual.sphysics.org/"><img src="http://design.sphysics.org/img/logo_dualsphysics.png" alt="DualSPHysics" width="300"></a>
-  <br>
-  DualSPHysics
-  <br>
-</h1>
+DualSPHysics-musa is a Moore Threads maintained MUSA adaptation of DualSPHysics for smoothed-particle hydrodynamics simulation. The repository keeps the upstream project structure and adds MUSA-oriented source, build, and integration changes on top of the inherited upstream baseline.
 
-<h4 align="center"><a href="http://www.dual.sphysics.org" target="_blank">DualSPHysics</a> is based on the Smoothed Particle Hydrodynamics model named <a href="http://www.sphysics.org" target="_blank">SPHysics</a>.</h4>
+## Upstream And Version
 
-<h4 align="center">The code is developed to study free-surface flow phenomena where Eulerian methods can be difficult to apply, such as waves or impact of dam-breaks on off-shore structures. DualSPHysics is a set of C++, <a href="https://developer.nvidia.com/cuda-zone" target="_blank">CUDA</a> and Java codes designed to deal with real-life engineering problems.</h4>
+- Upstream project: https://github.com/DualSPHysics/DualSPHysics
+- Inherited source version: v5.4.355
+- Upstream baseline commit: `ef3721a861fda961f0e2f9ec4cd317b19de99086`
+- MUSA migration ref used for this publication: `origin/musa-DualSPHysics`
+- Publication branch: `musa-v5.4.355`
 
-# Instructions for regular users
+## MUSA Adaptation
 
-If you only want a copy of DualSPHysics to create and run cases in your system, you probably want <a href="http://www.dual.sphysics.org/index.php/downloads/" target="_blank">the full DualSPHysics package</a> from the official website. There you will find documentation and packages of different versions for different Operating Systems.
+This branch carries Moore Threads changes for MUSA enablement while preserving the upstream source layout and attribution. The adaptation may include MUSA backend integration, kernel or runtime compatibility updates, build-system wiring, and documentation changes needed for a public MUSA migration repository.
 
-It is possible that you want the latest version in this repository that is not yet uploaded in the official web page. In this case check the [Building the project](#building-the-project) section to build an executable.
+The repository intentionally retains inherited upstream source, examples, tests, and documentation unless they are superseded by this public MUSA note. Upstream documentation remains useful for project concepts and non-MUSA workflows.
 
-Have in mind that DualSPHysics needs a case already created to execute the SPH solver, so you need to use GenCase, which is included the main package on the <a href="http://www.dual.sphysics.org/index.php/downloads/" target="_blank">DualSPHysics webpage</a>.
+## Dependencies
 
-If you need help check out the wiki for this project.
+Install the toolchains and package dependencies required by the upstream project, then add the Moore Threads MUSA software stack required by the MUSA-enabled paths in this branch. Dependency versions and optional features are governed by the retained upstream build files in this repository.
 
-# Instructions for developers
+## Build
 
-If you are a developer and want to use this code check the following guides.
+```bash
+cd src/source
+make -j$(nproc)
+```
 
-Take into account that for pre- and post-processing you will need to use GenCase and the different post-processing tools included in the main DualSPHysics package, <a href="http://www.dual.sphysics.org/index.php/downloads/" target="_blank"> here</a>. If you compile your own DualSPHyiscs version just overwrite the one in the package.
+Adjust compiler paths, MUSA toolkit paths, and optional backend flags for your local environment. These commands are source-level entry points only; no runtime status is implied by this publication note.
 
-## Developing a modified version to fit your own needs.
+## Basic Usage
 
-You can fork this repository and change or add anything you want. Keep in mind that your changes will not be taken into account into the main versions. If your objective is to implement your changes/improvements to the main code, check the next section.
+Use the upstream command-line tools, Python modules, libraries, or examples as documented by the inherited project. For MUSA-specific execution, select the MUSA-enabled build or runtime path provided by this branch and follow the relevant upstream workflow for inputs and outputs.
 
-## Developing a modified or improved version to contribute to the project.
+## Repository Layout
 
-We appreciate your efforts! But please, if you are trying to develop/implement a functionality to be added to the main repository, be sure to follow the steps described in the [CONTRIBUTING.md](CONTRIBUTING.md) file. 
+- `AGENTS.md`
+- `CHANGES.txt`
+- `CONTRIBUTING.md`
+- `Files_DualSPHysics_v5.4.pdf`
+- `LICENSE`
+- `MIGRATION_REPORT.md`
+- `README.md`
+- `bin`
+- `chpermissions.sh`
+- `doc`
+- `examples`
+- `musify_dualsphysics.py`
+- `src`
+- `src_mphase`
 
-# Building the project
+## Contributing
 
-## Microsoft Windows
+Contributions should preserve upstream attribution, keep MUSA-specific changes clearly scoped, and avoid removing inherited functionality without a source-compatible replacement. Please include concise build or usage notes for changes that affect the MUSA path.
 
-This application is being developed in Visual Studio Community 2022 since it is free and compatible with CUDA 12.3 (<a href="https://www.visualstudio.com/vs/older-downloads/" target="_blank">download web</a>). The repository contains project files.
+## Attribution And License
 
-Make sure that you install the CUDA SDK beforehand if you want to compile the GPU version, and configure the Visual Studio project to point to the CUDA libraries directory to compile (now prepared for CUDA 12.3).
-
-You can also use the [Makefile](src/source/Makefile). It is possible that you'll need to edit it. Check the GNU/Linux guide on how to compile if you're using the makefile, as it is mostly the same, just installing the things manually by yourself.
-
-## GNU/Linux
-
-### Using Makefile
-
-You can build the project in GNU/Linux using the [Makefile](src/source/Makefile) included in the source folder. Follow these steps (for the GPU version):
-
-1. Clone this repository into your system `git clone https://github.com/DualSPHysics/DualSPHysics.git`
-2. In a terminal, go to the folder `cd DualSPHysics/src/source/`
-3. Edit the `Makefile` file with a text editor and then:
-   * Set the `DIRTOOLKIT` variable with the path to CUDA in your system e.g. `DIRTOOLKIT=/opt/cuda`
-   * Make sure that your `G++` compiler version is compatible with the CUDA version installed in your system (e.g. CUDA 12.3 supports G++ versions up to 11.x). If you want to use an specific version, you should modify the variable `CC`, for example: `CC=/usr/local/bin/g++-11`
-4. Execute `make clean` to make sure the environment is clean and ready to compile.
-5. Execute `make`
-
-After compiling you should see a message like `--- Compiled Release GPU/CPU version ---`. Go to `bin/linux/` to check that `DualSPHyiscs5.4_linux64` or `DualSPHyiscs5.4CPU_linux64` is there and build correctly.
-
-**For the CPU version**: If you want to compile de CPU version just ignore CUDA and use the makefile `Makefile_cpu`. To specify a different file to `make`, use the `-f` parameter: `make -f Makefile_cpu`
-
-### Using CMake
-
-Alternatively you can use [CMake](https://cmake.org) to compile DualSPHysics following these steps:
-
-1. Clone this repository into your system `git clone https://github.com/DualSPHysics/DualSPHysics.git`
-2. In a terminal, go to the folder `cd DualSPHysics/src/source/`
-3. Create a temporal directory were the build files will be placed `mkdir build`
-4. Make sure that your `GCC` compiler version is compatible with the CUDA version installed in your system (e.g. CUDA 12.3 supports G++ versions up to 11.x). If you want to use an specific version, you should modify the environment variable `CC` and `CXX`, for example: `export CC=/usr/local/bin/gcc-11; export CXX=/usr/local/bin/g++11`
-4. Go to the build folder and execute cmake `cd build; cmake ..`
-5. Execute `make`
-
-If CUDA is not installed in your system, only the CPU version will be compiled.
-
-If you want the binaries be placed into `bin/linux` directory, just type `make install`
-
-# Graphical user interface (GUI)
-
-<h1 align="center">
-  <a href="http://design.sphysics.org/"><img src="https://i.imgur.com/D5dabSD.png" alt="DualSPHysics" width="1000"></a>
-</h1>
-
-Please check [DesignSPHysics website](http://design.sphysics.org/).
-
-# Advanced visualisation with Blender
-
-<h1 align="center">
-  <a href="http://visual.sphysics.org/"><img src="https://i.imgur.com/I1psKiT.png" alt="DualSPHysics" width="1000"></a>
-</h1>
-
-Please check [VisualSPHysics website](http://visual.sphysics.org/).
-
-# Contributing
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) if you want to make changes to the code.
-
-# Authors and people involved
-
-Visit the updated list of [developers](https://dual.sphysics.org/developers/).
-
-## License
-
-This project is licensed under the LGPL License - see the [LICENSE](LICENSE) file for details.
+This repository is derived from the upstream project listed above. Moore Threads maintains the MUSA adaptation in this branch. See [LICENSE](LICENSE) for the root copyright and license statement used for this publication.
